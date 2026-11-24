@@ -13,9 +13,9 @@
     "loadError": "The search index could not be loaded.",
     "discord": "Discord",
     "clear": "Clear search",
-    "profiles": "Profiles",
+    "profiles": "Profilo",
     "onlyYou": "only you",
-    "placeholderBadge": "Preview",
+    "placeholderBadge": "Anteprima",
     "latexAlias": "You typed {{alias}}: this is the real command",
     "image": "Search with a picture (or paste / drop one)",
     "alsoAt": "also at {{paths}}",
@@ -32,6 +32,6 @@
     "results_other": "{{count}} results",
     "web": "Web",
     "removeRecent": "Remove “{{text}}” from your recent searches",
-    "pages": "Pages",
+    "pages": "Pagine",
     "loading": "Loading search index…"
 }
