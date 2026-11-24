@@ -1,12 +1,12 @@
 {
     "greetingAnon": "Hi,",
-    "brand": "Cult of black Cats",
+    "brand": "Culto dei gatti neri",
     "categories": {
         "reports": "new reports",
         "fdc": "your cat designs",
-        "all": "all notifications",
+        "all": "Notifiche",
         "moderation": "your account",
-        "birthdays": "birthdays"
+        "birthdays": "Compleanni"
     },
     "login": {
         "subject": "Your login code",
@@ -64,7 +64,7 @@
         "button": "Unsubscribe",
         "done": "Done. You won't get these emails any more. You can turn them back on in your settings.",
         "question": "Stop emails about \"{{category}}\"?",
-        "all": "all notifications",
+        "all": "Notifiche",
         "invalid": "This link doesn't work (any more). Change your email settings on the site instead."
     },
     "greeting": "Hi {{name}},",
@@ -73,14 +73,14 @@
         "title": "Reset your password",
         "intro": "Here is your code to choose a new password:"
     },
-    "kicker": "A Bongo Cat community",
+    "kicker": "Una comunità di Bongo Cat",
     "verify": {
         "subject": "Confirm your email",
         "intro": "Here is the code to confirm this email address for your account:",
         "title": "Confirm your email"
     },
     "code": {
-        "copy": "Your code",
+        "copy": "Codice sorgente",
         "validity": "The code works for 10 minutes. If you didn't ask for it, ignore this email: nothing happens without the code."
     },
     "open": "Open it on the site",
