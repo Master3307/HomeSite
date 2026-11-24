@@ -116,8 +116,8 @@
     "levelsHint": "How many members reached each level",
     "migrated": "Migrated",
     "noDays": "Nothing happened in this period.",
-    "minutes_one": "{{count}} minute",
-    "minutes_other": "{{count}} minutes",
+    "minutes_one": "{{count}} Stimm",
+    "minutes_other": "",
     "mostLobby": "Most taps and pets",
     "tab": {
         "migration": "Migration",
