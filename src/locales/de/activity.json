@@ -33,8 +33,8 @@
     "level": "Stufe",
     "search": "Search people, actions, dates…",
     "editorsOnly": "Only editors can see the activity log.",
-    "someone": "Someone",
+    "someone": "Jemand",
     "empty": "Es wurde noch nichts protokolliert.",
-    "loading": "Loading…",
+    "loading": "Wird geladen…",
     "intact": "Log intact ({{count}} entries, unchanged since they were written)"
 }
