@@ -1,6 +1,6 @@
 {
     "import": {
-        "backup": "Backup",
+        "backup": "Назад",
         "userStatus": {
             "new": "new",
             "merge": "merges",
@@ -22,7 +22,7 @@
             "same": "same"
         },
         "applyMerge": "Merge backup",
-        "new": "{{count}} new",
+        "new": "{{count}} голос",
         "report": {
             "users": "{{added}} user(s) added, {{merged}} merged",
             "activity": "Activity log: {{status}}",
