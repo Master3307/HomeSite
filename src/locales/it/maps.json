@@ -6,7 +6,7 @@
             "linkOsm": "Also link the photo to this place on OpenStreetMap (adds a wikimedia_commons tag)",
             "linked": "Linked on OpenStreetMap.",
             "notConfigured": "Wikimedia login isn't set up on this site yet (missing VITE_WIKIMEDIA_CLIENT_ID).",
-            "license": "Licence",
+            "license": "Licenza",
             "expired": "Your Wikimedia login expired. Log in again to upload.",
             "loginDone": "Logged in with Wikimedia.",
             "categoriesPlaceholder": "e.g. Marienplatz (Munich), comma separated",
@@ -93,7 +93,7 @@
             "panoramaxConnect": "Connect Panoramax",
             "servers": {
                 "production": "OpenStreetMap",
-                "dev": "Test server"
+                "dev": "Il server"
             },
             "homesite": "HomeSite account",
             "osmServer": "Server",
@@ -102,7 +102,7 @@
             "panoramaxHelp": "Open street-level photos. Log in with your OpenStreetMap account to upload.",
             "osmSignedIn": "{{name}} · {{count}} changesets",
             "mapillaryApps": "Mapillary apps",
-            "homesiteLogin": "Log in",
+            "homesiteLogin": "Accedi",
             "panoramaxClaim": "Approve on Panoramax",
             "panoramaxVerify": "Check connection",
             "osmServerHelp": "Use the test server to try editing without changing the real map.",
@@ -154,7 +154,7 @@
             "tileFilters": {
                 "auto": "Auto",
                 "none": "Original",
-                "dark": "Dark",
+                "dark": "⚫ Nero",
                 "dim": "Dimmed"
             },
             "tiles": "Map colours",
@@ -179,7 +179,7 @@
         "names": {
             "railways": "Railways",
             "hiking": "Hiking routes",
-            "light": "Light",
+            "light": "⚪ Bianco",
             "topo": "Topographic",
             "labels": "Place labels",
             "cycling": "Cycling routes",
@@ -187,7 +187,7 @@
             "roads": "Roads",
             "cyclosm": "Cycling",
             "voyager": "Voyager",
-            "dark": "Dark",
+            "dark": "⚫ Nero",
             "hybrid": "Hybrid",
             "satellite": "Satellite",
             "osm": "OpenStreetMap"
@@ -265,7 +265,7 @@
     "edit": {
         "allTags": "All tags ({{count}})",
         "fields": {
-            "name": "Name",
+            "name": "Nome",
             "phone": "Phone",
             "addr_postcode": "Postcode",
             "opening_hours": "Opening hours",
@@ -310,7 +310,7 @@
     },
     "lists": {
         "title": "Lists",
-        "name": "Name",
+        "name": "Nome",
         "color": "Colour",
         "deleteConfirm": "Delete the list “{{name}}”? The places themselves stay on the map.",
         "remove": "Remove from list",
@@ -331,8 +331,8 @@
         "cancel": "Cancel",
         "back": "Back",
         "open": "Open",
-        "loading": "Loading…",
-        "close": "Close"
+        "loading": "Caricamento…",
+        "close": "Chiudi"
     },
     "location": {
         "denied": "Location access was denied.",
@@ -360,7 +360,7 @@
         "nearby": "Also here"
     },
     "osm": {
-        "logout": "Log out",
+        "logout": "Esci ➜",
         "devServer": "test server",
         "notConfigured": "OpenStreetMap login isn't set up on this site yet (missing VITE_OSM_CLIENT_ID).",
         "loginFailed": "OpenStreetMap login failed ({{error}}).",
@@ -372,11 +372,11 @@
         "label": "Map tools",
         "saved": "Saved places",
         "locate": "Show my location",
-        "login": "Log in"
+        "login": "Accedi"
     },
     "context": {
         "from": "Directions from here",
-        "whatsHere": "What's here?",
+        "whatsHere": "Cosa c'è qui",
         "addPlace": "Add a place here",
         "to": "Directions to here"
     }
