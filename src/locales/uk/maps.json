@@ -93,8 +93,8 @@
             "satellite": "Satellite",
             "hybrid": "Hybrid",
             "voyager": "Voyager",
-            "dark": "Dark",
-            "light": "Light",
+            "dark": "Темна",
+            "light": "Світла",
             "topo": "Topographic",
             "cyclosm": "Cycling",
             "humanitarian": "Humanitarian",
@@ -307,7 +307,7 @@
             "tileFilters": {
                 "auto": "Auto",
                 "none": "Original",
-                "dark": "Dark",
+                "dark": "Темна",
                 "dim": "Dimmed"
             },
             "tilesHint": "Darkens street maps to match the theme. Satellite imagery is never changed."
