@@ -74,7 +74,7 @@
             "reduce": "Only small, quick animations. Nothing loops or bounces.",
             "full": "Everything moves as intended."
         },
-        "light": "Light",
+        "light": "Hell",
         "defaultColour": "The site's own colour",
         "motionNone": "None",
         "title": "Look",
@@ -85,7 +85,7 @@
         "anyColour": "Any colour",
         "motionAll": "All",
         "theme": "Theme",
-        "dark": "Dark",
+        "dark": "Dunkel",
         "loudSounds": "Loud sounds"
     },
     "title": "Settings",
