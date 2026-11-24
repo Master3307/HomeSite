@@ -956,7 +956,7 @@
                 "idle": "In sync",
                 "scanning": "Scanning",
                 "syncing": "Syncing",
-                "error": "Error",
+                "error": "Kļūda",
                 "paused": "Paused",
                 "unknown": "Unknown",
                 "sync-preparing": "Preparing",
