@@ -1,1 +1,28 @@
-{}
+{
+    "about": {
+        "hobbyText": {
+            "coding": "Solving small problems in a lot of text.",
+            "arts": "Drawing, crafting, making things.",
+            "photography": "Taking pictures of things.",
+            "games": "A real gamer.",
+            "music": "Listening or making it yourself."
+        },
+        "hobbies": {
+            "coding": "Coding",
+            "arts": "Arts & Crafts",
+            "games": "Games",
+            "music": "Music",
+            "photography": "Photography"
+        },
+        "title": "About me",
+        "gender": {
+            "female": "Female",
+            "male": "Male",
+            "unsaid": "Rather not say"
+        },
+        "hobbiesLabel": "Hobbies",
+        "genderLabel": "Gender",
+        "genderHint": "Optional. \"Rather not say\" shows nothing. Missing an option? Ask MrKoby07.",
+        "hobbiesHint": "Pick all that fit. They show on your profile."
+    }
+}
