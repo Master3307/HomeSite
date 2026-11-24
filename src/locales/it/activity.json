@@ -1,0 +1,40 @@
+{
+    "title": "Activity log",
+    "field": {
+        "image": "image",
+        "description": "name",
+        "emoji": "emoji"
+    },
+    "levels": {
+        "detail": "detail",
+        "normal": "normal",
+        "risky": "risky"
+    },
+    "views": {
+        "verbose": {
+            "hint": "Everything, with exact changes",
+            "label": "Verbose"
+        },
+        "risky": {
+            "label": "Risky",
+            "hint": "Deleting, creating polls, editing ended polls"
+        },
+        "normal": {
+            "label": "Normal",
+            "hint": "Everything, short"
+        }
+    },
+    "intro": "Who logged in and what editors did on the site. Read only: nobody can change or delete entries.",
+    "broken": "Warning: entry {{seq}} was changed or removed outside the site.",
+    "back": "Back to the cult",
+    "option": "Option {{number}}",
+    "loginNeeded": "Log in as an editor to see the activity log.",
+    "more": "Show older entries",
+    "level": "Level",
+    "search": "Search people, actions, dates…",
+    "editorsOnly": "Only editors can see the activity log.",
+    "someone": "Someone",
+    "empty": "Nothing logged yet.",
+    "loading": "Caricamento…",
+    "intact": "Log intact ({{count}} entries, unchanged since they were written)"
+}
