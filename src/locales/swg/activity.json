@@ -35,6 +35,6 @@
     "editorsOnly": "Only editors can see the activity log.",
     "someone": "Someone",
     "empty": "Nothing logged yet.",
-    "loading": "Loading…",
+    "loading": "Lad grad…",
     "intact": "Log intact ({{count}} entries, unchanged since they were written)"
 }
