@@ -5,7 +5,7 @@
         "title": "Analytics",
         "block": "Block Cloudflare analytics",
         "text": "Our host, Cloudflare, adds anonymous page statistics (Cloudflare Web Analytics) to the site.",
-        "what": "What it collects"
+        "what": "Was wird g'sammelt?"
     },
     "profile": {
         "privacy": "How we handle your data",
@@ -74,7 +74,7 @@
             "reduce": "Only small, quick animations. Nothing loops or bounces.",
             "full": "Everything moves as intended."
         },
-        "light": "Light",
+        "light": "⚪ Hell",
         "defaultColour": "The site's own colour",
         "motionNone": "None",
         "title": "Look",
@@ -85,7 +85,7 @@
         "anyColour": "Any colour",
         "motionAll": "All",
         "theme": "Theme",
-        "dark": "Dark",
+        "dark": "⚫ Donkel",
         "loudSounds": "Loud sounds"
     },
     "title": "Settings",
