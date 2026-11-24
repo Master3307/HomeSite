@@ -1,1 +1,91 @@
-{}
+{
+    "greetingAnon": "Hi,",
+    "brand": "Cult of black Cats",
+    "categories": {
+        "reports": "new reports",
+        "fdc": "your cat designs",
+        "all": "all notifications",
+        "moderation": "your account",
+        "birthdays": "birthdays"
+    },
+    "login": {
+        "subject": "Your login code",
+        "intro": "Here is your code to finish logging in:",
+        "title": "Finish logging in"
+    },
+    "test": {
+        "intro": "This is a test email. Here is a code that doesn't do anything:",
+        "title": "Your email works",
+        "subject": "Test email"
+    },
+    "securityNotice": {
+        "passwordReset": {
+            "subject": "Your password was reset",
+            "text": "Someone used a code sent to this address to set a new password.",
+            "title": "Your password was reset"
+        },
+        "newBrowser": {
+            "subject": "New login with your email",
+            "text": "Your account was just logged into with your email and password from a new browser ({{browser}}).",
+            "title": "New login"
+        },
+        "passwordChanged": {
+            "text": "The password for logging in with your email was just changed.",
+            "title": "Your password was changed",
+            "subject": "Your password was changed"
+        },
+        "passwordRemoved": {
+            "title": "Email login turned off",
+            "subject": "Email login turned off",
+            "text": "The password was removed: logging in with your email is off until you set one again."
+        },
+        "resetButton": "Reset my password",
+        "notYou": "Wasn't you? Reset your password now and check your sign-in methods.",
+        "twoFactor": {
+            "title": "Your second step changed",
+            "subject": "Your second step changed",
+            "text": "The second step for logging in with your email changed: {{change}}."
+        }
+    },
+    "password": {
+        "subject": "Confirm your new password",
+        "intro": "Here is your code to set a password for logging in with your email:",
+        "title": "Set a password"
+    },
+    "footer": {
+        "why": "You get this email because of your notification settings.",
+        "settings": "Email settings",
+        "security": "This is a security email about your account. It is always sent.",
+        "sent": "Sent by {{site}}",
+        "unsubscribe": "Unsubscribe"
+    },
+    "unsubscribe": {
+        "title": "Unsubscribe",
+        "button": "Unsubscribe",
+        "done": "Done. You won't get these emails any more. You can turn them back on in your settings.",
+        "question": "Stop emails about \"{{category}}\"?",
+        "all": "all notifications",
+        "invalid": "This link doesn't work (any more). Change your email settings on the site instead."
+    },
+    "greeting": "Hi {{name}},",
+    "reset": {
+        "subject": "Reset your password",
+        "title": "Reset your password",
+        "intro": "Here is your code to choose a new password:"
+    },
+    "kicker": "A Bongo Cat community",
+    "verify": {
+        "subject": "Confirm your email",
+        "intro": "Here is the code to confirm this email address for your account:",
+        "title": "Confirm your email"
+    },
+    "code": {
+        "copy": "Your code",
+        "validity": "The code works for 10 minutes. If you didn't ask for it, ignore this email: nothing happens without the code."
+    },
+    "open": "Open it on the site",
+    "notice": {
+        "title": "News from the site"
+    },
+    "site": "MrKoby07's website"
+}
