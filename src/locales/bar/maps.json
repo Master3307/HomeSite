@@ -4,7 +4,7 @@
         "cancel": "Cancel",
         "close": "Close",
         "edit": "Edit",
-        "loading": "Loading…",
+        "loading": "Lädt…",
         "open": "Open",
         "save": "Save"
     },
@@ -276,7 +276,7 @@
     },
     "osm": {
         "login": "Log in with OpenStreetMap",
-        "logout": "Log out",
+        "logout": "Ausloggn ➜",
         "loginDone": "Logged in with OpenStreetMap.",
         "loginFailed": "OpenStreetMap login failed ({{error}}).",
         "devServer": "test server",
