@@ -5,7 +5,7 @@
         "title": "Analytics",
         "block": "Block Cloudflare analytics",
         "text": "Our host, Cloudflare, adds anonymous page statistics (Cloudflare Web Analytics) to the site.",
-        "what": "What it collects"
+        "what": "Cosa viene raccolto?"
     },
     "profile": {
         "privacy": "How we handle your data",
@@ -15,8 +15,8 @@
         "text": "Who sees your profile."
     },
     "time": {
-        "zone": "Time zone",
-        "language": "Language",
+        "zone": "Fuso orario",
+        "language": "Lingua",
         "clockAuto": "Automatic",
         "title": "Language & time",
         "clock12": "12 hours",
@@ -39,7 +39,7 @@
         "pushDeniedApp": "Notifications are blocked for the app. Allow them in the phone's settings (Apps → HomeSite → Notifications).",
         "pushRemove": "Stop push on {{name}}",
         "pushFailed": "That didn't work ({{error}}).",
-        "title": "Notifications",
+        "title": "Notifiche",
         "pushLast": "last notification {{date}}",
         "moderationText": "Warnings and other decisions of the moderators.",
         "pushDenied": "Notifications are blocked for this site. Allow them in the browser's site settings, then try again.",
@@ -48,7 +48,7 @@
         "pushAdded": "added {{date}}",
         "text": "What you get told about: on the site (the bell), by email (needs a verified email) and as push notifications on the devices you turn them on for.",
         "push": "Push",
-        "birthdays": "Birthdays",
+        "birthdays": "Compleanni",
         "pushOff": "Off on this device. Turn it on to get notifications even when the site is closed.",
         "pushOn": "On. This device gets the kinds below that have Push ticked.",
         "moderation": "About my account",
@@ -74,7 +74,7 @@
             "reduce": "Only small, quick animations. Nothing loops or bounces.",
             "full": "Everything moves as intended."
         },
-        "light": "Light",
+        "light": "⚪ Bianco",
         "defaultColour": "The site's own colour",
         "motionNone": "None",
         "title": "Look",
@@ -85,10 +85,10 @@
         "anyColour": "Any colour",
         "motionAll": "All",
         "theme": "Theme",
-        "dark": "Dark",
+        "dark": "⚫ Nero",
         "loudSounds": "Loud sounds"
     },
-    "title": "Settings",
+    "title": "Impostazioni",
     "delete": {
         "profile": "Your profile, bongo avatar, settings and presets",
         "stats": "Your levels, points, pets, taps, birthday and other stats",
@@ -105,7 +105,7 @@
         "mentions": "The bot's messages that mention you"
     },
     "account": {
-        "login": "Log in with Discord",
+        "login": "Unisciti al server Discord",
         "title": "Your account",
         "text": "Profile, privacy, email and deleting your data need a login."
     },
