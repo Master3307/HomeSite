@@ -1,12 +1,12 @@
 {
     "common": {
-        "back": "Back",
-        "cancel": "Cancel",
-        "close": "Close",
-        "edit": "Edit",
-        "loading": "Loading…",
+        "back": "Zurück",
+        "cancel": "Abbrechen",
+        "close": "Schließen",
+        "edit": "Bearbeiten",
+        "loading": "Wird geladen…",
         "open": "Open",
-        "save": "Save"
+        "save": "Speichern"
     },
     "panel": {
         "label": "Map panel"
@@ -20,13 +20,13 @@
     },
     "search": {
         "placeholder": "Search places or coordinates",
-        "clear": "Clear search",
+        "clear": "Suche leeren",
         "loading": "Searching…",
         "error": "Search is unavailable right now.",
-        "noResults": "Nothing found for “{{query}}”."
+        "noResults": "Nichts gefunden für „{{query}}“."
     },
     "context": {
-        "whatsHere": "What's here?",
+        "whatsHere": "Was es hier gibt",
         "from": "Directions from here",
         "to": "Directions to here",
         "addPlace": "Add a place here"
@@ -38,13 +38,13 @@
     },
     "place": {
         "droppedPin": "Dropped pin",
-        "loading": "Loading details…",
+        "loading": "Statistik wird geladen…",
         "directions": "Directions",
         "favorite": "Favourite",
         "favorited": "Favourite",
-        "save": "Save",
+        "save": "Speichern",
         "share": "Share",
-        "edit": "Edit",
+        "edit": "Bearbeiten",
         "addHere": "Add place",
         "linkCopied": "Link copied to the clipboard.",
         "coordsCopied": "Coordinates copied.",
@@ -57,14 +57,14 @@
         "nearby": "Also here"
     },
     "lists": {
-        "title": "Lists",
+        "title": "Liste",
         "saveTo": "Save to list",
         "empty": "No lists yet. Create one below.",
         "listEmpty": "This list is empty. Open a place and use Save to add it.",
         "new": "Create list",
         "newPlaceholder": "New list, e.g. Want to go",
         "name": "Name",
-        "color": "Colour",
+        "color": "Farbe",
         "count_one": "{{count}} place",
         "count_other": "{{count}} places",
         "delete": "Delete list",
@@ -73,7 +73,7 @@
         "showAll": "Show all on the map"
     },
     "saved": {
-        "title": "Saved",
+        "title": "Gespeichert.",
         "favorites": "Favourites",
         "noFavorites": "Tap the heart on a place to keep it here.",
         "unfavorite": "Remove favourite",
@@ -92,8 +92,8 @@
             "satellite": "Satellite",
             "hybrid": "Hybrid",
             "voyager": "Voyager",
-            "dark": "Dark",
-            "light": "Light",
+            "dark": "Dunkel",
+            "light": "Hell",
             "topo": "Topographic",
             "cyclosm": "Cycling",
             "humanitarian": "Humanitarian",
@@ -130,7 +130,7 @@
         "directions": {
             "uturn": "make a U-turn",
             "sharp_right": "sharp right",
-            "right": "right",
+            "right": "Hell",
             "slight_right": "slight right",
             "straight": "straight",
             "slight_left": "slight left",
@@ -209,8 +209,8 @@
             "fileName": "File name on Commons",
             "description": "Description",
             "descriptionPlaceholder": "What does the photo show?",
-            "defaultDescription": "{{name}}",
-            "license": "Licence",
+            "defaultDescription": "Hallo {{name}},",
+            "license": "Lizenz",
             "licenses": {
                 "cc-by-sa-40": "CC BY-SA 4.0 (recommended)",
                 "cc-by-40": "CC BY 4.0",
@@ -247,7 +247,7 @@
         },
         "allTags": "All tags ({{count}})",
         "key": "Key",
-        "value": "Value",
+        "value": "Werte",
         "addTag": "Add tag",
         "removeTag": "Remove tag",
         "comment": "Changeset comment",
@@ -276,7 +276,7 @@
     },
     "osm": {
         "login": "Log in with OpenStreetMap",
-        "logout": "Log out",
+        "logout": "Ausloggen ➜",
         "loginDone": "Logged in with OpenStreetMap.",
         "loginFailed": "OpenStreetMap login failed ({{error}}).",
         "devServer": "test server",
@@ -288,11 +288,11 @@
             "appearance": "Appearance",
             "map": "Map & routes",
             "accounts": "Accounts",
-            "css": "Custom CSS",
+            "css": "Eigenes CSS",
             "data": "Data"
         },
         "appearance": {
-            "theme": "Theme",
+            "theme": "Design",
             "themeHint": "“Site” follows the site's light/dark switch.",
             "themes": {
                 "site": "Site",
@@ -306,7 +306,7 @@
             "tileFilters": {
                 "auto": "Auto",
                 "none": "Original",
-                "dark": "Dark",
+                "dark": "Dunkel",
                 "dim": "Dimmed"
             },
             "tilesHint": "Darkens street maps to match the theme. Satellite imagery is never changed."
@@ -344,9 +344,9 @@
             "osmServerHelp": "Use the test server to try editing without changing the real map.",
             "servers": {
                 "production": "OpenStreetMap",
-                "dev": "Test server"
+                "dev": "Der Server"
             },
-            "profile": "OSM profile",
+            "profile": "Mein Profil",
             "panoramaxHelp": "Open street-level photos. Log in with your OpenStreetMap account to upload.",
             "panoramaxConnected": "Uploading as {{name}}",
             "panoramaxInstance": "Panoramax server",
@@ -370,11 +370,11 @@
         "data": {
             "summary": "{{favorites}} favourites and {{lists}} lists are saved in this browser.",
             "help": "Export a backup file, or import one on another device. Once the HomeSite account works, this happens automatically.",
-            "export": "Export",
-            "import": "Import",
+            "export": "Exportieren",
+            "import": "Importieren",
             "imported": "Settings imported.",
-            "importFailed": "That file couldn't be imported.",
-            "reset": "Reset everything",
+            "importFailed": "Diese Datei ließ sich nicht importieren.",
+            "reset": "Alles löschen",
             "resetConfirm": "Delete all map settings, favourites and lists in this browser?",
             "resetDone": "Map settings reset."
         }
