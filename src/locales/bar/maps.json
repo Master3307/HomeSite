@@ -4,7 +4,7 @@
         "cancel": "Cancel",
         "close": "Close",
         "edit": "Edit",
-        "loading": "Lädt…",
+        "loading": "Loading…",
         "open": "Open",
         "save": "Save"
     },
@@ -92,8 +92,8 @@
             "satellite": "Satellite",
             "hybrid": "Hybrid",
             "voyager": "Voyager",
-            "dark": "Dunkel",
-            "light": "Hell",
+            "dark": "Dark",
+            "light": "Light",
             "topo": "Topographic",
             "cyclosm": "Cycling",
             "humanitarian": "Humanitarian",
@@ -276,7 +276,7 @@
     },
     "osm": {
         "login": "Log in with OpenStreetMap",
-        "logout": "Ausloggn ➜",
+        "logout": "Log out",
         "loginDone": "Logged in with OpenStreetMap.",
         "loginFailed": "OpenStreetMap login failed ({{error}}).",
         "devServer": "test server",
@@ -306,7 +306,7 @@
             "tileFilters": {
                 "auto": "Auto",
                 "none": "Original",
-                "dark": "Dunkel",
+                "dark": "Dark",
                 "dim": "Dimmed"
             },
             "tilesHint": "Darkens street maps to match the theme. Satellite imagery is never changed."
