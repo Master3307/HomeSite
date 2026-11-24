@@ -265,7 +265,7 @@
             "used": "{{used}} of {{limit}}",
             "usedUnlimited": "{{used}} used",
             "ownerUnlimited": "As the site owner, your dash has no size limit.",
-            "title": "Backup",
+            "title": "Zrugg",
             "help": "Download everything as a file, or load one. Integrations aren't in it (their keys never leave the server).",
             "export": "Export",
             "import": "Import",
@@ -463,7 +463,7 @@
         "hub": "Hub",
         "home": "Home",
         "card": "About me",
-        "about": "About the site",
+        "about": "Über die Website",
         "maps": "Maps"
     },
     "board": {
@@ -538,7 +538,7 @@
         "cssHelp": "Only for this widget: plain selectors reach inside it, & is the card itself. Saved and synced with the widget."
     },
     "widgets": {
-        "loading": "Loading…",
+        "loading": "Lad grad…",
         "loadError": "Couldn't load this right now.",
         "stale": "Showing the last answer; couldn't refresh.",
         "retry": "Try again",
@@ -691,8 +691,8 @@
         "hackernews": {
             "name": "Hacker News",
             "text": "Top, new, best, Ask and Show HN stories.",
-            "points_one": "{{count}} point",
-            "points_other": "{{count}} points",
+            "points_one": "{{count}} Stimm",
+            "points_other": "{{count}} Stimm",
             "comments_one": "{{count}} comment",
             "comments_other": "{{count}} comments"
         },
@@ -933,7 +933,7 @@
                 "idle": "In sync",
                 "scanning": "Scanning",
                 "syncing": "Syncing",
-                "error": "Error",
+                "error": "Fehler",
                 "paused": "Paused",
                 "unknown": "Unknown",
                 "sync-preparing": "Preparing",
@@ -1253,7 +1253,7 @@
             "7d": "7 days",
             "timer": "Timer",
             "stopwatch": "Stopwatch",
-            "running": "Running",
+            "running": "Läuft",
             "thecatapi": "TheCatAPI",
             "cataas": "Cataas",
             "rad": "Radians",
@@ -1522,7 +1522,7 @@
         "mute": "Mute",
         "unmute": "Unmute",
         "playGroup": "Play {{name}}",
-        "back": "Back",
+        "back": "Zrugg",
         "toPlaylist": "New playlist",
         "clearSelection": "Clear the selection",
         "selectHint": "{{count}} songs · {{length}}",
