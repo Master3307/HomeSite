@@ -1,6 +1,6 @@
 {
     "mustText": "Keep the license and the NOTICE file, mark what you changed and credit MrKoby07.",
-    "title": "License",
+    "title": "Licenza",
     "full": "Full license text",
     "canText": "Use, copy, change and share the code, also commercially.",
     "lead": "The code of this website is open source under the Apache License 2.0. You're welcome to use it, as long as you credit me.",
@@ -9,7 +9,7 @@
     "summaryTitle": "In short",
     "canTitle": "You can",
     "cannotTitle": "You can't",
-    "heading": "License",
+    "heading": "Licenza",
     "credit": "A visible credit like \"Based on HomeSite by MrKoby07\" with a link is all I ask.",
     "note": "This summary is just a summary. The license text is what counts."
 }
