@@ -1,6 +1,6 @@
 {
     "common": {
-        "back": "Back",
+        "back": "Назад",
         "cancel": "Cancel",
         "close": "Close",
         "edit": "Edit",
@@ -277,7 +277,7 @@
     },
     "osm": {
         "login": "Log in with OpenStreetMap",
-        "logout": "Log out",
+        "logout": "Вийти ➜",
         "loginDone": "Logged in with OpenStreetMap.",
         "loginFailed": "OpenStreetMap login failed ({{error}}).",
         "devServer": "test server",
