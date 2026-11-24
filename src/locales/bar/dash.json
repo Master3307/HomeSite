@@ -538,7 +538,7 @@
         "cssHelp": "Only for this widget: plain selectors reach inside it, & is the card itself. Saved and synced with the widget."
     },
     "widgets": {
-        "loading": "Loading…",
+        "loading": "Lädt…",
         "loadError": "Couldn't load this right now.",
         "stale": "Showing the last answer; couldn't refresh.",
         "retry": "Try again",
@@ -933,7 +933,7 @@
                 "idle": "In sync",
                 "scanning": "Scanning",
                 "syncing": "Syncing",
-                "error": "Error",
+                "error": "Fehla",
                 "paused": "Paused",
                 "unknown": "Unknown",
                 "sync-preparing": "Preparing",
