@@ -30,11 +30,11 @@
     "option": "Option {{number}}",
     "loginNeeded": "Log in as an editor to see the activity log.",
     "more": "Show older entries",
-    "level": "Level",
+    "level": "Stufe",
     "search": "Search people, actions, dates…",
     "editorsOnly": "Only editors can see the activity log.",
     "someone": "Someone",
-    "empty": "Nothing logged yet.",
+    "empty": "Es wurde noch nichts protokolliert.",
     "loading": "Loading…",
     "intact": "Log intact ({{count}} entries, unchanged since they were written)"
 }
