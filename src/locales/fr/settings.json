@@ -1,1 +1,131 @@
-{}
+{
+    "analytics": {
+        "reload": "Reload now",
+        "blockText": "Nothing about your visits is sent to Cloudflare's statistics. Works from the next page load.",
+        "title": "Analytics",
+        "block": "Block Cloudflare analytics",
+        "text": "Our host, Cloudflare, adds anonymous page statistics (Cloudflare Web Analytics) to the site.",
+        "what": "What it collects"
+    },
+    "profile": {
+        "privacy": "How we handle your data",
+        "title": "Profile & privacy",
+        "mine": "My profile",
+        "avatar": "Bongo avatar",
+        "text": "Who sees your profile."
+    },
+    "time": {
+        "zone": "Time zone",
+        "language": "Language",
+        "clockAuto": "Automatic",
+        "title": "Language & time",
+        "clock12": "12 hours",
+        "clock": "Clock (now {{time}})",
+        "clock24": "24 hours"
+    },
+    "notify": {
+        "fdcText": "When an editor answers a cat design you suggested.",
+        "pushHere": "this device",
+        "site": "On the site",
+        "birthdaysText": "When a birthday celebration moves to another day.",
+        "reports": "New reports",
+        "pushEnable": "Turn on",
+        "pushReason": {
+            "install": "On iPhone and iPad, add the site to the home screen first (Share → Add to Home Screen), then turn push on there.",
+            "server": "Push notifications aren't set up on this server yet.",
+            "app": "This build of the app has no push notifications.",
+            "browser": "This browser can't receive push notifications."
+        },
+        "pushDeniedApp": "Notifications are blocked for the app. Allow them in the phone's settings (Apps → HomeSite → Notifications).",
+        "pushRemove": "Stop push on {{name}}",
+        "pushFailed": "That didn't work ({{error}}).",
+        "title": "Notifications",
+        "pushLast": "last notification {{date}}",
+        "moderationText": "Warnings and other decisions of the moderators.",
+        "pushDenied": "Notifications are blocked for this site. Allow them in the browser's site settings, then try again.",
+        "pushChecking": "Checking push notifications …",
+        "pushThisApp": "Push notifications in this app",
+        "pushAdded": "added {{date}}",
+        "text": "What you get told about: on the site (the bell), by email (needs a verified email) and as push notifications on the devices you turn them on for.",
+        "push": "Push",
+        "birthdays": "Birthdays",
+        "pushOff": "Off on this device. Turn it on to get notifications even when the site is closed.",
+        "pushOn": "On. This device gets the kinds below that have Push ticked.",
+        "moderation": "About my account",
+        "pushThisBrowser": "Push notifications in this browser",
+        "pushDisable": "Turn off",
+        "pushApp": "App",
+        "pushTest": "Send a test",
+        "reportsText": "Every new member report (you are staff).",
+        "pushDevices": "Devices with push",
+        "pushEnabled": "Push notifications are on for this device.",
+        "pushGeneral": "General",
+        "email": "By email",
+        "fdc": "My cat designs",
+        "pushBrowser": "Browser",
+        "pushTestSent": "Sent. It should show up in a moment.",
+        "pushTestNone": "No device got it. Turn push on for this device first."
+    },
+    "look": {
+        "motionFewer": "Fewer",
+        "system": "System",
+        "motionHint": {
+            "none": "No animations at all: every change happens at once.",
+            "reduce": "Only small, quick animations. Nothing loops or bounces.",
+            "full": "Everything moves as intended."
+        },
+        "light": "Light",
+        "defaultColour": "The site's own colour",
+        "motionNone": "None",
+        "title": "Look",
+        "motion": "Animations",
+        "colour": "Your colour",
+        "text": "How the site looks for you.",
+        "loudSoundsText": "Sudden loud sounds, like the explosion when you divide by zero in the dash's calculator. Off: they play silently.",
+        "anyColour": "Any colour",
+        "motionAll": "All",
+        "theme": "Theme",
+        "dark": "Dark",
+        "loudSounds": "Loud sounds"
+    },
+    "title": "Settings",
+    "delete": {
+        "profile": "Your profile, bongo avatar, settings and presets",
+        "stats": "Your levels, points, pets, taps, birthday and other stats",
+        "confirm": "Delete everything",
+        "open": "Delete my account and data",
+        "sectionText": "Removes your account and all data about you, immediately.",
+        "title": "This deletes your account and everything about you, right now.",
+        "deleting": "Deleting…",
+        "log": "Everything about you in the activity log, except one line saying that you deleted your account",
+        "type": "Type <word>DELETE</word> to confirm",
+        "keep": "Keep my account",
+        "section": "Delete my account",
+        "final": "It can't be undone. Reports about your account are kept (see <privacy>Privacy</privacy>). You can log in again later, but you start from zero.",
+        "mentions": "The bot's messages that mention you"
+    },
+    "account": {
+        "login": "Log in with Discord",
+        "title": "Your account",
+        "text": "Profile, privacy, email and deleting your data need a login."
+    },
+    "appOpen": {
+        "title": "The apps",
+        "text": "HomeSite and the cult also come as Android apps.",
+        "open": "Open pages in the app",
+        "openText": "On an Android phone with the HomeSite or CultSite app installed, pages you open in the browser go to the app. Off: they stay in the browser."
+    },
+    "savedBrowser": "Saved in this browser. Log in to keep them on every device.",
+    "savedAccount": "Saved to your account, on every device.",
+    "css": {
+        "count": "{{count}} / {{max}}",
+        "text": "Your own styles for the whole site (and the emails it sends you). Add ?nocss to any address to turn them off for that page.",
+        "apply": "Apply",
+        "title": "Custom CSS",
+        "use": "Use my CSS"
+    },
+    "login": {
+        "title": "Email & login",
+        "text": "Log in with your email and a password too, protected with a second step. Discord logins don't change."
+    }
+}
