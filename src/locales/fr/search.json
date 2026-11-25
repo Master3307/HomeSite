@@ -1,1 +1,37 @@
-{}
+{
+    "calc": {
+        "copied": "Copied",
+        "title": "Calculator",
+        "graph": "Graph",
+        "copyGraph": "Copy the graph as a picture",
+        "drawGraph": "Draw the graph of {{what}}"
+    },
+    "voice": "Speak your search",
+    "hint": "↑ ↓ to navigate · Enter to open · Esc to close",
+    "clearRecent": "Clear",
+    "voiceStop": "Stop listening",
+    "loadError": "The search index could not be loaded.",
+    "discord": "Discord",
+    "clear": "Clear search",
+    "profiles": "Profiles",
+    "onlyYou": "only you",
+    "placeholderBadge": "Preview",
+    "latexAlias": "You typed {{alias}}: this is the real command",
+    "image": "Search with a picture (or paste / drop one)",
+    "alsoAt": "also at {{paths}}",
+    "latexHint": "Tab to insert",
+    "noResults": "Nothing found for “{{query}}”.",
+    "recentBadge": "Recent",
+    "placeholder": "Search pages, content and profiles…",
+    "shortcut": "Ctrl K",
+    "recent": "Recent searches",
+    "latex": "LaTeX",
+    "label": "Search this site",
+    "results_one": "{{count}} result",
+    "results_many": "{{count}} results",
+    "results_other": "{{count}} results",
+    "web": "Web",
+    "removeRecent": "Remove “{{text}}” from your recent searches",
+    "pages": "Pages",
+    "loading": "Loading search index…"
+}
