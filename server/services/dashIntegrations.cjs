@@ -1237,6 +1237,55 @@ ADAPTERS.emby = ADAPTERS.jellyfin;
 // Every OpenSubsonic server speaks the same API as Navidrome.
 ADAPTERS.opensubsonic = ADAPTERS.navidrome;
 
+// Master Music Manager: its read-only API key ("Keys for other apps"), /api/integration/*.
+const mmmHeaders = (ctx) => ({ Authorization: `Bearer ${ctx.secrets.apiKey ?? ""}` });
+const mmmLink = (ctx, link) => {
+  if (!link) return ctx.url.replace(/\/+$/, "");
+  try {
+    return new URL(link, `${ctx.url.replace(/\/+$/, "")}/`).href;
+  } catch {
+    return ctx.url.replace(/\/+$/, "");
+  }
+};
+ADAPTERS.mastermusicmanager = {
+  test: async (ctx) => {
+    const info = await ctx.request("api/integration", { headers: mmmHeaders(ctx) });
+    return `${info.app ?? "Master Music Manager"} ${info.version ?? ""}`.trim();
+  },
+  actions: {
+    nowPlaying: async (ctx) => {
+      const list = await ctx.request("api/integration/now-playing", { headers: mmmHeaders(ctx) });
+      return (Array.isArray(list) ? list : []).map((entry) => ({
+        id: String(entry.id),
+        title: entry.title ?? "",
+        artist: entry.artist ?? "",
+        album: entry.album ?? "",
+        cover: entry.cover ?? null,
+        user: entry.user ?? "",
+        player: entry.player ?? "",
+        minutesAgo: num(entry.minutesAgo),
+        duration: num(entry.duration),
+        type: "music",
+      }));
+    },
+    library: async (ctx, query) => {
+      const list = await ctx.request("api/integration/recent", { headers: mmmHeaders(ctx), query: { size: clampInt(query.size, 1, 40, 12) } });
+      return (Array.isArray(list) ? list : []).map((album) => ({ id: String(album.id), title: album.title ?? "", subtitle: album.subtitle ?? "", year: num(album.year), cover: album.cover ?? null, count: num(album.count), type: "album", link: mmmLink(ctx, album.link) }));
+    },
+    stats: async (ctx) => {
+      const s = await ctx.request("api/integration/stats", { headers: mmmHeaders(ctx) });
+      return { songs: num(s.songs), artists: num(s.artists), albums: num(s.albums), hours: num(s.hours), playsToday: num(s.playsToday), playsWeek: num(s.playsWeek), waiting: num(s.waiting), running: num(s.running) };
+    },
+    search: async (ctx, query) => {
+      const words = searchWords(query);
+      if (!words) return [];
+      const list = await ctx.request("api/integration/search", { headers: mmmHeaders(ctx), query: { q: words, size: clampInt(query.size, 1, 10, 3) } });
+      return (Array.isArray(list) ? list : []).map((item) => ({ id: String(item.id), title: item.title ?? "", subtitle: item.subtitle ?? "", cover: item.cover ?? null, type: item.type === "album" ? "album" : "song", link: mmmLink(ctx, item.link) }));
+    },
+  },
+  image: async (ctx, item, size) => ctx.request("api/integration/cover", { headers: mmmHeaders(ctx), query: { id: item, size }, raw: true, accept: RASTER }),
+};
+
 function githubHeaders(ctx) {
   return { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", Authorization: `Bearer ${ctx.secrets.token}` };
 }

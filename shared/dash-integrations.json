@@ -348,6 +348,28 @@
       ],
       "docs": "https://opensubsonic.netlify.app/"
     },
+    "mastermusicmanager": {
+      "name": "Master Music Manager",
+      "icon": "https://cdn.jsdelivr.net/gh/Master3307/master-music-manager@master/web/public/favicon.svg",
+      "provides": [
+        "media",
+        "library",
+        "stats",
+        "search"
+      ],
+      "url": {
+        "required": true,
+        "placeholder": "https://music-manager.example.com"
+      },
+      "fields": [
+        {
+          "key": "apiKey",
+          "type": "secret",
+          "required": true
+        }
+      ],
+      "docs": "https://github.com/Master3307/master-music-manager#readme"
+    },
     "plex": {
       "name": "Plex",
       "icon": "plex",

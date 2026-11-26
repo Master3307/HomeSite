@@ -532,6 +532,7 @@
             "glances": "CPU, memory, disks and load of a server running Glances.",
             "custom": "Any JSON API, with a secret header (API key) kept on the server.",
             "opensubsonic": "Any OpenSubsonic music server (Gonic, Airsonic, Ampache, LMS, Supysonic …): what's playing, albums, library size.",
+            "mastermusicmanager": "Your Master Music Manager: what's playing (in it and in every Navidrome app), new albums, library numbers and search.",
             "plex": "What's playing on Plex, and what was added lately.",
             "audiobookshelf": "Books you're listening to, and how long you've listened.",
             "immich": "Your photos as a slideshow or grid, and how many there are.",
@@ -575,6 +576,7 @@
             "glances": "Run Glances in web server mode (glances -w); a login only if you set one.",
             "custom": "Widgets then ask for paths under this address (e.g. v1/stats).",
             "opensubsonic": "Your login for that server.",
+            "mastermusicmanager": "An API key from Master Music Manager → Settings → Account & security → Keys for other apps. It can only read.",
             "plex": "Your X-Plex-Token (Plex: open an item's XML and copy the token from the address).",
             "audiobookshelf": "Settings → Users → your user → API token.",
             "immich": "Account settings → API keys → New API key.",
@@ -1024,7 +1026,17 @@
                 "series_other": "series",
                 "episodes_one": "episode",
                 "episodes_other": "episodes",
-                "scanning": "scanning"
+                "scanning": "scanning",
+                "hours_one": "hour of music",
+                "hours_other": "hours of music",
+                "playsToday_one": "play today",
+                "playsToday_other": "plays today",
+                "playsWeek_one": "play this week",
+                "playsWeek_other": "plays this week",
+                "waiting_one": "song waiting to import",
+                "waiting_other": "songs waiting to import",
+                "running_one": "job running",
+                "running_other": "jobs running"
             }
         },
         "dns": {
@@ -1223,7 +1235,12 @@
                 "requestsAvailable": "Available",
                 "requests": "Requests",
                 "streams": "Streams",
-                "transcodes": "Transcoding"
+                "transcodes": "Transcoding",
+                "hours": "Hours of music",
+                "playsToday": "Plays today",
+                "playsWeek": "Plays this week",
+                "waiting": "Waiting to import",
+                "running": "Jobs running"
             }
         },
         "sync": {
