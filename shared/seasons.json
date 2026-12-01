@@ -1,1 +1,4 @@
-[{ "code": "halloween", "from": "10-01", "to": "11-01" }]
+[
+  { "code": "halloween", "from": "10-01", "to": "11-01" },
+  { "code": "winter", "from": "12-01", "to": "12-31" }
+]
