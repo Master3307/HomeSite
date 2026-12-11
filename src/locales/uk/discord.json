@@ -15,7 +15,7 @@
         "boosts": "boosts",
         "onlineNow": "Online now",
         "inVoice": "In voice",
-        "more": "+{{count}} more",
+        "more": "{{count}} голос",
         "unavailable": "Live server info is unavailable right now.",
         "join": "Join the server",
         "totalMembers": "Members"

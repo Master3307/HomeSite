@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-REPO_DIR="/opt/homesite-api"
+# The checkout this script lives in (whatever the folder is called).
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BRANCH="master"
-LOCK_FILE="/run/homesite-api-deploy.lock"
+LOCK_FILE="/run/homesite-deploy.lock"
 
 exec 9>"$LOCK_FILE"
 
@@ -37,5 +38,10 @@ echo "Restarting application services..."
   accounts-api.service \
   discord-bot.service \
   discord-profile.service
+
+# The API gateway (server/gateway.cjs, API_ORIGIN), where it's set up as a unit.
+if /usr/bin/systemctl cat homesite-gateway.service >/dev/null 2>&1; then
+  /usr/bin/systemctl restart homesite-gateway.service
+fi
 
 echo "HomeSite deployment completed successfully."

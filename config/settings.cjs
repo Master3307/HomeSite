@@ -60,8 +60,7 @@ const FEATURES = [
   { id: "members", title: "Members & privacy", text: "Member profiles on /cult (bongo avatars, member list, reports), the privacy page, account deletion and the yearly cleanup of accounts that left the server." },
   { id: "email", title: "Email (login codes)", text: "Sends verification and login codes, so members can log in with a verified email and a password (accounts are still only created with Discord)." },
   { id: "hub", title: "Admin hub", text: "/hub: members, live activity, bot commands, logs, database, settings and a server terminal, behind the hub key (and 2FA when on)." },
-  { id: "app", title: "Android / iOS apps", text: "The website as two apps (`pnpm app:build`), HomeSite and Cult of black Cats: the same pages bundled into each, the APIs over the internet, Discord login in the system browser." },
-  { id: "push", title: "Push notifications", text: "Notifications on people's phones and computers, in the browser (Web Push) and in the app (Firebase). Everyone turns it on per device in Settings → Notifications." },
+  { id: "push", title: "Push notifications", text: "Notifications on people's phones and computers through the browser (Web Push). Everyone turns it on per browser in Settings → Notifications." },
 ];
 
 const DEV_PORTAL = { label: "Discord Developer Portal", url: "https://discord.com/developers/applications" };
@@ -99,6 +98,29 @@ const SETTINGS = [
     example: "https://example.com/cult",
     suggest: (env) => (env.FRONTEND_ORIGIN ? `${trimSlash(env.FRONTEND_ORIGIN)}/cult` : ""),
     applies: ["accounts"],
+  },
+  {
+    key: "API_ORIGIN",
+    section: "site",
+    label: "One address for the APIs",
+    description:
+      "One public address for all the APIs: point it at the gateway (pnpm gateway, GATEWAY_PORT), which passes /profile/… to the profile API and everything else to the account API. When set, the site and the services use it instead of the two addresses below, which keep working as aliases. The Discord login then answers on <this>/auth/discord/callback: add that under Developer Portal → OAuth2 → Redirects (or set DISCORD_REDIRECT_URI).",
+    type: "url",
+    importance: "optional",
+    default: "",
+    example: "https://api.example.com",
+    public: true,
+    applies: ["accounts", "profile", "site"],
+  },
+  {
+    key: "GATEWAY_PORT",
+    section: "site",
+    label: "Gateway port",
+    description: "Local port of the gateway (server/gateway.cjs) that API_ORIGIN points at.",
+    type: "number",
+    importance: "optional",
+    default: "3000",
+    applies: ["gateway"],
   },
   {
     key: "ACCOUNT_API_ORIGIN",
@@ -186,6 +208,51 @@ const SETTINGS = [
   },
 
   {
+    key: "MASTER_SEARCH",
+    section: "site",
+    label: "Master Search (/search)",
+    description: "The site's own search page and its JSON API (/search/api, also for AI tools), answered by your SearXNG. Off hides the page and the API.",
+    type: "toggle",
+    importance: "optional",
+    default: "on",
+    public: true,
+    applies: ["site", "accounts"],
+  },
+
+  {
+    key: "SEARXNG_URL",
+    section: "site",
+    label: "SearXNG for Master Search",
+    description: "The address of your SearXNG (its JSON output must be on: search.formats [html, json] in settings.yml). Empty: taken from \"Own search engine\" when that is a SearXNG search address.",
+    type: "url",
+    importance: "optional",
+    default: "",
+    example: "https://search.example.com",
+    applies: ["accounts"],
+  },
+  {
+    key: "SEARCH_FALLBACK_KEY",
+    section: "site",
+    label: "Brave Search key (fallback)",
+    description: "Optional. When SearXNG is down, busy or finds nothing, Master Search asks the Brave Search API instead, for logged-in people only (so the open API can't use up the key). Empty: no fallback.",
+    type: "secret",
+    importance: "optional",
+    default: "",
+    applies: ["accounts"],
+    help: [{ label: "Brave Search API (free plan)", url: "https://brave.com/search/api/" }],
+  },
+  {
+    key: "SEARCH_FALLBACK_MONTHLY",
+    section: "site",
+    label: "Fallback searches per month",
+    description: "How many fallback searches the site may send to Brave each month (the free plan allows 2000). Counted on the server; when it's used up, the page says so.",
+    type: "number",
+    importance: "optional",
+    default: "2000",
+    applies: ["accounts"],
+  },
+
+  {
     key: "SEARCH_ENGINE_NAME",
     section: "site",
     label: "Own search engine name",
@@ -203,6 +270,19 @@ const SETTINGS = [
     label: "Feeds on the dashboard",
     description:
       "Lets logged-in people add RSS / Atom feeds (blogs, YouTube channels, subreddits …) to /dash. The account API fetches them for them (public addresses only, rate-limited, kept 10 minutes in memory). Off hides the feed widget.",
+    type: "toggle",
+    importance: "optional",
+    default: "on",
+    public: true,
+    applies: ["site", "accounts"],
+  },
+
+  {
+    key: "DASH_LINK_PREVIEW",
+    section: "site",
+    label: "Link previews in the search bar",
+    description:
+      "A link typed or pasted into the /dash search shows a preview (title, description, picture) and a safety check: the host name is looked up at Cloudflare's and Quad9's malware-blocking DNS resolvers. The account API fetches the page (public addresses only, rate-limited, also for guests with a lower limit, kept 30 minutes in memory, never logged). Off: links are just links.",
     type: "toggle",
     importance: "optional",
     default: "on",
@@ -273,8 +353,8 @@ const SETTINGS = [
   {
     key: "MUSIC_UPLOAD_MB",
     section: "site",
-    label: "Music upload space per person (MB)",
-    description: "How much music each logged-in person may upload to their library. The site owner has no limit.",
+    label: "Storage per account (MB)",
+    description: "How much each logged-in person may keep on the server: uploaded songs, wallpapers, fonts and pictures together. The site owner has no limit.",
     type: "number",
     importance: "optional",
     default: "130",
@@ -605,10 +685,10 @@ const SETTINGS = [
     section: "features",
     feature: "members",
     label: "Only server members can log in",
-    description: "When on, only members of your Discord server (DISCORD_GUILD_ID) can log in and get an account. You (DISCORD_USER_ID) always can.",
+    description: "Off (the default): anyone can log in with Discord and use the site's own parts (the dash, settings); what belongs to your Discord server (voting, birthdays, member profiles and list, the lobby cat's progress, reporting) stays for people who are in it right now, checked live. On: only members of your server (DISCORD_GUILD_ID) can log in at all. You (DISCORD_USER_ID) always can.",
     type: "toggle",
-    importance: "recommended",
-    default: "on",
+    importance: "optional",
+    default: "off",
     applies: ["accounts"],
   },
   {
@@ -616,7 +696,7 @@ const SETTINGS = [
     section: "features",
     feature: "members",
     label: "Remove accounts after leaving (days)",
-    description: "Accounts of people who left the server this many days ago are deleted with all their data (checked once a day). 0 turns the cleanup off.",
+    description: "Accounts that are not in your Discord server and have not been used (logged in or visited while logged in) for this many days are deleted with all their data (checked once a day). Members are never removed by this. 0 turns the cleanup off.",
     type: "number",
     importance: "optional",
     default: "730",
@@ -1165,99 +1245,7 @@ const SETTINGS = [
     default: "",
     applies: ["site"],
   },
-  /* ---------- App & push ---------- */
-  {
-    key: "APP_ID",
-    section: "site",
-    feature: "app",
-    label: "HomeSite app ID",
-    description:
-      "The HomeSite app's package name / bundle ID (reverse domain, e.g. com.example.home). Also its login address (<APP_ID>://login). Can't be changed once the app is in a store.",
-    type: "text",
-    importance: "optional",
-    default: "",
-    example: "com.example.home",
-    suggest: (env) => {
-      try {
-        return new URL(env.FRONTEND_ORIGIN).hostname.split(".").reverse().join(".").toLowerCase().replace(/[^a-z0-9.]/g, "_");
-      } catch {
-        return "";
-      }
-    },
-    public: true,
-    applies: ["accounts", "site"],
-  },
-  {
-    key: "APP_NAME",
-    section: "site",
-    feature: "app",
-    label: "HomeSite app name",
-    description: "The name under the HomeSite app's icon. Empty: HomeSite App.",
-    type: "text",
-    importance: "optional",
-    default: "",
-    example: "HomeSite",
-    applies: ["site"],
-  },
-  {
-    key: "CULT_APP_ID",
-    section: "site",
-    feature: "app",
-    label: "Cult app ID",
-    description:
-      "The second app, Cult of black Cats (only the /cult pages): its package name, also its login address. Can't be changed once it is in a store.",
-    type: "text",
-    importance: "optional",
-    default: "",
-    example: "com.example.cult",
-    suggest: (env) => {
-      try {
-        const parts = new URL(env.FRONTEND_ORIGIN).hostname.split(".").reverse();
-        return [...parts.slice(0, 2), "cult"].join(".").toLowerCase().replace(/[^a-z0-9.]/g, "_");
-      } catch {
-        return "";
-      }
-    },
-    public: true,
-    applies: ["accounts", "site"],
-  },
-  {
-    key: "CULT_APP_NAME",
-    section: "site",
-    feature: "app",
-    label: "Cult app name",
-    description: "The name under the Cult app's icon. Empty: CultSite App.",
-    type: "text",
-    importance: "optional",
-    default: "",
-    example: "CultSite App",
-    applies: ["site"],
-  },
-  {
-    key: "APP_CERT_FINGERPRINTS",
-    section: "site",
-    feature: "app",
-    label: "App signing fingerprints",
-    description:
-      "SHA-256 fingerprints of the app's signing keys (comma-separated; `pnpm app:build` prints the local one, Google Play shows its own under App signing). The site publishes them in /.well-known/assetlinks.json, so links to the site and passkeys work in the app.",
-    type: "text",
-    importance: "optional",
-    default: "",
-    example: "AB:CD:…",
-    applies: ["site"],
-  },
-  {
-    key: "APP_TEAM_ID",
-    section: "site",
-    feature: "app",
-    label: "Apple team ID",
-    description: "For the iOS app: the Apple developer team ID, published in /.well-known/apple-app-site-association. Empty: no iOS links.",
-    type: "text",
-    importance: "optional",
-    default: "",
-    example: "ABCDE12345",
-    applies: ["site"],
-  },
+  /* ---------- Push ---------- */
   {
     key: "WEB_PUSH_PUBLIC_KEY",
     section: "integrations",
@@ -1291,19 +1279,6 @@ const SETTINGS = [
     importance: "optional",
     default: "",
     example: "mailto:you@example.com",
-    applies: ["accounts"],
-  },
-  {
-    key: "FCM_SERVICE_ACCOUNT",
-    section: "integrations",
-    feature: "push",
-    label: "Firebase service account",
-    description:
-      "Push in the Android / iOS app: the service account JSON of your Firebase project (Project settings → Service accounts → Generate new private key), as one line or base64. The app itself needs that project's google-services.json in app/ (see docs/app.md).",
-    type: "secret",
-    importance: "optional",
-    default: "",
-    help: [{ label: "Firebase console", url: "https://console.firebase.google.com/" }],
     applies: ["accounts"],
   },
   {

@@ -1,6 +1,6 @@
 /*
  * The settings an account keeps (users.settings_json), synced across
- * devices by /cult/settings. Everything is optional; unknown or invalid
+ * devices by /settings. Everything is optional; unknown or invalid
  * values are dropped, never stored.
  *
  *   theme             light | dark | system (follows the device)
@@ -13,7 +13,6 @@
  *   customCssEnabled  boolean
  *   blockInsights     boolean: stop Cloudflare's page analytics from sending anything
  *   loudSounds        boolean: false keeps loud sounds (the calculator's explosion) muted
- *   openApp           boolean: on Android, pages opened in the browser jump into the installed app (src/lib/openApp.js)
  *   notify            { [category]: { site: boolean, email: boolean, push: boolean } }
  *   dash              the /dash start page: look, pages, widgets, search engines (src/lib/dashSettings.js), plain JSON up to 130 KB (no limit for the site owner)
  *   _at               when the settings were last changed (ms, by the browser): the
@@ -80,7 +79,6 @@ function cleanSetting(key, value, languages, { dashLimit = Infinity } = {}) {
     case "customCssEnabled":
     case "blockInsights":
     case "loudSounds":
-    case "openApp":
       return typeof value === "boolean" ? { ok: true, value } : { ok: false };
     case "_at":
       return Number.isFinite(Number(value)) && Number(value) > 0 ? { ok: true, value: Math.min(Number(value), Date.now() + 60_000) } : { ok: false };
@@ -92,6 +90,27 @@ function cleanSetting(key, value, languages, { dashLimit = Infinity } = {}) {
       if (!clean || JSON.stringify(clean).length > dashLimit) return { ok: false };
       clean.updatedAt = Number.isFinite(Number(value.updatedAt)) ? Number(value.updatedAt) : 0;
       return { ok: true, value: clean };
+    }
+    case "chrome": {
+      // The site's own buttons: the theme and language switches shown or not, the account button as a name or only the avatar.
+      if (!value || typeof value !== "object" || Array.isArray(value)) return { ok: false };
+      return { ok: true, value: { themeSwitch: value.themeSwitch !== false, languageSwitch: value.languageSwitch !== false, account: value.account === "avatar" ? "avatar" : "full" } };
+    }
+    case "search": {
+      // Master Search (/search): safe search strict unless chosen, results language, new tab, suggestions, infobox, pictures, hidden tabs.
+      if (!value || typeof value !== "object" || Array.isArray(value)) return { ok: false };
+      return {
+        ok: true,
+        value: {
+          safesearch: ["strict", "moderate", "off"].includes(value.safesearch) ? value.safesearch : "strict",
+          language: /^(auto|all|[a-z]{2}(-[A-Z]{2})?)$/.test(String(value.language ?? "")) ? value.language : "auto",
+          newTab: value.newTab === true,
+          suggest: value.suggest !== false,
+          infobox: value.infobox !== false,
+          thumbnails: value.thumbnails !== false,
+          hiddenTabs: [...new Set((Array.isArray(value.hiddenTabs) ? value.hiddenTabs : []).filter((id) => SEARCH_TABS.includes(id)))],
+        },
+      };
     }
     case "notify": {
       if (!value || typeof value !== "object" || Array.isArray(value)) return { ok: false };
@@ -107,7 +126,9 @@ function cleanSetting(key, value, languages, { dashLimit = Infinity } = {}) {
   }
 }
 
-const KEYS = ["theme", "language", "clock", "timeZone", "accent", "motion", "customCss", "customCssEnabled", "blockInsights", "loudSounds", "openApp", "notify", "dash", "_at"];
+/* Master Search tabs that can be hidden ("all" always stays). */
+const SEARCH_TABS = ["images", "videos", "news", "maps", "music", "science", "it", "files", "social"];
+const KEYS = ["theme", "language", "clock", "timeZone", "accent", "motion", "customCss", "customCssEnabled", "blockInsights", "loudSounds", "notify", "chrome", "search", "dash", "_at"];
 
 /** Stored JSON -> the valid settings in it. */
 function parseSettings(json, languages) {

@@ -11,13 +11,13 @@
         "label": "Mein Discord-Server",
         "fallbackName": "Kult der schwarzen Katzen",
         "online": "online",
-        "members": "members",
+        "members": "Mitglieder",
         "boosts": "boosts",
         "onlineNow": "Online now",
         "inVoice": "In voice",
-        "more": "+{{count}} more",
+        "more": "{{count}} Stunde",
         "unavailable": "Live server info is unavailable right now.",
         "join": "Join the server",
-        "totalMembers": "Members"
+        "totalMembers": "Mitglieder"
     }
 }

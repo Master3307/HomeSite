@@ -15,7 +15,7 @@
         "fallbackName": "Kult vo de schwarze Katzen 🧹",
         "online": "online",
         "members": "members",
-        "more": "+{{count}} more",
+        "more": "{{count}} Stimm",
         "unavailable": "Live server info is unavailable right now.",
         "join": "Join the server",
         "totalMembers": "Members"

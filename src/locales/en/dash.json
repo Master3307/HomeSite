@@ -15,6 +15,82 @@
         "translating": "Translating to {{language}}…"
     },
     "settings": {
+        "background": {
+            "presets": "Presets",
+            "mine": "My background",
+            "save": "Keep the current background as a preset",
+            "name": "Name",
+            "keep": "Keep",
+            "removePreset": "Remove “{{name}}”",
+            "type": "Gradient",
+            "types": {
+                "linear": "Linear",
+                "radial": "Radial",
+                "conic": "Conic"
+            },
+            "stopColor": "Colour {{n}}",
+            "stopAt": "Position of colour {{n}}",
+            "addStop": "Add a colour",
+            "removeStop": "Remove this colour",
+            "source": {
+                "upload": "My wallpapers",
+                "link": "A link"
+            },
+            "upload": "Upload",
+            "uploadHint": "JPEG, PNG, WebP, GIF (also animated), AVIF, HEIC up to 25 MB. They're made smaller (up to 4K) and anything hidden in them (camera, place, date) is removed. Drop pictures here too.",
+            "quota": "{{used}} of {{quota}} used",
+            "quotaHint": "Songs, wallpapers, fonts and pictures share your account's storage.",
+            "deleteWallpaper": "Delete “{{name}}”",
+            "linkHint": "A picture on the web, loaded by your browser from there. Costs no storage.",
+            "shuffle": "Shuffle now",
+            "changeBy": "Change by itself",
+            "random": {
+                "off": "Never",
+                "visit": "Each visit",
+                "daily": "Every day"
+            },
+            "pickFrom": "Pick from",
+            "pool": {
+                "presets": "Presets",
+                "saved": "My presets",
+                "wallpapers": "My wallpapers"
+            },
+            "preset": {
+                "dusk": "Dusk",
+                "aurora": "Aurora",
+                "sunset": "Sunset",
+                "ocean": "Ocean",
+                "forest": "Forest",
+                "rose": "Rose",
+                "ember": "Ember",
+                "lagoon": "Lagoon",
+                "grape": "Grape",
+                "glow": "Glow",
+                "spectrum": "Spectrum",
+                "paper": "Paper",
+                "mint": "Mint",
+                "sky": "Sky",
+                "night": "Night",
+                "graphite": "Graphite",
+                "plum": "Plum",
+                "cream": "Cream"
+            }
+        },
+        "font": {
+            "source": {
+                "google": "Google Fonts",
+                "file": "Upload",
+                "url": "A link"
+            },
+            "upload": "Upload a font",
+            "use": "Use",
+            "custom": "My font",
+            "hint": {
+                "google": "Any family from fonts.google.com by its name. Google sees that your dash loads it.",
+                "file": "WOFF2, WOFF, TTF or OTF up to 8 MB, kept on your account (counts against its storage).",
+                "url": "The address of a font file (WOFF2 works everywhere). It's loaded from there."
+            }
+        },
         "title": "Customize",
         "close": "Close",
         "add": "Add",
@@ -36,6 +112,7 @@
             "music": "Music"
         },
         "choices": {
+            "custom": "Custom",
             "normal": "Normal",
             "wide": "Wide",
             "full": "Full",
@@ -120,10 +197,18 @@
             "dim": "Darken the picture",
             "backgroundBlur": "Blur the picture",
             "rolling": "Rolling numbers",
-            "rollingHint": "Numbers roll like an odometer when they change: clocks, countdowns, counters. Each widget can say otherwise."
+            "rollingHint": "Numbers roll like an odometer when they change: clocks, countdowns, counters. Each widget can say otherwise.",
+            "selectable": "Selecting text",
+            "selectables": {
+                "text": "Text only",
+                "all": "Everything",
+                "none": "Nothing"
+            }
         },
         "layout": {
             "grid": "Grid",
+            "maxWidth": "Custom width",
+            "gutter": "Space at the sides",
             "columns": "Columns",
             "columnsHint": "Widgets are placed on these columns; changing the number scales nothing, so widgets may need a new size.",
             "rowHeight": "Row height",
@@ -155,6 +240,28 @@
         },
         "top": {
             "page": "Page",
+            "weather": "Weather",
+            "weatherShow": "Quick weather in the top",
+            "weatherHint": "The temperature and sky next to the clock; a click shows the whole forecast.",
+            "weatherOpen": "The whole forecast",
+            "tabTitleHint": "Live parts in braces fill themselves in. With frames, the title changes from one to the next.",
+            "frame": "Frame {{n}}",
+            "removeFrame": "Remove this frame",
+            "addFrame": "Add a frame",
+            "animate": "Animate the title",
+            "stopAnimating": "Back to one title",
+            "frameSpeed": "Next frame after",
+            "tokens": "Live parts",
+            "token": {
+                "time": "The time",
+                "seconds": "The time with seconds",
+                "date": "Today's date",
+                "weekday": "Today's weekday",
+                "page": "The page you're on",
+                "music": "What's playing",
+                "weather": "The temperature (quick weather)",
+                "greeting": "Good morning / evening …"
+            },
             "showHeader": "Site title bar",
             "tabTitle": "Tab title",
             "tabIcon": "Tab icon",
@@ -219,6 +326,34 @@
             "calcOnHint": "Sums, equations, unit conversions (1m, 5 ft to cm, 20 °C in F) and graphs right in the results. Enter copies the top answer.",
             "calcAngle": "Angles in",
             "calcGraph": "Graphs",
+            "tools": "Tools",
+            "toolsOn": "Tools in the search",
+            "toolsOnHint": "Answers as you type: currencies, encodings, hashes, ages, weather, your IP, QR codes, passwords and more. Type “help” in the search for the full list.",
+            "linkPreview": "Link previews",
+            "linkPreviewHint": "A typed or pasted link shows its title, description and picture, and is checked against Cloudflare's and Quad9's lists of dangerous sites. The page is fetched by this site's server, not your browser.",
+            "toolsEach": "Which tools answer",
+            "toolsHelp": "Tools that ask other services: weather (Open-Meteo, places via Photon), IP and location (ipwho.is), currencies (Coinbase, else the ECB). Everything else runs in your browser.",
+            "icons": "Icons",
+            "iconProvider": "Website icons from",
+            "iconTemplate": "Icon address ({host} or {url})",
+            "iconProviders": {
+                "auto": "Automatic",
+                "duckduckgo": "DuckDuckGo",
+                "google": "Google",
+                "iconhorse": "icon.horse",
+                "site": "The site itself",
+                "custom": "My own address",
+                "none": "No icons (letters)"
+            },
+            "iconProviderHints": {
+                "auto": "DuckDuckGo's icon service first, then the site's own icon. Sharp enough and private: the service only sees the site's name.",
+                "duckduckgo": "icons.duckduckgo.com: sees only the site's name, not you.",
+                "google": "Google's favicon service: the sharpest icons; Google sees which sites are on your dash.",
+                "iconhorse": "icon.horse: finds touch icons and app manifests, draws a letter when there's none.",
+                "site": "Each site's own /favicon.ico: no service in between, but every site sees your visit.",
+                "custom": "Any address that returns an image; {host} becomes the site's name, {url} its full address.",
+                "none": "Only the first letter of each site, nothing is loaded."
+            },
             "history": "Remember recent searches",
             "historyHint": "Kept only in this browser, shown when you click into the empty search bar and among the suggestions. Turning this off forgets them.",
             "fromList": "Add from list",
@@ -299,6 +434,25 @@
             "unsaved": "Unsaved changes · Ctrl+Enter to apply",
             "saved": "Saved.",
             "shortcut": "Ctrl+Enter to apply"
+        },
+        "import": {
+            "title": "From another dashboard",
+            "help": "Bring your board over from Glance (glance.yml), Homarr (a board export), Dashy (conf.yml), Homepage (services.yaml or bookmarks.yaml) or your browser (bookmarks exported as HTML). The file is read in this browser; nothing is uploaded.",
+            "choose": "Choose a file …",
+            "tooBig": "That file is bigger than 3 MB.",
+            "unknown": "That file isn't a dashboard this can read.",
+            "nothing": "There's nothing in that file the dash can show.",
+            "found_one": "{{source}}: {{count}} widget on {{pages}} page.",
+            "found_other": "{{source}}: {{count}} widgets on {{pages}} page(s).",
+            "skipped": "Not brought over (no such widget here): {{list}}.",
+            "how": "Where to put it",
+            "add": "As new pages",
+            "replace": "In place of my board",
+            "replaceHint": "Your pages and widgets go and the imported ones take their place (look, top and search stay). Export first if you might want them back.",
+            "go": "Import",
+            "working": "Importing …",
+            "done_one": "{{count}} widget added.",
+            "done_other": "{{count}} widgets added."
         }
     },
     "pages": {
@@ -378,6 +532,7 @@
             "glances": "CPU, memory, disks and load of a server running Glances.",
             "custom": "Any JSON API, with a secret header (API key) kept on the server.",
             "opensubsonic": "Any OpenSubsonic music server (Gonic, Airsonic, Ampache, LMS, Supysonic …): what's playing, albums, library size.",
+            "mastermusicmanager": "Your Master Music Manager: what's playing (in it and in every Navidrome app), new albums, library numbers and search.",
             "plex": "What's playing on Plex, and what was added lately.",
             "audiobookshelf": "Books you're listening to, and how long you've listened.",
             "immich": "Your photos as a slideshow or grid, and how many there are.",
@@ -421,6 +576,7 @@
             "glances": "Run Glances in web server mode (glances -w); a login only if you set one.",
             "custom": "Widgets then ask for paths under this address (e.g. v1/stats).",
             "opensubsonic": "Your login for that server.",
+            "mastermusicmanager": "An API key from Master Music Manager → Settings → Account & security → Keys for other apps. It can only read.",
             "plex": "Your X-Plex-Token (Plex: open an item's XML and copy the token from the address).",
             "audiobookshelf": "Settings → Users → your user → API token.",
             "immich": "Account settings → API keys → New API key.",
@@ -466,6 +622,52 @@
         "about": "About the site",
         "maps": "Maps"
     },
+    "intro": {
+        "eyebrow": "Your start page",
+        "title": "Everything you check every day, on one page.",
+        "lead": "The search bar above already works for everyone: search the web, convert, calculate and look things up as you type. Log in and this page becomes your own dash, with widgets on a grid you arrange, your own look, and the same setup on every device.",
+        "features": {
+            "widgets": {
+                "title": "Over 40 widgets",
+                "text": "Weather, calendar, bookmarks, feeds, releases, to-dos, notes, calculator, music and more, sized and placed the way you like."
+            },
+            "search": {
+                "title": "A search bar that answers",
+                "text": "Currencies, units, time zones, encodings, QR codes, passwords, your IP: type it and it's there. Try “help”."
+            },
+            "sync": {
+                "title": "Synced on every device",
+                "text": "Log in anywhere and your dash is there, exactly as you left it. Changes from two devices are merged."
+            },
+            "integrations": {
+                "title": "Your services, connected",
+                "text": "Jellyfin, Navidrome, Immich, Home Assistant, Pi-hole, GitHub and many more, with their keys kept safely on the server."
+            },
+            "look": {
+                "title": "Looks the way you want",
+                "text": "Colours, backgrounds, fonts, card styles, pages and your own CSS. Keep it minimal or fill it up."
+            },
+            "private": {
+                "title": "No tracking",
+                "text": "No ads and no profiling. What you put on your dash is only used to show it to you."
+            }
+        },
+        "andMore": "and {{count}} more",
+        "login": "Log in to make it yours",
+        "loginShort": "Log in",
+        "gallery": "See every widget",
+        "galleryTitle": "Every widget on the dash",
+        "galleryNote": "Log in to add them to your own dash.",
+        "note": "Free. You sign up with Discord; email login can be added later.",
+        "hide": "Hide this",
+        "showAgain": "What can the dash do?"
+    },
+    "sync": {
+        "saving": "Saving",
+        "tooBig": "Too big to sync",
+        "offline": "Offline: saved here",
+        "error": "Not synced"
+    },
     "board": {
         "editBoard": "Edit",
         "done": "Done",
@@ -504,6 +706,13 @@
     },
     "editor": {
         "look": "Look of this widget",
+        "selectable": "Selecting text",
+        "selectables": {
+            "inherit": "Like the dash",
+            "text": "Text only",
+            "all": "Everything",
+            "none": "Nothing"
+        },
         "style": "Card style",
         "styles": {
             "inherit": "Like the rest",
@@ -564,6 +773,59 @@
             "yesterday": "yesterday"
         },
         "calendar": {
+            "untitled": "(No title)",
+            "newEvent": "New event",
+            "editEvent": "Change the event",
+            "title": "Title",
+            "allDay": "All day",
+            "starts": "Starts",
+            "ends": "Ends",
+            "repeat": "Repeats",
+            "repeats": {
+                "none": "Doesn't repeat",
+                "daily": "Every day",
+                "weekly": "Every week",
+                "monthly": "Every month",
+                "yearly": "Every year"
+            },
+            "calendar": "Calendar",
+            "location": "Place",
+            "notes": "Notes",
+            "link": "Link",
+            "save": "Save",
+            "deleteOne": "Only this time",
+            "deleteAll": "Every time",
+            "openLink": "Open the link",
+            "readOnly": "From the subscribed calendar \"{{name}}\": change it where it comes from.",
+            "calendars": "Calendars",
+            "show": "Show",
+            "hide": "Hide",
+            "subscribed": "Subscribed from {{host}}, refreshed every half hour",
+            "color": "Colour",
+            "refresh": "Fetch again now",
+            "export": "Download as .ics",
+            "deleteCalendar": "Delete the calendar",
+            "calendarName": "Name of the calendar",
+            "subscribeHint": "An iCal address (.ics or webcal://). In Google Calendar: Settings → the calendar → \"Secret address in iCal format\". It stays private on your account.",
+            "adding": "Adding …",
+            "add": "Add",
+            "newCalendar": "New calendar",
+            "subscribe": "Subscribe by link",
+            "import": "Import an .ics file",
+            "tooBig": "That file is bigger than 6 MB.",
+            "upcoming": "Coming up",
+            "needCalendar": "Make a calendar first (on the left).",
+            "noCalendars": "No calendars yet: make one, import an .ics file (Google Takeout, Outlook, Apple) or subscribe to one by its link.",
+            "views": {
+                "month": "Month",
+                "week": "Week",
+                "agenda": "List"
+            },
+            "more": "{{count}} more",
+            "more_one": "{{count}} more",
+            "more_other": "{{count}} more",
+            "repeating": "Repeats",
+            "nothing": "Nothing in the next 60 days.",
             "name": "Calendar",
             "text": "This month at a glance, with week numbers if you like.",
             "previous": "Previous month",
@@ -588,6 +850,22 @@
         },
         "weather": {
             "name": "Weather",
+            "gusts": "Gusts",
+            "pressure": "Pressure",
+            "visibility": "Visibility",
+            "clouds": "Clouds",
+            "dew": "Dew point",
+            "daylight": "Daylight",
+            "next48": "Next 48 hours",
+            "tenDays": "10 days",
+            "today": "Today",
+            "rightNow": "Right now",
+            "sky": "Sky",
+            "temps": "Temperatures",
+            "rain": "Rain",
+            "rainShort": "rain",
+            "windMax": "Strongest wind",
+            "uvMax": "Highest UV",
             "text": "Now, the next hours and days, from open-meteo.com.",
             "empty": "Edit the widget and pick a place.",
             "feels": "Feels like",
@@ -613,6 +891,10 @@
             "placeholder": "Write something…"
         },
         "todo": {
+            "edit": "Edit “{{text}}”",
+            "editShort": "Edit",
+            "editLabel": "Task",
+            "position": "{{index}} of {{count}}",
             "name": "To-do",
             "text": "A checklist, synced with your account.",
             "placeholder": "Add a task",
@@ -651,6 +933,7 @@
         },
         "feed": {
             "name": "Feeds",
+            "feeds": "Feeds",
             "text": "RSS and Atom feeds: blogs, news, YouTube channels, podcasts, with pictures.",
             "empty": "Edit the widget and add feeds (or just a site's address: its feed is found).",
             "login": "Log in to read feeds (they're fetched by the site's server).",
@@ -661,6 +944,17 @@
         },
         "releases": {
             "name": "Releases",
+            "new": "New",
+            "recent": "Recent",
+            "unread_one": "{{count}} new release",
+            "unread_other": "{{count}} new releases",
+            "markAllRead": "Mark all as read",
+            "markRead": "Mark as read",
+            "markUnread": "Mark as unread",
+            "openRelease": "Open release",
+            "versions": "Versions",
+            "noNotes": "No release notes.",
+            "allRead": "All caught up.",
             "text": "New versions from GitHub, GitLab, Codeberg / Gitea, npm, PyPI, Docker Hub and crates.io.",
             "empty": "Edit the widget and add repositories or packages.",
             "none": "No releases yet",
@@ -732,7 +1026,17 @@
                 "series_other": "series",
                 "episodes_one": "episode",
                 "episodes_other": "episodes",
-                "scanning": "scanning"
+                "scanning": "scanning",
+                "hours_one": "hour of music",
+                "hours_other": "hours of music",
+                "playsToday_one": "play today",
+                "playsToday_other": "plays today",
+                "playsWeek_one": "play this week",
+                "playsWeek_other": "plays this week",
+                "waiting_one": "song waiting to import",
+                "waiting_other": "songs waiting to import",
+                "running_one": "job running",
+                "running_other": "jobs running"
             }
         },
         "dns": {
@@ -877,9 +1181,9 @@
             "quota": "{{used}} used, {{free}} free",
             "uploaded_one": "Uploaded.",
             "uploaded_other": "{{count}} files uploaded.",
-            "tooBig": "Files can be 50 MB at most here.",
             "emptyFolder": "Nothing in this folder.",
-            "drop": "Drop to upload here"
+            "drop": "Drop to upload here",
+            "uploading": "Uploading"
         },
         "photos": {
             "name": "Photos",
@@ -922,7 +1226,21 @@
                 "vms": "VMs",
                 "vmsRunning": "VMs running",
                 "containers": "Containers",
-                "containersRunning": "Containers running"
+                "containersRunning": "Containers running",
+                "indexers": "Indexers",
+                "indexersEnabled": "Indexers on",
+                "warnings": "Warnings",
+                "requestsPending": "Requests waiting",
+                "requestsProcessing": "Being fetched",
+                "requestsAvailable": "Available",
+                "requests": "Requests",
+                "streams": "Streams",
+                "transcodes": "Transcoding",
+                "hours": "Hours of music",
+                "playsToday": "Plays today",
+                "playsWeek": "Plays this week",
+                "waiting": "Waiting to import",
+                "running": "Jobs running"
             }
         },
         "sync": {
@@ -942,6 +1260,17 @@
         },
         "timer": {
             "name": "Timer",
+            "resume": "Resume",
+            "stop": "Stop",
+            "up": "Time's up",
+            "addMinute": "One more minute",
+            "lap": "Lap",
+            "lapN": "Lap {{n}}",
+            "setLabel": "Timer: type the time, Enter starts",
+            "backspace": "Delete the last digit",
+            "startPreset": "Start a {{time}} timer",
+            "savePreset": "Keep as a preset",
+            "removePreset": "Remove the {{time}} preset",
             "text": "A countdown timer (with a soft chime) or a stopwatch. It keeps running across reloads.",
             "start": "Start",
             "pause": "Pause",
@@ -958,6 +1287,9 @@
         },
         "calculator": {
             "name": "Calculator",
+            "emulator": "Calculator (emulator): type or press the keys, Enter for =",
+            "numpad": "Number pad",
+            "angleSwitch": "Angles in {{mode}}, switch",
             "text": "Lines of maths with a typeset preview: sums, equations, units and graphs. Plain, LaTeX or Unicode input; a = 5 keeps a value for later lines, ans is the last result.",
             "calc": "Calc",
             "graph": "Graph",
@@ -979,6 +1311,19 @@
             "symbolSearch": "Search symbols: root, fraction, pi…",
             "noSymbols": "Nothing found.",
             "groups": {
+                "greek": "Greek letters",
+                "signs": "More operators",
+                "relations": "Relations",
+                "arrows": "Arrows",
+                "sets": "Sets",
+                "logic": "Logic",
+                "calculus": "Sums, integrals, matrices",
+                "brackets": "Brackets",
+                "accents": "Accents",
+                "fonts": "Fonts",
+                "letters": "Letters and units",
+                "scripts": "Powers, indices, fractions",
+                "misc": "Other",
                 "structure": "Building blocks",
                 "operators": "Operators",
                 "constants": "Constants and letters",
@@ -1005,6 +1350,81 @@
         "music": {
             "name": "Music",
             "text": "A player for your background music. The library, playlists and adding music are in Customize → Music."
+        },
+        "top": {
+            "name": "Top",
+            "text": "The greeting, clock, weather and search as a widget: put them anywhere on the board, at any size."
+        },
+        "slideshow": {
+            "name": "Slideshow",
+            "text": "Your pictures, an Immich album or picture links, one after another.",
+            "pickAlbum": "Pick an album in its settings.",
+            "pickIntegration": "Choose the Immich integration first.",
+            "chooseAlbum": "Choose an album …",
+            "empty": {
+                "uploads": "No pictures yet: add some in its settings.",
+                "immich": "This album has no pictures.",
+                "links": "Add picture links in its settings."
+            },
+            "previous": "Previous picture",
+            "next": "Next picture",
+            "goTo": "Picture {{n}}",
+            "upload": "Upload pictures",
+            "chosen_one": "{{count}} picture chosen.",
+            "chosen_other": "{{count}} pictures chosen.",
+            "allPictures": "All your pictures are shown."
+        },
+        "contacts": {
+            "name": "Name",
+            "text": "Text",
+            "search_one": "Search {{count}} contact",
+            "search_other": "Search {{count}} contacts",
+            "searchLabel": "Search contacts",
+            "none": "No contacts yet. Add one, or import a .vcf file (open the widget big).",
+            "noMatch": "No contact matches.",
+            "new": "New contact",
+            "edit": "Change the contact",
+            "back": "All contacts",
+            "call": "Call",
+            "email": "Email",
+            "profile": "Profile",
+            "map": "Show on the map",
+            "open": "Open",
+            "copy": "Copy",
+            "copied": "Copied",
+            "favorite": "Favourite",
+            "birthday": "Birthday",
+            "member": "On the server",
+            "turns": "{{date}} · turns {{age}}",
+            "noYear": "Saved without a year: {{date}}. Pick a date to replace it.",
+            "nickname": "Nickname",
+            "org": "Company",
+            "phones": "Phone numbers",
+            "emails": "Email addresses",
+            "addresses": "Addresses",
+            "notes": "Notes",
+            "photo": "Choose a photo",
+            "removePhoto": "Remove the photo",
+            "kind": "Kind",
+            "addEntry": "+ Add another",
+            "removeEntry": "Remove",
+            "findMember": "Find a member of the server …",
+            "unlink": "Unlink",
+            "membersOnly": "Linking needs you to be in the Discord server.",
+            "deleteYes": "Yes, delete this contact",
+            "import": "Import .vcf",
+            "export": "Export .vcf",
+            "imported": "{{count}} of {{found}} contacts added.",
+            "importHint": "Google Contacts: Export → vCard. iPhone / Mac: select contacts → Export vCard. Outlook and Android export .vcf too.",
+            "types": {
+                "cell": "Mobile",
+                "home": "Home",
+                "work": "Work",
+                "fax": "Fax",
+                "pager": "Pager",
+                "main": "Main",
+                "other": "Other"
+            }
         }
     },
     "fields": {
@@ -1049,12 +1469,23 @@
         "showHistory": "Recent history",
         "feeds": "Feeds",
         "limit": "Items",
+        "emulatorLook": "Calculator look",
+        "whenPlaceholder": "christmas, friday 5pm, in 3 weeks, 24.12. 18:00 …",
+        "whenPick": "Pick from a calendar",
+        "whenUnknown": "Couldn't read that as a date. Try “friday 18:00” or “24.12.2026”.",
+        "whenHelp": "Type a day in your own words, or pick one.",
+        "group": "Group",
+        "perFeed": "Items per feed",
         "images": "Pictures",
         "summary": "Summaries",
         "source": "Pictures from",
         "refresh": "Refresh every",
         "repos": "Repositories and packages",
         "perRepo": "Versions per entry",
+        "display": "Show as",
+        "unreadOnly": "Only new releases",
+        "readOnOpen": "Opening one marks it as read",
+        "newDays": "Mark as recent for (days)",
         "prereleases": "Pre-releases",
         "notes": "First line of the notes",
         "sort": "Order",
@@ -1139,7 +1570,12 @@
             "size": "100 is its size on /cult.",
             "tap": "Taps are counted once, however often the cat is on screen.",
             "input": "What the keypad and the symbol search insert. Everything is read either way.",
-            "preview": "Auto shows stacked fractions, roots and powers when a line has them."
+            "preview": "Auto shows stacked fractions, roots and powers when a line has them.",
+            "events": "From your calendars: open the widget big (its title) to make events, import .ics files or subscribe to Google, Outlook or iCloud calendars.",
+            "upcoming": "How many of the coming events are listed under the month (0 = none).",
+            "pictures": "Pick the ones to show, or none for all of them. Uploads are made smaller, lose hidden details (camera, place) and count against your storage.",
+            "topSettings": "The greeting, clock, weather and search show here instead of above the board; Edit and Customize stay at the top.",
+            "combine": "Together: one list (or one set of totals) for all of them, each entry marked with where it comes from."
         },
         "columns": {
             "title": "Name",
@@ -1196,7 +1632,19 @@
             "tiles": "Tiles",
             "list": "List",
             "icons": "Icons",
+            "mixed": "Mixed together",
+            "feed": "By feed",
+            "unread": "New first",
+            "math": "Maths keys",
+            "numbers": "Number pad",
+            "both": "Both",
+            "emulator": "Like a real calculator",
+            "modern": "Modern",
+            "classic": "Classic LCD",
+            "dark": "Dark",
             "duckduckgo": "DuckDuckGo",
+            "google": "Google",
+            "iconhorse": "icon.horse",
             "none": "None",
             "cards": "Cards",
             "magazine": "Magazine",
@@ -1270,7 +1718,16 @@
             "queue": "Queue",
             "playlists": "Playlists",
             "add": "Add music",
-            "siteOwner": "The site owner"
+            "siteOwner": "The site owner",
+            "uploads": "My pictures",
+            "immich": "Immich album",
+            "links": "Links",
+            "fade": "Fade",
+            "slide": "Slide",
+            "zoom": "Slow zoom",
+            "inorder": "In order",
+            "separate": "Each on its own",
+            "together": "Together"
         },
         "emojiPick": "Use an emoji",
         "placement": "Where it sits",
@@ -1324,10 +1781,23 @@
             "failed": "CoinGecko didn’t answer. Try again in a moment.",
             "rank": "#{{rank}}"
         },
-        "who": "Whose status"
+        "who": "Whose status",
+        "events": "Show the calendars' events",
+        "upcoming": "Next events below",
+        "pictures": "Pictures",
+        "album": "Album",
+        "links": "Picture links",
+        "transition": "Change",
+        "order": "Order",
+        "captions": "Show captions",
+        "controls": "Arrows and dots on hover",
+        "topSettings": "Settings",
+        "favoritesOnly": "Only favourites (until you search)",
+        "combine": "Several services"
     },
     "menu": {
         "widget": "Widget",
+        "details": "Open details",
         "board": "Board",
         "page": "Page",
         "top": "Top of the page",

@@ -277,6 +277,18 @@ select.members-input option {
   margin: 0;
   color: var(--m-muted);
 }
+.members-locked .members-button {
+  margin-top: 8px;
+}
+.members-locked p.members-locked__note {
+  margin-top: 4px;
+  font-size: 0.82rem;
+}
+.members-locked--compact {
+  margin: 0 0 24px;
+  max-width: none;
+  padding: 22px;
+}
 .members-locked__login {
   display: grid;
   justify-items: center;
@@ -941,10 +953,6 @@ select.members-input option {
 /* The site's own colour (what "no colour picked" looks like). */
 .settings-swatch--default {
   background: var(--accent-default, #b60b0b);
-}
-/* In the HomeSite app the settings wear HomeSite's look: its own colour is the site's violet (main.css, dark). */
-.is-app--home .settings-swatch--default {
-  background: #3d29d4;
 }
 .settings-swatch--any {
   background: conic-gradient(red, yellow, lime, cyan, blue, magenta, red);
