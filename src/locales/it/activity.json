@@ -1,40 +1,40 @@
 {
-    "title": "Activity log",
+    "title": "Registro delle attività",
     "field": {
-        "image": "image",
-        "description": "name",
+        "image": "immagine",
+        "description": "nome",
         "emoji": "emoji"
     },
     "levels": {
-        "detail": "detail",
-        "normal": "normal",
-        "risky": "risky"
+        "detail": "dettaglio",
+        "normal": "normale",
+        "risky": "rischioso"
     },
     "views": {
         "verbose": {
-            "hint": "Everything, with exact changes",
-            "label": "Verbose"
+            "hint": "Tutto, con resto esatto",
+            "label": "Dettagliato"
         },
         "risky": {
-            "label": "Risky",
-            "hint": "Deleting, creating polls, editing ended polls"
+            "label": "Rischioso",
+            "hint": "Eliminazione, creazione e modifica dei sondaggi conclusi"
         },
         "normal": {
-            "label": "Normal",
-            "hint": "Everything, short"
+            "label": "Normale",
+            "hint": "Tutto, in breve"
         }
     },
-    "intro": "Who logged in and what editors did on the site. Read only: nobody can change or delete entries.",
-    "broken": "Warning: entry {{seq}} was changed or removed outside the site.",
-    "back": "Back to the cult",
-    "option": "Option {{number}}",
-    "loginNeeded": "Log in as an editor to see the activity log.",
-    "more": "Show older entries",
-    "level": "Level",
-    "search": "Search people, actions, dates…",
-    "editorsOnly": "Only editors can see the activity log.",
-    "someone": "Someone",
-    "empty": "Nothing logged yet.",
+    "intro": "Chi ha effettuato l'accesso e quali operazioni hanno svolto gli amministratori sul sito. Solo lettura: nessuno può modificare o eliminare le voci.",
+    "broken": "Avviso: la voce {{seq}} è stata modificata o rimossa al di fuori del sito.",
+    "back": "Ritorno al culto",
+    "option": "Opzione {{number}}",
+    "loginNeeded": "Accedi come redattore per visualizzare il registro delle attività.",
+    "more": "Mostra le voci precedenti",
+    "level": "Livello",
+    "search": "Cerca persone, azioni, date…",
+    "editorsOnly": "Solo gli amministratori possono visualizzare il registro delle attività.",
+    "someone": "Qualcuno",
+    "empty": "Non è stato registrato nulla finora.",
     "loading": "Caricamento…",
-    "intact": "Log intact ({{count}} entries, unchanged since they were written)"
+    "intact": "Registro intatto ({{count}} voci, invariate dal momento della loro registrazione)"
 }

@@ -130,7 +130,7 @@
         "lobby": "Lobby cat"
     },
     "guests": "Guests",
-    "someone": "Someone",
+    "someone": "Qualcuno",
     "members": "Membri",
     "max_one": "max {{count}}",
     "max_many": "max {{count}}",
