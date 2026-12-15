@@ -34,7 +34,7 @@
     "search": "Search people, actions, dates…",
     "editorsOnly": "Only editors can see the activity log.",
     "someone": "Jemand",
-    "empty": "Es wurde noch nichts protokolliert.",
-    "loading": "Wird geladen…",
+    "empty": "Noch nichts eingetragen",
+    "loading": "Wird geladen …",
     "intact": "Log intact ({{count}} entries, unchanged since they were written)"
 }
