@@ -54,7 +54,7 @@
         "user": "User",
         "role": "Role",
         "since": "Since",
-        "status": "Status",
+        "status": "Stats",
         "localOnly": "Only here (stay as they are): {{names}}",
         "filesTitle": "Files that differ ({{count}})",
         "onlyInBackup": "Only in the backup",

@@ -1,6 +1,6 @@
 {
     "import": {
-        "backup": "Назад",
+        "backup": "Резервні копії",
         "userStatus": {
             "new": "new",
             "merge": "merges",
@@ -33,15 +33,15 @@
             "kept": "{{count}} kept as they were"
         },
         "safety": "Safety backup of the previous state: {{file}}",
-        "role": "Role",
+        "role": "Роль",
         "applying": "Saving a safety backup and importing…",
         "differs": "{{count}} different",
-        "user": "User",
+        "user": "Користувач",
         "backupKey": "Admin key of the backup",
         "otherKey": "The backup was made with a different admin key",
         "times": "Backup: {{backup}} · Here: {{local}}",
         "envNote": "Comments are ignored. Values that only exist here are always kept.",
-        "status": "Status",
+        "status": "Статистика",
         "checking": "Checking…",
         "choose": "Choose a backup file",
         "merged": "Backup merged",
@@ -60,19 +60,19 @@
         "strategy": "What should happen?",
         "mergeText": "From another machine: combine both. Points and levels take the higher value, nothing is thrown away.",
         "restoreText": "Roll back after an error: the backup's versions win, including exact points and levels.",
-        "cancel": "Cancel",
+        "cancel": "Скасувати",
         "users": "Accounts ({{selected}} of {{count}} selected)",
         "restored": "Backup restored",
         "usersNote": "Same Discord user on both sides: one account, the oldest ID is kept. Logins (sessions) are not imported; people just log in again.",
         "applyRestore": "Restore backup",
         "mergeBoth": "Merge both",
         "from": "Backup from {{time}}",
-        "all": "All",
+        "all": "Усе",
         "filesTitle": "Files that differ ({{count}})",
         "localOnly": "Only here (stay as they are): {{names}}",
         "since": "Since",
         "verified": "All checksums match",
-        "notSet": "(not set)",
+        "notSet": "не вказано",
         "keepCurrent": "Keep current",
         "modeNewest": "Newest file wins"
     },
@@ -84,8 +84,8 @@
         "text": "Enter the admin key. Tip: turn on 2FA (pnpm 2fa:setup on the server, ADMIN_2FA=on) for extra safety.",
         "textOwner": "You're signed in with your Discord account. Tip: turn on 2FA (pnpm 2fa:setup on the server, ADMIN_2FA=on) for extra safety.",
         "textOwner2fa": "You're signed in with your Discord account. Enter the current code from your authenticator app. The page stays unlocked for 15 minutes of activity.",
-        "button": "Unlock",
-        "title": "Unlock"
+        "button": "Розблокувати",
+        "title": "Розблокувати"
     },
     "twoFactor": {
         "off": "2FA is off",
@@ -96,10 +96,10 @@
         "recycling": "Recycling bin",
         "bongo": "Bongo Cat assets",
         "other": "Other files",
-        "accounts": "Accounts",
+        "accounts": "Облікові записи",
         "fdc": "FDC polls",
         "env": ".env",
-        "logs": "Logs",
+        "logs": "Внести",
         "avatars": "Avatars",
         "data": "Bot data"
     },
@@ -116,9 +116,9 @@
     "intro": "Everything the site and the bots store, in one safe file. Only the admin account can use this page.",
     "adminOnly": "Only the admin account (log in with the admin code) can use backups.",
     "importance": {
-        "unknown": "custom",
-        "optional": "optional",
-        "recommended": "recommended",
+        "unknown": "Свій",
+        "optional": "необов’язково",
+        "recommended": "Рекомендовано",
         "important": "important",
         "required": "required"
     },

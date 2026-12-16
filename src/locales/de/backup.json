@@ -50,9 +50,9 @@
         "differs": "{{count}} different",
         "users": "Accounts ({{selected}} of {{count}} selected)",
         "usersNote": "Same Discord user on both sides: one account, the oldest ID is kept. Logins (sessions) are not imported; people just log in again.",
-        "all": "Alle",
-        "user": "User",
-        "role": "Role",
+        "all": "Alles",
+        "user": "Nutzer",
+        "role": "Rolle",
         "since": "Since",
         "status": "Status",
         "localOnly": "Only here (stay as they are): {{names}}",
@@ -66,7 +66,7 @@
         "envNote": "Comments are ignored. Values that only exist here are always kept.",
         "current": "Current",
         "backup": "Backup",
-        "notSet": "(not set)",
+        "notSet": "nicht gesetzt",
         "safeNote": "Nothing is lost: everything that would be replaced goes into a safety backup on the server first (the last 5 are kept).",
         "cancel": "Abbrechen",
         "applying": "Saving a safety backup and importing…",
@@ -95,21 +95,21 @@
     "importance": {
         "required": "required",
         "important": "important",
-        "recommended": "recommended",
-        "optional": "Optional",
-        "unknown": "custom"
+        "recommended": "Empfohlen",
+        "optional": "optional",
+        "unknown": "Eigene"
     },
     "title": "Backup & restore",
     "back": "Back to the cult",
     "intro": "Everything the site and the bots store, in one safe file. Only the admin account can use this page.",
-    "loading": "Wird geladen…",
+    "loading": "Wird geladen …",
     "adminOnly": "Only the admin account (log in with the admin code) can use backups.",
     "categories": {
-        "accounts": "Accounts",
+        "accounts": "Konten",
         "fdc": "FDC polls",
         "recycling": "Recycling bin",
         "avatars": "Avatars",
-        "logs": "Protokoll",
+        "logs": "Eintragen",
         "bongo": "Bongo Cat assets",
         "data": "Bot data",
         "env": ".env",
@@ -123,10 +123,10 @@
     "unlock": {
         "textOwner2fa": "You're signed in with your Discord account. Enter the current code from your authenticator app. The page stays unlocked for 15 minutes of activity.",
         "textOwner": "You're signed in with your Discord account. Tip: turn on 2FA (pnpm 2fa:setup on the server, ADMIN_2FA=on) for extra safety.",
-        "title": "Unlock",
+        "title": "Entsperren",
         "text2fa": "Enter the admin key and the current code from your authenticator app. The page stays unlocked for 15 minutes of activity.",
         "text": "Enter the admin key. Tip: turn on 2FA (pnpm 2fa:setup on the server, ADMIN_2FA=on) for extra safety.",
         "checking": "Checking…",
-        "button": "Unlock"
+        "button": "Entsperren"
     }
 }

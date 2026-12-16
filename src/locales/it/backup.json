@@ -60,7 +60,7 @@
         "strategy": "Cosa dovrebbe succedere?",
         "mergeText": "Da un'altra macchina: unire entrambi. Per i punti e i livelli si prende il valore più alto, nulla viene scartato.",
         "restoreText": "Ripristino dopo un errore: prevalgono le versioni del backup, compresi i punti e i livelli esatti.",
-        "cancel": "Cancel",
+        "cancel": "Cancella",
         "users": "Account ({{selected}} su {{count}} selezionati)",
         "restored": "Backup ripristinato",
         "usersNote": "Stesso utente Discord su entrambe le piattaforme: un unico account, viene mantenuto l'ID più vecchio. Gli accessi (sessioni) non vengono importati; gli utenti devono semplicemente effettuare nuovamente l'accesso.",
@@ -76,11 +76,11 @@
         "keepCurrent": "Rimani aggiornato",
         "modeNewest": "Vittorie più recenti per file"
     },
-    "title": "Backup & restore",
+    "title": "Backup ripristinato",
     "compare": "Compare",
     "unlock": {
         "text2fa": "Enter the admin key and the current code from your authenticator app. The page stays unlocked for 15 minutes of activity.",
-        "checking": "Checking…",
+        "checking": "Verifica in corso…",
         "text": "Enter the admin key. Tip: turn on 2FA (pnpm 2fa:setup on the server, ADMIN_2FA=on) for extra safety.",
         "textOwner": "You're signed in with your Discord account. Tip: turn on 2FA (pnpm 2fa:setup on the server, ADMIN_2FA=on) for extra safety.",
         "textOwner2fa": "You're signed in with your Discord account. Enter the current code from your authenticator app. The page stays unlocked for 15 minutes of activity.",
