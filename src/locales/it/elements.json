@@ -133,7 +133,7 @@
     },
     "states": {
         "gas": "gas",
-        "solid": "solid",
+        "solid": "Solido",
         "gas?": "gas (expected)",
         "liquid": "liquid",
         "solid?": "solid (expected)",
@@ -197,7 +197,7 @@
     "legendHigh": "high",
     "temperature": "Temperature",
     "mainGroup": "Main group {{n}}",
-    "colour": "Colour by",
+    "colour": "Colore",
     "modes": {
         "radius": "Atomic radius",
         "year": "Discovered",
