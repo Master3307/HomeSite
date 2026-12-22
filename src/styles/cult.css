@@ -427,6 +427,28 @@ body.cult-page .cult-eyebrow {
 }
 
 /* The title bar links back to /cult (CultShell.jsx). */
+/* The way back to the main page, left of the title, which stays in the middle. */
+.cult-title {
+  position: relative;
+}
+.cult-main-link {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 10px);
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: 12px;
+  color: var(--text-secondary);
+  translate: 0 -50%;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.cult-main-link:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--text-primary) 10%, transparent);
+  color: var(--text-primary);
+}
+
 .cult-home-link {
   color: inherit;
   text-decoration: none;

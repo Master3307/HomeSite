@@ -43,7 +43,13 @@ export function CultHeader({ heading = false }) {
   const Title = heading ? 'h1' : 'p'
   return (
     <header className="head">
-      <Title className="tit">
+      <Title className="tit cult-title">
+        {/* Out of the cult: the main page. */}
+        <Link to="/" className="cult-main-link" title={t('cult:toHome')} aria-label={t('cult:toHome')}>
+          <span className="material-symbols-outlined" aria-hidden="true">
+            home
+          </span>
+        </Link>
         <Link to="/cult" className="cult-home-link" title="Cult of Black Cats">
           <strong>{t('cult')}</strong>
         </Link>
