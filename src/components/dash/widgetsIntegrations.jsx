@@ -111,7 +111,7 @@ function CollectedState({ collected, children }) {
   )
 }
 
-const duration = (seconds) => {
+export const duration = (seconds) => {
   if (!Number.isFinite(seconds)) return ''
   const total = Math.max(0, Math.round(seconds))
   const h = Math.floor(total / 3600)
@@ -120,7 +120,7 @@ const duration = (seconds) => {
   return h ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}` : `${m}:${String(s).padStart(2, '0')}`
 }
 
-const bytesPerSecond = (value, language) => {
+export const bytesPerSecond = (value, language) => {
   const number = Number(value) || 0
   const unit = Math.min(3, Math.floor(Math.log(Math.max(1, number)) / Math.log(1024)))
   return `${(number / 1024 ** unit).toLocaleString(language, { maximumFractionDigits: 1 })} ${['B', 'KB', 'MB', 'GB'][unit]}/s`
@@ -613,7 +613,7 @@ function DownloadsBody({ data, size }) {
 
 /* ---------- system (Glances) ---------- */
 
-function Meter({ label, value, icon }) {
+export function Meter({ label, value, icon }) {
   const percent = Math.max(0, Math.min(100, Number(value) || 0))
   return (
     <li className={`dash-meter${percent >= 90 ? ' is-high' : percent >= 70 ? ' is-mid' : ''}`}>

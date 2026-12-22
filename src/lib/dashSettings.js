@@ -222,10 +222,13 @@ export const WIDGET_SIZES = Object.freeze({
   sync: { w: 4, h: 3, minW: 3, minH: 2 },
   timer: { w: 3, h: 2, minW: 2, minH: 2 },
   progress: { w: 3, h: 3, minW: 2, minH: 2 },
+  converter: { w: 3, h: 4, minW: 2, minH: 3 },
   exchange: { w: 3, h: 3, minW: 2, minH: 2 },
-  calculator: { w: 3, h: 3, minW: 2, minH: 2 },
+  calculator: { w: 3, h: 5, minW: 2, minH: 2 },
   music: { w: 5, h: 6, minW: 3, minH: 4 },
   cat: { w: 3, h: 4, minW: 2, minH: 2 },
+  food: { w: 4, h: 5, minW: 3, minH: 2 },
+  dailynote: { w: 4, h: 5, minW: 3, minH: 3 },
 })
 
 /* Types that can be on the dash only once (the lobby cat counts taps; a second copy must never count them again). */
@@ -1102,8 +1105,8 @@ function noteChanges(keys) {
   writeSync({ dirty: [...new Set([...syncState.dirty, ...keys])].slice(-500) })
 }
 
-/* What the sync is doing, for the little status in the dash: idle | saving | saved | offline | tooBig | error. */
-let status = { state: 'idle', at: 0, message: '' }
+/* What the sync is doing, for the little status in the dash: idle | saving | saved | offline | loggedOut | tooBig | error (`code`: the HTTP status, 0 = no answer; `size`: characters, when too big). */
+let status = { state: 'idle', at: 0, message: '', code: 0, size: 0 }
 const statusListeners = new Set()
 function setStatus(next) {
   status = { ...status, ...next, at: Date.now() }
@@ -1119,6 +1122,11 @@ export function useDashSyncStatus() {
     () => status,
   )
 }
+
+/** When the copy on the account was made (0: never). */
+export const lastDashSync = () => syncState.base || 0
+/** "Try again" (it also happens by itself, see pull). */
+export const retryDashSync = () => scheduleAccountSync(0)
 
 let syncTimer = null
 let syncAccount = null
@@ -1195,9 +1203,13 @@ async function pushDashSettings(attempt = 0) {
   pushing = (async () => {
     try {
       const result = await patchAccountSettings({ dash: accountPart(sent), _dashBase: syncState.base })
-      if (!result) return // logged out meanwhile
+      if (!result) {
+        // The login ended meanwhile (on purpose: there's no account here any more).
+        setStatus({ state: syncAccount ? 'loggedOut' : 'idle', message: '' })
+        return
+      }
       if (result.rejected.includes('dash')) {
-        setStatus({ state: 'tooBig', message: '' })
+        setStatus({ state: 'tooBig', message: '', size: JSON.stringify(accountPart(sent)).length })
         return
       }
       // Done. Changed again while it was on its way: everything noted goes up once more.
@@ -1214,8 +1226,8 @@ async function pushDashSettings(attempt = 0) {
         adoptRemote(error.data.dash)
         return pushDashSettings(attempt + 1)
       }
-      if (error.status === 400 && error.rejected?.includes('dash')) setStatus({ state: 'tooBig', message: '' })
-      else setStatus({ state: navigator.onLine === false ? 'offline' : 'error', message: error.message })
+      if (error.status === 400 && error.rejected?.includes('dash')) setStatus({ state: 'tooBig', message: '', size: JSON.stringify(accountPart(sent)).length })
+      else setStatus({ state: navigator.onLine === false ? 'offline' : 'error', message: error.message, code: error.status ?? 0 })
     } finally {
       pushing = null
     }

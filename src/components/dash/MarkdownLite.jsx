@@ -3,9 +3,43 @@
  * quotes, code, **bold**, *italic*, `code`, [links](https://…) and bare
  * links. Built from React elements only — nothing from the text is ever
  * put into the page as HTML, and only http(s) links become links.
+ *
+ * With `note` (a note of a connected vault) also its pictures, [[links]],
+ * tickable tasks and indented lists: { image(path) → address, onOpen(path), onTask(line, done) }.
  */
 
+import { frontmatterLines } from '../../lib/noteText.js'
+
 const SAFE_URL = /^https?:\/\/[^\s<>"]+$/i
+
+const EMBED = /!\[\[([^\]|\n]+)(?:\|([^\]\n]*))?\]\]|!\[([^\]\n]*)\]\(<?([^)>\n]+)>?\)|\[\[([^\]|\n]+)(?:\|([^\]\n]*))?\]\]/g
+const PICTURE = /\.(png|jpe?g|gif|webp|avif)$/i
+const fileName = (path) => path.split('/').pop().replace(/\.md$/i, '')
+
+/* A note's own pictures and links; the rest is formatted as everywhere. */
+function rich(text, keyBase, linkProps, note) {
+  if (!note) return inline(text, keyBase, linkProps)
+  const out = []
+  let last = 0
+  for (const match of text.matchAll(EMBED)) {
+    if (match.index > last) out.push(...inline(text.slice(last, match.index), `${keyBase}-${last}`, linkProps))
+    last = match.index + match[0].length
+    const key = `${keyBase}-e${match.index}`
+    const path = (match[1] ?? match[4] ?? match[5]).trim()
+    const width = /^\d{2,4}$/.test(match[2] ?? '') ? Number(match[2]) : undefined
+    // pictures from elsewhere aren't loaded: their server would learn that the note was opened
+    if (/^https?:/i.test(path)) out.push(<a key={key} href={path} {...linkProps}>{match[3] || path}</a>)
+    else if (!match[5] && PICTURE.test(path)) out.push(<img key={key} src={note.image(path)} alt={match[3] || fileName(path)} width={width} loading="lazy" />)
+    else {
+      const target = path.replace(/#.*$/, '')
+      const label = match[6] || match[2] || fileName(target) || path
+      const isNote = target && (!/\.\w{2,5}$/.test(target) || /\.md$/i.test(target))
+      out.push(isNote && note.onOpen ? <button key={key} type="button" className="dash-link-button" onClick={() => note.onOpen(target)}>{label}</button> : <span key={key} className="dash-md__file">{label}</span>)
+    }
+  }
+  if (last < text.length) out.push(...inline(text.slice(last), `${keyBase}-${last}`, linkProps))
+  return out
+}
 
 function inline(text, keyBase, linkProps) {
   const out = []
@@ -44,11 +78,12 @@ function inline(text, keyBase, linkProps) {
 }
 
 /** `text`: the source; `max`: blocks shown at most; `newTab`: links open in a new tab. */
-export default function MarkdownLite({ text, max = 200, newTab = true, className = '' }) {
+export default function MarkdownLite({ text, max = 200, newTab = true, className = '', note = null }) {
   const linkProps = newTab ? { target: '_blank', rel: 'noopener noreferrer' } : { rel: 'noopener noreferrer' }
   // HTML some projects put into their notes: tags dropped, entities read.
-  const source = String(text ?? '')
-    .replace(/\r\n?/g, '\n')
+  const plain = String(text ?? '').replace(/\r\n?/g, '\n')
+  // A note keeps every line where it is: tasks are ticked by their line.
+  const source = note ? plain : plain
     .replace(/<!--[\s\S]*?-->/g, '')
     .replace(/<br\s*\/?>/gi, '\n')
     .replace(/<\/?(?:p|div|details|summary|h\d|ul|ol|li|table|tr|td|th|img|a|span|sub|sup|picture|source|video)\b[^>]*>/gi, '\n')
@@ -58,7 +93,7 @@ export default function MarkdownLite({ text, max = 200, newTab = true, className
     .replace(/&gt;/g, '>')
   const lines = source.split('\n')
   const blocks = []
-  let index = 0
+  let index = note ? frontmatterLines(plain) : 0
   while (index < lines.length && blocks.length < max) {
     const line = lines[index]
     if (!line.trim()) {
@@ -81,7 +116,7 @@ export default function MarkdownLite({ text, max = 200, newTab = true, className
     const heading = /^(#{1,6})\s+(.+?)\s*#*$/.exec(line)
     if (heading) {
       const Tag = heading[1].length <= 2 ? 'h4' : 'h5'
-      blocks.push(<Tag key={key}>{inline(heading[2], key, linkProps)}</Tag>)
+      blocks.push(<Tag key={key}>{rich(heading[2], key, linkProps, note)}</Tag>)
       index++
       continue
     }
@@ -89,13 +124,25 @@ export default function MarkdownLite({ text, max = 200, newTab = true, className
       const ordered = /^\s*\d+[.)]\s+/.test(line)
       const items = []
       while (index < lines.length && /^\s*(?:[-*+]|\d+[.)])\s+/.test(lines[index])) {
+        if (note) {
+          const [, indent, rest] = /^(\s*)(?:[-*+]|\d+[.)])\s+(.*)$/.exec(lines[index])
+          const task = /^\[([ xX])\]\s+(.*)$/.exec(rest)
+          items.push({ line: index + 1, depth: Math.min(6, Math.floor(indent.replace(/\t/g, '  ').length / 2)), text: task ? task[2] : rest, done: task ? task[1] !== ' ' : null })
+          index++
+          continue
+        }
         items.push(lines[index].replace(/^\s*(?:[-*+]|\d+[.)])\s+/, '').replace(/^\[([ xX])\]\s+/, (_, done) => (done.trim() ? '✓ ' : '☐ ')))
         index++
       }
       const List = ordered ? 'ol' : 'ul'
       blocks.push(
         <List key={key}>
-          {items.map((item, position) => (
+          {items.map((item, position) => note ? (
+            <li key={position} className={item.done === null ? undefined : `dash-md__task${item.done ? ' is-done' : ''}`} style={item.depth ? { marginLeft: `${item.depth * 1.3}em` } : undefined}>
+              {item.done !== null && <input type="checkbox" checked={item.done} disabled={!note.onTask} onChange={(event) => note.onTask(item.line, event.target.checked)} aria-label={item.text} />}
+              <span>{rich(item.text, `${key}-${position}`, linkProps, note)}</span>
+            </li>
+          ) : (
             <li key={position}>{inline(item, `${key}-${position}`, linkProps)}</li>
           ))}
         </List>,
@@ -105,7 +152,7 @@ export default function MarkdownLite({ text, max = 200, newTab = true, className
     if (/^\s*>/.test(line)) {
       const quote = []
       while (index < lines.length && /^\s*>/.test(lines[index])) quote.push(lines[index++].replace(/^\s*>\s?/, ''))
-      blocks.push(<blockquote key={key}>{inline(quote.join(' '), key, linkProps)}</blockquote>)
+      blocks.push(<blockquote key={key}>{rich(quote.join(' '), key, linkProps, note)}</blockquote>)
       continue
     }
     if (/^\s*(?:-{3,}|\*{3,}|_{3,})\s*$/.test(line)) {
@@ -115,7 +162,7 @@ export default function MarkdownLite({ text, max = 200, newTab = true, className
     }
     const paragraph = []
     while (index < lines.length && lines[index].trim() && !/^(?:```|#{1,6}\s|\s*[-*+]\s+|\s*\d+[.)]\s+|\s*>)/.test(lines[index])) paragraph.push(lines[index++].trim())
-    blocks.push(<p key={key}>{inline(paragraph.join(' '), key, linkProps)}</p>)
+    blocks.push(<p key={key}>{note ? paragraph.flatMap((part, row) => [row > 0 && <br key={`br${row}`} />, ...rich(part, `${key}-${row}`, linkProps, note)]) : inline(paragraph.join(' '), key, linkProps)}</p>)
   }
   return <div className={`dash-md ${className}`.trim()}>{blocks}</div>
 }

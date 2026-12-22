@@ -16,7 +16,7 @@ import { Empty, Favicon, LoadError, Loading, Num, Sparkline, compactNumber, cors
  * the last answer at once and only asks again when it's old.
  */
 
-const loggedInOf = (account) => Boolean(account && !account.local && !account.isAdminSession)
+export const loggedInOf = (account) => Boolean(account && !account.local && !account.isAdminSession)
 
 /* A picture that hides itself when it can't load (feed images, covers). */
 export function SoftImage({ src, className = '', width, height, alt = '' }) {
@@ -26,7 +26,7 @@ export function SoftImage({ src, className = '', width, height, alt = '' }) {
 }
 
 /* An icon tried in order: the repo's dashboard-icon, then the owner's avatar, then the provider's logo. */
-function RepoIcon({ sources, size = 28 }) {
+export function RepoIcon({ sources, size = 28 }) {
   const [index, setIndex] = useState(0)
   const key = sources.join('|')
   const [shownKey, setShownKey] = useState(key)
@@ -46,7 +46,7 @@ const PROVIDER_ICON = { github: 'github', gitlab: 'gitlab', gitea: 'forgejo', np
 const REPO_NAME = /^[A-Za-z0-9_.-]{1,100}\/[A-Za-z0-9_.-]{1,100}$/
 const PACKAGE_NAME = /^(@[a-z0-9-~][a-z0-9-._~]*\/)?[A-Za-z0-9-._~]{1,214}$/
 
-function iconsFor(source, name, mode, host = '') {
+export function iconsFor(source, name, mode, host = '') {
   if (mode === 'none') return []
   const repo = String(name).split('/').pop().toLowerCase().replace(/[^a-z0-9-]/g, '')
   const owner = String(name).split('/')[0]
@@ -58,7 +58,7 @@ function iconsFor(source, name, mode, host = '') {
   return list
 }
 
-function giteaHost(integration) {
+export function giteaHost(integration) {
   return (integration?.url ?? 'https://codeberg.org').replace(/\/+$/, '')
 }
 
@@ -111,7 +111,7 @@ async function loadReleases(row, { integration, loggedIn, perRepo, signal }) {
   }
 }
 
-const validRow = (row) => {
+export const validRow = (row) => {
   if (!row || !RELEASE_SOURCES.includes(row.source ?? 'github')) return false
   const name = String(row.repo ?? '').trim()
   return ['github', 'gitlab', 'gitea'].includes(row.source ?? 'github') ? REPO_NAME.test(name) || (row.source === 'gitlab' && /^[A-Za-z0-9_.-]+(\/[A-Za-z0-9_.-]+){1,4}$/.test(name)) : PACKAGE_NAME.test(name)
@@ -124,11 +124,11 @@ function integrationFor(widget, source) {
   return item && item.kind === source ? item : null
 }
 
-const releaseKey = (row) => `${row.source ?? 'github'}:${String(row.repo ?? '').trim()}`
+export const releaseKey = (row) => `${row.source ?? 'github'}:${String(row.repo ?? '').trim()}`
 const firstLine = (notes) => String(notes ?? '').replace(/<[^>]+>/g, ' ').replace(/[#*_`>[\]]/g, '').split('\n').find((line) => line.trim())?.trim().slice(0, 160) ?? ''
 
 /* One project's releases (cached per source; kit.jsx useRemote). */
-function useReleases(row, widget, loggedIn) {
+export function useReleases(row, widget, loggedIn) {
   const source = row.source ?? 'github'
   const integration = integrationFor(widget, source)
   const name = String(row.repo).trim()
@@ -206,32 +206,18 @@ function ReleaseRow({ row, widget, loggedIn, onData, onOpen, seen, onFirstSeen }
   )
 }
 
-/* The details of one project: every version, the notes, read / unread. */
-function ReleaseDetail({ row, widget, loggedIn, seen, onSeen, onClose }) {
+/* One project: every version, the notes, read / unread (in its own dialog, or in the widget's details screen). */
+export function ReleaseContent({ row, widget, loggedIn, seen, onSeen }) {
   const { t, i18n } = useTranslation('dash')
-  const ref = useRef(null)
-  const { source, name, integration, data, all, error, reload } = useReleases(row, widget, loggedIn)
+  const { data, all, error, reload } = useReleases(row, widget, loggedIn)
   const [open, setOpen] = useState(null)
   const newest = all[0]
   const current = open ?? newest?.version
   const release = all.find((entry) => entry.version === current) ?? newest
-  useEffect(() => {
-    ref.current?.showModal()
-  }, [])
   const unreadIndex = all.findIndex((entry) => entry.version === seen)
   const isNew = (index) => seen !== undefined && (unreadIndex === -1 ? index === 0 : index < unreadIndex)
   return (
-    <dialog ref={ref} className="dash-dialog dash-dialog--release" onClose={onClose} aria-labelledby="dash-rel-title" onClick={(event) => event.target === ref.current && ref.current.close()}>
-      <header className="dash-dialog__head">
-        <RepoIcon sources={iconsFor(source, name, widget.options.icons ?? 'auto', giteaHost(integration))} size={28} />
-        <h2 id="dash-rel-title">
-          {row.label || name}
-          <small>{t(`widgets.releases.sources.${source}`)}</small>
-        </h2>
-        <button type="button" className="dash-tool" onClick={() => ref.current?.close()} aria-label={t('settings.close')}>
-          <span className="material-symbols-outlined">close</span>
-        </button>
-      </header>
+    <>
       {!data ? (
         error ? (
           <div className="dash-rel-detail__state">
@@ -290,6 +276,31 @@ function ReleaseDetail({ row, widget, loggedIn, seen, onSeen, onClose }) {
           </a>
         )}
       </footer>
+    </>
+  )
+}
+
+function ReleaseDetail({ row, widget, onClose, ...rest }) {
+  const { t } = useTranslation('dash')
+  const ref = useRef(null)
+  const source = row.source ?? 'github'
+  const name = String(row.repo).trim()
+  useEffect(() => {
+    ref.current?.showModal()
+  }, [])
+  return (
+    <dialog ref={ref} className="dash-dialog dash-dialog--release" onClose={onClose} aria-labelledby="dash-rel-title" onClick={(event) => event.target === ref.current && ref.current.close()}>
+      <header className="dash-dialog__head">
+        <RepoIcon sources={iconsFor(source, name, widget.options.icons ?? 'auto', giteaHost(integrationFor(widget, source)))} size={28} />
+        <h2 id="dash-rel-title">
+          {row.label || name}
+          <small>{t(`widgets.releases.sources.${source}`)}</small>
+        </h2>
+        <button type="button" className="dash-tool" onClick={() => ref.current?.close()} aria-label={t('settings.close')}>
+          <span className="material-symbols-outlined">close</span>
+        </button>
+      </header>
+      <ReleaseContent row={row} widget={widget} {...rest} />
     </dialog>
   )
 }
@@ -409,16 +420,23 @@ async function loadRepo(source, name, integration, { commits, pulls }, signal) {
   }
 }
 
-function RepoView({ widget }) {
-  const { t, i18n } = useTranslation('dash')
+/** The widget's repository; `least` commits and pull requests at least (the details show more). */
+export function useRepo(widget, least = 0) {
   useIntegrations()
   const source = ['github', 'gitlab', 'gitea'].includes(widget.options.source) ? widget.options.source : 'github'
   const name = String(widget.options.repo ?? '').trim()
   const valid = source === 'gitlab' ? /^[A-Za-z0-9_.-]+(\/[A-Za-z0-9_.-]+){1,4}$/.test(name) : REPO_NAME.test(name)
   const integration = integrationFor(widget, source)
-  const commits = Math.max(0, Math.min(10, Number(widget.options.commits ?? 3)))
-  const pulls = Math.max(0, Math.min(10, Number(widget.options.pulls ?? 0)))
-  const { data, error, reload } = useRemote(valid ? `repo:${source}:${name}:${integration?.id ?? ''}:${commits}:${pulls}` : null, (signal) => loadRepo(source, name, integration, { commits, pulls }, signal), { refresh: integration ? 10 * 60 : 30 * 60, enabled: valid, private: Boolean(integration) })
+  const commits = Math.max(least, Math.min(10, Number(widget.options.commits ?? 3)))
+  const pulls = Math.max(least, Math.min(10, Number(widget.options.pulls ?? 0)))
+  const remote = useRemote(valid ? `repo:${source}:${name}:${integration?.id ?? ''}:${commits}:${pulls}` : null, (signal) => loadRepo(source, name, integration, { commits, pulls }, signal), { refresh: integration ? 10 * 60 : 30 * 60, enabled: valid, private: Boolean(integration) })
+  const icons = [...iconsFor(source, name, widget.options.icons ?? 'auto').slice(0, 2), ...(remote.data?.avatar ? [remote.data.avatar] : []), dashboardIconUrl(PROVIDER_ICON[source])]
+  return { ...remote, valid, icons }
+}
+
+function RepoView({ widget }) {
+  const { t, i18n } = useTranslation('dash')
+  const { data, error, reload, valid, icons } = useRepo(widget)
   if (!valid) return <Empty icon="folder_code" setup>{t('widgets.repo.empty')}</Empty>
   if (!data) return error ? <LoadError error={error} onRetry={reload} /> : <Loading lines={4} />
   const stats = [
@@ -429,7 +447,7 @@ function RepoView({ widget }) {
   return (
     <div className="dash-w-repo">
       <a className="dash-w-repo__head" href={data.url} target="_blank" rel="noopener noreferrer">
-        <RepoIcon sources={[...iconsFor(source, name, widget.options.icons ?? 'auto').slice(0, 2), ...(data.avatar ? [data.avatar] : []), dashboardIconUrl(PROVIDER_ICON[source])]} size={36} />
+        <RepoIcon sources={icons} size={36} />
         <span>
           <strong>{data.name}</strong>
           {data.description && <small>{data.description}</small>}
@@ -599,7 +617,7 @@ function FeedView({ widget }) {
 
 /* ---------- Hacker News (Algolia's API) ---------- */
 
-const HN_LISTS = {
+export const HN_LISTS = {
   top: 'search?tags=front_page',
   new: 'search_by_date?tags=story',
   best: 'search?tags=story&numericFilters=points>250',

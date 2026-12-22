@@ -108,6 +108,25 @@ export function formatLocal(date, language, options) {
 }
 
 /*
+ * Calendars are drawn with plain Dates. In another time zone than the
+ * device's (Settings), these are "wall" Dates: their local fields are the
+ * clock over there. toWall for showing, fromWall for the real moment.
+ */
+const viewerZone = () => timeOptions().timeZone;
+export function toWall(date, timeZone = viewerZone()) {
+  if (!timeZone) return date;
+  const { year, month, day, hour, minute } = zonedParts(date, timeZone);
+  return new Date(year, month - 1, day, hour, minute);
+}
+export function fromWall(date, timeZone = viewerZone()) {
+  if (!timeZone) return date;
+  return fromZoned({ year: date.getFullYear(), month: date.getMonth() + 1, day: date.getDate(), hour: date.getHours(), minute: date.getMinutes() }, timeZone);
+}
+
+/** The clock of a wall Date, with the 12 / 24 hours chosen in Settings. */
+export const wallTime = (date, language, options = { hour: "numeric", minute: "2-digit" }) => date.toLocaleTimeString(language || undefined, { ...options, ...clockOf(options) });
+
+/*
  * Local time for a Berlin time, worded relative to it: only the time when
  * it's the same day, else weekday + time.
  */

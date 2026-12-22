@@ -5,7 +5,11 @@ import { useTranslation } from 'react-i18next'
 import { accountFetch } from '../../lib/account.js'
 import { useDashSettings } from '../../lib/dashSettings.js'
 import { customEmojiUrl, parseCustomEmoji, twemojiUrl } from '../../lib/emoji.js'
+import { wallTime } from '../../lib/fdcTime.js'
 import { timeOptions } from '../../lib/prefs.js'
+import { ROLL_LEAD_MS } from '../../lib/rolling.js'
+import { readClock } from '../../lib/tasks.js'
+import RollingText, { motionOff } from '../RollingText.jsx'
 
 /*
  * Small shared pieces for the /dash widgets: timers, data that loads only
@@ -18,94 +22,6 @@ import { timeOptions } from '../../lib/prefs.js'
 /** Whether numbers in this widget roll (look.rolling, or the widget's own choice); DashBoard provides it. */
 export const RollingContext = createContext(false)
 
-/**
- * Text whose digits roll like an odometer when they change ("07:05" keeps
- * its zeros, unlike the cult's RollingNumber for whole numbers). Other
- * characters stay as they are. Screen readers get the plain text.
- */
-/*
- * When the page was last hidden or shown: numbers that change while it's in
- * the background, or right as it comes back, jump straight to their value
- * (no catching up with a slow roll).
- */
-let pageShownAt = 0
-if (typeof document !== 'undefined') {
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') pageShownAt = performance.now()
-  })
-}
-const ROLL_MS = 550
-
-/*
- * One digit of a rolling number. It never shows a wrong value for long:
- * the roll is at most as long as the time since the digit last changed
- * (fast counters just switch), and 9 → 0 rolls on to a spare 0 below
- * and quietly snaps back, like an odometer.
- */
-function RollDigit({ digit }) {
-  const strip = useRef(null)
-  const last = useRef({ digit, at: 0 })
-  const [shown, setShown] = useState(digit)
-  useLayoutEffect(() => {
-    const element = strip.current
-    const before = last.current
-    if (!element || before.digit === digit) return
-    const now = performance.now()
-    const gap = now - before.at
-    last.current = { digit, at: now }
-    const still = document.hidden || now - pageShownAt < 400 || matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('motion-none')
-    const duration = still ? 0 : Math.min(ROLL_MS, Math.max(0, gap * 0.8))
-    if (duration < 90) {
-      element.style.transition = 'none'
-      setShown(digit)
-      return
-    }
-    element.style.transition = `transform ${duration}ms cubic-bezier(0.2, 0.8, 0.2, 1)`
-    // Over the top (9 → 0, 8 → 1 …): on to the copy of 0–9 below, then back without a transition.
-    const wraps = digit < before.digit && before.digit - digit > 5
-    if (!wraps) {
-      setShown(digit)
-      return
-    }
-    setShown(digit + 10)
-    const snap = () => {
-      element.style.transition = 'none'
-      setShown(digit)
-    }
-    const timer = setTimeout(snap, duration + 20)
-    return () => clearTimeout(timer)
-  }, [digit])
-  return (
-    <span className="dash-roll__digit" aria-hidden="true">
-      <span ref={strip} className="dash-roll__strip" style={{ '--d': shown }}>
-        {'01234567890123456789'.split('').map((value, index) => (
-          <span key={index}>{value}</span>
-        ))}
-      </span>
-    </span>
-  )
-}
-
-export function RollingText({ text, className = '' }) {
-  const value = String(text ?? '')
-  const characters = [...value]
-  return (
-    <span className={`dash-roll ${className}`.trim()} aria-label={value} role="text">
-      {characters.map((character, index) => {
-        // Keyed from the right, so the ones stay the ones when a digit is added in front.
-        const key = characters.length - index
-        if (!/[0-9]/.test(character))
-          return (
-            <span key={`s${key}`} className="dash-roll__char" aria-hidden="true">
-              {character}
-            </span>
-          )
-        return <RollDigit key={`d${key}`} digit={Number(character)} />
-      })}
-    </span>
-  )
-}
-
 /** A number (or any text with digits) that rolls when the widget wants rolling numbers. */
 export function Num({ children, className = '' }) {
   const rolling = useContext(RollingContext)
@@ -115,7 +31,6 @@ export function Num({ children, className = '' }) {
 
 /* ---------- time ---------- */
 
-/** The current time, ticking on the full second / minute. */
 /** The first day of the week where this language is spoken (0 = Sunday, 1 = Monday). */
 export function localeWeekStart(language) {
   try {
@@ -125,6 +40,58 @@ export function localeWeekStart(language) {
   } catch {
     return 1
   }
+}
+
+/** How calendars look: a calendar widget's options, elsewhere (the to-do month) those of the dash's first calendar. */
+export function useCalendarLook(widget) {
+  const { i18n } = useTranslation('dash')
+  const settings = useDashSettings()
+  const { weekStart = 'locale', weekNumbers = false, weekends = true } = (widget ?? settings.widgets.find((entry) => entry.type === 'calendar'))?.options ?? {}
+  return {
+    weekStart: weekStart === 'sunday' ? 0 : weekStart === 'monday' ? 1 : localeWeekStart(i18n.language),
+    weekNumbers,
+    /** The class of a weekend day, when they are marked. */
+    weekend: (date) => (weekends && date.getDay() % 6 === 0 ? ' is-weekend' : ''),
+  }
+}
+
+/** ISO week number of a date. */
+export function weekNumber(date) {
+  const day = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()))
+  day.setUTCDate(day.getUTCDate() + 4 - (day.getUTCDay() || 7))
+  return Math.ceil(((day - Date.UTC(day.getUTCFullYear(), 0, 1)) / 86_400_000 + 1) / 7)
+}
+/** Of a calendar row that starts at `start`: the week its Thursday is in, also for rows from Sunday. */
+export const rowWeek = (start) => weekNumber(new Date(start.getFullYear(), start.getMonth(), start.getDate() + ((4 - start.getDay() + 7) % 7)))
+
+/* Whether the browser's own time fields show 12 hours (they follow the browser's language, not the page). */
+const browserHour12 = () => new Intl.DateTimeFormat(navigator.language, { hour: 'numeric' }).resolvedOptions().hour12
+
+/** A time field ("HH:MM"): the browser's own, or a typed one when that would show the wrong 12 / 24 hours. */
+export function TimeField({ value, onChange, ...rest }) {
+  const { i18n } = useTranslation('dash')
+  const { hour12, hourCycle } = timeOptions()
+  const [draft, setDraft] = useState(null)
+  if ((hour12 === undefined && !hourCycle) || Boolean(hour12) === browserHour12()) return <input type="time" value={value} onChange={(event) => onChange(event.target.value)} {...rest} />
+  const shown = value ? wallTime(new Date(`2024-01-01T${value}`), i18n.language) : ''
+  const read = () => {
+    const time = readClock(draft ?? '')
+    if (time || (draft === '' && !rest.required)) onChange(time ?? '')
+    setDraft(null)
+  }
+  return (
+    <input
+      type="text"
+      className="dash-time"
+      value={draft ?? shown}
+      placeholder={hour12 ? '6:00 PM' : '18:00'}
+      onChange={(event) => setDraft(event.target.value)}
+      onFocus={(event) => event.target.select()}
+      onBlur={() => draft !== null && read()}
+      onKeyDown={(event) => event.key === 'Enter' && draft !== null && read()}
+      {...rest}
+    />
+  )
 }
 
 /** The Top widget: the dash's top (greeting, clock, weather, search) in a cell of the board. */
@@ -147,21 +114,26 @@ export function TopSettingsLink() {
   )
 }
 
-export function useNow(everyMs) {
+/**
+ * The current time, ticking on the full second / minute. `rolling` clocks tick
+ * a moment early, so their digits change places on the second itself.
+ */
+export function useNow(everyMs, rolling = false) {
   const [now, setNow] = useState(() => new Date())
   useEffect(() => {
+    const time = () => Date.now() + (rolling && !motionOff() ? ROLL_LEAD_MS : 0)
     let timer = setTimeout(function tick() {
-      setNow(new Date())
-      timer = setTimeout(tick, everyMs - (Date.now() % everyMs))
-    }, everyMs - (Date.now() % everyMs))
+      setNow(new Date(time()))
+      timer = setTimeout(tick, everyMs - (time() % everyMs))
+    }, everyMs - (time() % everyMs))
     // Back from another tab: right away, not on the next tick.
-    const onVisible = () => document.visibilityState === 'visible' && setNow(new Date())
+    const onVisible = () => document.visibilityState === 'visible' && setNow(new Date(time()))
     document.addEventListener('visibilitychange', onVisible)
     return () => {
       clearTimeout(timer)
       document.removeEventListener('visibilitychange', onVisible)
     }
-  }, [everyMs])
+  }, [everyMs, rolling])
   return now
 }
 
@@ -683,7 +655,7 @@ export function LinkIcon({ url, icon = '', source = 'auto', size = 22, label = '
   return (
     <img
       key={src}
-      className={`dash-favicon${isSimpleIcon(icon) && index === 0 ? ' dash-favicon--mono' : ''}`}
+      className={`dash-favicon${(isSimpleIcon(icon) && index === 0) || (!icon && hostOf(url) === 'github.com') ? ' dash-favicon--mono' : ''}`}
       src={src}
       alt=""
       width={size}
@@ -798,6 +770,7 @@ export function parseFeed(body, address) {
         date: item.date_published ?? item.date_modified ?? '',
         summary: item.summary ? plainText(item.summary) : plainText(item.content_html ?? item.content_text),
         image: safeLink(item.image ?? item.banner_image, address) || firstImage(item.content_html),
+        html: item.content_html ?? '',
         author: item.authors?.[0]?.name ?? item.author?.name ?? '',
       })),
     }
@@ -825,6 +798,7 @@ export function parseFeed(body, address) {
           date: childText(entry, 'published') || childText(entry, 'updated'),
           summary: plainText((group && group.getElementsByTagNameNS(MEDIA_NS, 'description')[0]?.textContent) || content),
           image: safeLink(mediaImage(entry), address) || firstImage(content),
+          html: content,
           author: entry.getElementsByTagName('author')[0] ? childText(entry.getElementsByTagName('author')[0], 'name') : '',
         }
       }),
@@ -844,6 +818,7 @@ export function parseFeed(body, address) {
         date: childText(item, 'pubDate') || childText(item, 'dc:date'),
         summary: plainText(content),
         image: safeLink(mediaImage(item), address) || firstImage(content),
+        html: content,
         author: childText(item, 'dc:creator') || childText(item, 'author'),
       }
     }),
@@ -862,17 +837,18 @@ function discoverFeed(html, address) {
  * most feeds can't be read straight from a browser. A web page instead of a
  * feed: its own feed is looked up and loaded.
  */
-export async function loadFeed(address, signal, depth = 0) {
+export async function loadFeed(address, signal, { depth = 0, full = false } = {}) {
   const response = await accountFetch(`/dash/feed?url=${encodeURIComponent(address)}`, { signal, cache: 'no-store' })
   const data = await response.json().catch(() => ({}))
   if (!response.ok) throw Object.assign(new Error(data.error || `HTTP ${response.status}`), { status: response.status })
   if (/html/i.test(data.type ?? '') || /^\s*<!doctype html|^\s*<html/i.test(data.body ?? '')) {
     const found = depth === 0 ? discoverFeed(data.body, data.url) : ''
     if (!found) throw new Error('not-a-feed')
-    return loadFeed(found, signal, 1)
+    return loadFeed(found, signal, { depth: 1, full })
   }
   const feed = parseFeed(data.body, data.url)
-  return { ...feed, url: data.url, items: feed.items.slice(0, 60) }
+  // The full text only for the reader: it would fill the browser's storage (cached lists).
+  return { ...feed, url: data.url, items: feed.items.slice(0, 60).map(({ html, ...item }) => (full ? { ...item, html } : item)) }
 }
 
 /* A tiny line chart (markets): points scaled into the box. */
@@ -888,4 +864,20 @@ export function Sparkline({ values, width = 80, height = 24, rising }) {
       <polyline points={points} fill="none" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
     </svg>
   )
+}
+
+/** The width of `ref`'s element (there when the component mounts), kept up to date. */
+export function useWidth(ref) {
+  const [width, setWidth] = useState(0)
+  // Measured before the first paint, so nothing shows the wrong layout for a moment.
+  useLayoutEffect(() => {
+    const element = ref.current
+    if (!element) return undefined
+    const measure = () => setWidth(element.clientWidth)
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [ref])
+  return width
 }
