@@ -224,6 +224,7 @@ function helicopter(cat, stage) {
     seat,
     /* The cat in front of all of it, or sitting inside. */
     out: (delay, outside) => setTimeout(() => front.classList.toggle('is-behind', outside), delay),
+    isHere: () => front.isConnected,
     remove: () => [back, front].forEach((part) => part.remove()),
   }
 }
@@ -637,6 +638,66 @@ HOMEWARD.jetpack = (cat, stage, { x, y, scale }) => {
   return touchDown(cat, stage, duration, dry, at, (t) => mix(scale, 1, smooth(t, 0.2, 0.84)))
 }
 
+// Picked up where it is and flown home; the helicopter turns around (`way`: 1 to the right) for one to the left.
+HOMEWARD.helicopter = (cat, stage, { x, y, scale }) => {
+  const width = stage.offsetWidth
+  const heli = helicopter(cat, stage)
+  // All of them turn around the foot of the bongos, a bit under the line `y` is about.
+  const under = Number.parseFloat(getComputedStyle(stage).getPropertyValue('--lobby-cat-full')) - stage.offsetHeight || 0
+  const way = x > 0 ? -1 : 1
+  const hopping = 500
+  const landed = 1200
+  const start = landed + hopping + 100
+  const there = start + Math.min(2400, 1200 + Math.hypot(x, y) * 0.7)
+  const out = there + 150
+  const total = out + 330 + 1100
+  const part = (time, from, to) => Math.min(1, Math.max(0, (time - from) / (to - from)))
+  // Where the helicopter is: [x, y, lean, size].
+  const flying = (time) => {
+    if (time < start) {
+      const [left, up, lean] = APPROACH(part(time, 0, landed))
+      return [x + way * left * width, y - up * width, way * lean, scale]
+    }
+    if (time > out + 330) {
+      const [left, up, lean] = DEPARTURE(part(time, out + 330, total), 4.5)
+      return [way * left * width, -up * width, way * lean, 1]
+    }
+    const u = part(time, start, there)
+    const across = smooth(u, 0.08, 0.92)
+    const height = 0.8 * smooth(u, 0, 0.3) * (1 - smooth(u, 0.65, 1))
+    return [mix(x, 0, across), mix(y, 0, smooth(u, 0.1, 0.9)) - height * width, way * 12 * Math.sin(Math.PI * across) + Math.sin(u * 24) * 1.5 * Math.sin(Math.PI * u), mix(scale, 1, across)]
+  }
+  const move = ([left, top, lean, size]) => `translate(${left}px, ${top + under * (size - 1)}px) rotate(${lean}deg) scale(${size})`
+  const steps = Math.round(total / 40)
+  for (const piece of stage.querySelectorAll('.cat-heli')) {
+    piece.animate(
+      frames(steps, (t) => ({ transform: `${move(flying(t * total))} scaleX(${way})`, opacity: Math.min(1, t * total / 200, (1 - t) * total / 300) })),
+      { duration: total, fill: 'forwards' },
+    ).onfinish = heli.remove
+  }
+  // In front of all of it until it's at the top of its hop, and again when it gets out.
+  heli.out(0, true)
+  heli.out(landed + hopping / 2, false)
+  heli.out(out + hopping / 2, true)
+  // Unless it was caught meanwhile.
+  const look = (delay, dx) => setTimeout(() => heli.isHere() && face(cat, dx), delay)
+  look(landed + hopping / 2, Math.abs(x) > width / 4 ? way : 0)
+  look(out + hopping / 2, 0)
+  dust(stage, there)
+  dust(stage, out + hopping)
+  land(cat, out + hopping)
+  return cat.animate(
+    frames(steps, (t) => {
+      const time = t * total
+      const inside = part(time, landed, landed + hopping) - part(time, out, out + hopping)
+      const hop = inside > 0 && inside < 1 ? 2.4 * inside * (1 - inside) : 0
+      const at = time < landed + hopping ? [x, y, 0, scale] : time < out ? flying(time) : [0, 0, 0, 1]
+      return { transform: `${move(at)} translateY(${-(inside * heli.seat + hop * width)}px)` }
+    }),
+    total,
+  )
+}
+
 /* Leaving for a home that can't be seen from here. The cat stays gone (`fill`) until its animations are cancelled. */
 export const LEAVING = {
   poof(cat, stage) {
@@ -692,6 +753,8 @@ export const LEAVING = {
     // Behind the cat until that is at the top of its hop.
     heli.out(0, true)
     heli.out(landed + 330, false)
+    // It watches it come, and looks ahead once it's in (unless it was caught meanwhile).
+    setTimeout(() => heli.isHere() && face(cat, 1), landed + 330)
     dust(stage, landed, 0.1)
     const at = (time) => time / duration
     const seat = `translateY(${-heli.seat}px)`
@@ -720,6 +783,14 @@ export const LEAVING = {
 
 const any = (ways) => Object.values(ways)[Math.floor(Math.random() * Object.keys(ways).length)]
 export const isCalm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.matches('.motion-reduce, .motion-none')
+
+/* It looks where it's going: `dx` > 0 is to the right; without a way to the side it stands as usual (LobbyCat.css). */
+function face(cat, dx) {
+  if (dx) cat.dataset.facing = dx > 0 ? 'right' : 'left'
+  else delete cat.dataset.facing
+}
+/* The ways in that come from the left. The vine turns with the cat itself. */
+const RIGHTWARDS = ['jetpack', 'helicopter', 'roll', 'hops', 'skid']
 
 /* Without its bongos: it ends at the line it sits on. */
 function bare(cat, stage, on) {
@@ -758,15 +829,20 @@ function equip(cat, stage, tap) {
 export function enter(kind, cat, stage, { dress = null, tap = null, onEntered = null } = {}) {
   cat.toggleAttribute('data-moving', true)
   bare(cat, stage, true)
+  face(cat, RIGHTWARDS.includes(kind) ? 1 : 0)
   const way = WAYS[kind](cat, stage, dress)
   way.onfinish = () => {
     cat.style.transformOrigin = ''
     cat.removeAttribute('data-moving')
+    face(cat, 0)
     equip(cat, stage, tap)
     onEntered?.(kind)
   }
   // Caught on its way in.
-  way.oncancel = () => dress?.(false)
+  way.oncancel = () => {
+    dress?.(false)
+    if (!cat.hasAttribute('data-moving')) face(cat, 0)
+  }
 }
 
 /** Takes everything back at once: the cat stands still where it is. */
@@ -774,6 +850,7 @@ export function stopCat(cat, stage) {
   // Not its breathing: a cancelled CSS animation doesn't come back.
   for (const animation of [...stage.getAnimations(), ...cat.getAnimations({ subtree: true })]) if (!(animation instanceof CSSAnimation)) animation.cancel()
   cat.removeAttribute('data-moving')
+  face(cat, 0)
   bare(cat, stage, false)
   for (const extra of stage.querySelectorAll('.cat-cloud, .cat-balloon, .cat-jetpack, .cat-heli, .cat-grave, .cat-box, .cat-sky')) extra.remove()
   cat.style.transformOrigin = ''
@@ -805,16 +882,24 @@ export function catchCat(cat, stage, x, y) {
 export function travel(cat, stage, from) {
   stopCat(cat, stage)
   cat.toggleAttribute('data-moving', true)
-  const way = from ? any(HOMEWARD)(cat, stage, from) : any(LEAVING)(cat, stage)
+  const go = any(from ? HOMEWARD : LEAVING)
+  // Not when it's just gone and there again, nor nearly straight up or down. The helicopter picks it up first.
+  if (from && ![HOMEWARD.poof, HOMEWARD.helicopter].includes(go) && Math.abs(from.x) > stage.offsetWidth / 4) face(cat, -from.x)
+  const way = go(cat, stage, from)
   // Its speech bubble goes along (cult/useBubbleFollow.js).
   stage.dispatchEvent(new Event('cat-moves'))
   return way.finished.then(
     () => {
       cat.removeAttribute('data-moving')
+      face(cat, 0)
       if (from) cat.style.transformOrigin = ''
       return true
     },
-    () => false,
+    () => {
+      // Interrupted, unless it's already on another way.
+      if (!cat.hasAttribute('data-moving')) face(cat, 0)
+      return false
+    },
   )
 }
 

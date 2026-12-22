@@ -588,6 +588,19 @@
 .lobby-cat-wrap--flip .bobbing-cat {
   transform: scaleX(-1);
 }
+/*
+ * On its way it looks where it's going (lib/catEntrance.js), and turns around
+ * like a paper cut-out. The game drew it looking to the left.
+ */
+.cat-entrance .bobbing-cat {
+  transition: transform 0.2s ease-in-out;
+}
+.cat-entrance[data-facing="left"] .bobbing-cat {
+  transform: none;
+}
+.cat-entrance[data-facing="right"] .bobbing-cat {
+  transform: scaleX(-1);
+}
 .cat-host .visually-hidden {
   position: absolute;
   width: 1px;
