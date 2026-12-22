@@ -765,6 +765,24 @@ export const MODULES = {
       },
     },
     {
+      // It built a snow cat while nobody was there (lib/snowCat.js).
+      id: "snowcat",
+      run(ctx) {
+        if (ctx.event.type !== "snowcat" || ctx.busy()) return false;
+        ctx.say([ctx.line("notice.snowcat")]);
+        return true;
+      },
+    },
+    {
+      // Someone breaks it, in three hits.
+      id: "snowcat-hit",
+      run(ctx) {
+        if (ctx.event.type !== "snowcat-hit") return false;
+        ctx.say([ctx.line(`notice.snowcatHit.${ctx.event.detail.hits}`)], { priority: "now" });
+        return true;
+      },
+    },
+    {
       // Back to the tab after a while.
       id: "tab-return",
       run(ctx) {

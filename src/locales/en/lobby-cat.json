@@ -824,6 +824,33 @@
             "Oh, {{name}}! I was just about to come looking for you.",
             "*pretends I wasn't waiting* Oh, hi {{name}}."
         ],
+        "snowcat": [
+            "You're back! Look, I made a friend.",
+            "Ta-da! I had some time and a lot of snow.",
+            "I built someone to talk to. They're a very good listener.",
+            "Don't lick it. I already tried.",
+            "It's me! But colder. And quieter.",
+            "The nose was a snack. Now it's art.",
+            "My paws are freezing. Worth it."
+        ],
+        "snowcatHit": {
+            "1": [
+                "Hey! Careful, they're fragile.",
+                "Um. That was an accident, right?",
+                "You scratched my friend!"
+            ],
+            "2": [
+                "THE EAR! Stop it!",
+                "No no no no. Not again!",
+                "What did they ever do to you?!"
+            ],
+            "3": [
+                "NOOOO! They were three minutes old!",
+                "My friend! You monster!",
+                "I'm telling everyone about this.",
+                "…I'm putting snow in your keyboard."
+            ]
+        },
         "site": {
             "theme": [
                 "Ooh, new lighting.",

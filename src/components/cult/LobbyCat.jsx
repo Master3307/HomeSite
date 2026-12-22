@@ -5,6 +5,7 @@ import { getCurrentAccount } from "/src/lib/account";
 import { CAT_NOTICE_EVENT, CAT_SAY_EVENT } from "/src/lib/lobbyCat";
 import { catHomeLook, catWhere } from "/src/lib/catPlace";
 import { enterCat } from "/src/lib/catEntrance";
+import { watchForSnow } from "/src/lib/snowCat";
 import { createLobbyCatBrain } from "/src/lib/lobbyCatBrain/brain";
 import { useBubbleFollow } from "./useBubbleFollow";
 import { useCatSpeech } from "./useCatSpeech";
@@ -276,6 +277,16 @@ function BobbingCatCard({ catalog, outfit, width = null, bubble = "left", talk =
     return enterCat(entranceRef.current, hitboxRef.current, { onEntered: (kind) => brainRef.current?.entrance(kind), tap: setPose, dress: zombies.length ? dress : null });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the cat appears
   }, []);
+  // Nobody there for a while: in winter it builds a snow cat (lib/snowCat.js), away from its bubble.
+  useEffect(() => {
+    if (!idle) return undefined;
+    return watchForSnow(entranceRef.current, hitboxRef.current, {
+      tap: setPose,
+      prefer: bubble === "right" ? -1 : 1,
+      onBack: () => brainRef.current?.notice("snowcat"),
+      onHit: (hits) => brainRef.current?.notice("snowcat-hit", { hits }),
+    });
+  }, [idle, bubble]);
   const worn = useMemo(() => (guise ? { skin: guise } : outfit), [guise, outfit]);
 
   // Emoji in the bubble look like the rest of the site.

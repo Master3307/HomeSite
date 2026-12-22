@@ -857,6 +857,102 @@
   opacity: 0 !important;
 }
 /* Whatever comes with it never makes the page wider: at the edge of a phone a cloud sticks out. */
+/* The snow cat it builds when nobody's there (lib/snowCat.js). */
+.snow-cat {
+  position: absolute;
+  z-index: 1;
+  display: block;
+  pointer-events: none;
+  transform-origin: 50% 100%;
+}
+.snow-art svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  stroke: #3a2f2b;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.snow-art [data-part] {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.snow-art .snow {
+  fill: #f7fbff;
+}
+.snow-art .shade {
+  fill: #cfdff0;
+  stroke: none;
+}
+.snow-art .coal {
+  fill: #3a2f2b;
+  stroke: none;
+}
+.snow-art :is(.twig, .smile) {
+  fill: none;
+}
+.snow-art .twig {
+  stroke: #6b4a35;
+}
+.snow-art .smile {
+  stroke-width: 2.6;
+}
+.snow-art .carrot {
+  fill: #f0913a;
+  stroke-width: 2.4;
+}
+.snow-art .scarf {
+  fill: var(--scarf);
+}
+/* Clickable as a box, whichever pieces are left of it. */
+.snow-cat svg {
+  pointer-events: none;
+}
+.snow-cat.is-ready {
+  pointer-events: auto;
+}
+.snow-cat .crack {
+  fill: none;
+  stroke-width: 2.4;
+  opacity: 0;
+}
+.snow-cat:is([data-hits="1"], [data-hits="2"]) .crack[data-hit="1"],
+.snow-cat[data-hits="2"] .crack[data-hit="2"] {
+  opacity: 1;
+}
+.snow-cat .carrot {
+  transform-box: fill-box;
+  transform-origin: 0 50%;
+  transition: transform 0.15s ease-out;
+}
+.snow-cat:is([data-hits="1"], [data-hits="2"]) .carrot {
+  transform: rotate(22deg);
+}
+.snow-cat[data-hits="2"] :is([data-part="head"], [data-part="face"]) {
+  transform-box: view-box;
+  transform-origin: 60px 66px;
+  transform: rotate(-7deg);
+}
+.snow-cat.is-smashed svg > :not([data-part="pile"]) {
+  visibility: hidden;
+}
+.snow-cat__piece {
+  position: absolute;
+  inset: 0;
+}
+.snow-cat__flakes {
+  top: auto;
+}
+:is(.snow-cat, .snow-cat__rest) .cat-cloud__puff {
+  background: #f7fbff;
+}
+/* Where it stood when the cat left. */
+.snow-cat__rest {
+  position: fixed;
+  z-index: 900;
+  pointer-events: none;
+}
 html:has(.cat-entrance[data-moving], .cat-cloud, .cat-balloon, .cat-jetpack, .cat-heli) {
   overflow-x: hidden;
 }
