@@ -23,7 +23,7 @@ const loadPictures = async () => {
 }
 
 /* The slides of a widget: { status, slides: [{ key, src, caption, link }], error, reload }. */
-function useSlides(widget) {
+export function useSlides(widget) {
   const { source = 'uploads', pictures = [], album = '', order = 'inorder', links = [] } = widget.options
   const immich = useWidgetIntegrations(widget, 'photos')
   const item = source === 'immich' ? immich.picked[0] : null

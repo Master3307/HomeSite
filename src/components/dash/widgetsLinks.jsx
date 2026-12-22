@@ -25,7 +25,7 @@ async function ping(url, signal) {
 }
 
 /* Checks `urls` every `seconds` while the tab is visible; keeps the last 20 results per address (this visit only). */
-function usePings(urls, seconds, enabled = true) {
+export function usePings(urls, seconds, enabled = true) {
   const key = urls.join('|')
   const [results, setResults] = useState({})
   const history = useRef({})
@@ -57,7 +57,7 @@ function usePings(urls, seconds, enabled = true) {
   return results
 }
 
-const stateOf = (result) => (result === undefined ? 'wait' : result.ms === null ? 'down' : 'up')
+export const stateOf = (result) => (result === undefined ? 'wait' : result.ms === null ? 'down' : 'up')
 
 /* ---------- bookmarks ---------- */
 
@@ -155,12 +155,13 @@ function StatusView({ widget }) {
 
 /* ---------- this site ---------- */
 
-function SiteView({ widget }) {
+/** Where the site's shortcuts lead: [path, icon, name] (what this visitor may see). */
+export function useSiteLinks() {
   const { t } = useTranslation('dash')
   const { account } = useAccountSettings()
   const loggedIn = account && !account.local
   const owner = loggedIn && siteConfig.ownerDiscordId && account.discordUserId === siteConfig.ownerDiscordId
-  const links = [
+  return [
     ['/', 'home', t('quick.home')],
     ['/card', 'id_card', t('quick.card')],
     ['/cult', 'pets', t('quick.cult')],
@@ -176,6 +177,10 @@ function SiteView({ widget }) {
     ['/maps', 'map', t('quick.maps')],
     ...(owner || account?.isAdminSession ? [['/hub', 'hub', t('quick.hub')]] : []),
   ]
+}
+
+function SiteView({ widget }) {
+  const links = useSiteLinks()
   const hidden = new Set(Array.isArray(widget.options.hide) ? widget.options.hide : [])
   return (
     <ul className={`dash-w-site dash-w-site--${widget.options.layout === 'list' ? 'list' : 'grid'}`}>

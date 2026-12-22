@@ -9,7 +9,11 @@ import { keyPath, loadProfile as loadMemberProfile } from '../../lib/members.js'
 import { NOTIFICATIONS_EVENT, loadNotifications, markRead, removeNotifications } from '../../lib/moderation.js'
 import { discordInviteUrl, siteConfig } from '../../lib/siteConfig.js'
 import { Empty, LoadError, Loading, timeAgo, useRemote } from './kit.jsx'
+import CatHome, { CatHomeFrame } from '../cult/CatHome.jsx'
+import { LobbyCatStill } from '../cult/LobbyCat.jsx'
 import { SoftImage } from './widgetsFeeds.jsx'
+import { CAT_WIDTH, catOptionsOf } from '../../lib/catPlace.js'
+import { isColor } from '../../lib/dashSettings.js'
 
 /*
  * This site on the board: the owner's live Discord card (as on the home
@@ -18,35 +22,84 @@ import { SoftImage } from './widgetsFeeds.jsx'
  */
 
 const DiscordCard = lazy(() => import('../DiscordCard.jsx'))
-const LobbyCatView = lazy(() => import('../cult/LobbyCat.jsx').then((module) => ({ default: module.LobbyCatView })))
 const TapCounter = lazy(() => import('../cult/TapCounter.jsx'))
 
-/* ---------- the lobby cat (only ever one, see LobbyCat.jsx) ---------- */
-
-export const LOBBY_CAT_WIDTH = 132
+/* ---------- the lobby cat (only ever one, see SiteCat.jsx) ---------- */
 
 /**
  * The cat with the widget's options, plus its counters if wanted. Placed by
  * the board (on a widget's edge or a search box) or Dash.jsx (the main
  * search bar), always as an overlay, never inside a card (cards clip).
+ * `room`: its cell, which its home has to fit into.
  */
-export function DashLobbyCat({ options, className = '' }) {
-  const { size = 100, bubble = 'left', talk = true, idle = true, tap = true, counters = 'off', align = 'right' } = options
-  const width = Math.round((LOBBY_CAT_WIDTH * Math.max(40, Math.min(250, Number(size) || 100))) / 100)
+export function DashLobbyCat({ options, name = '', className = '', room = null }) {
+  const { counters = 'off', countersAt = 'under', align = 'center' } = options
+  const home = catHomeOf(options)
   return (
     <Suspense fallback={null}>
       <div className={`dash-lobbycat dash-lobbycat--${align} ${className}`.trim()}>
-        {counters !== 'off' && <TapCounter variant={counters === 'mine' ? 'mine' : 'compact'} className="dash-lobbycat__counters" />}
-        <LobbyCatView width={width} bubble={bubble} talk={talk} idle={idle} tap={tap} className="lobby-cat-wrap--free" />
+        {counters !== 'off' && countersAt === 'beside' && <TapCounter variant={counters} className="dash-lobbycat__counters" />}
+        <CatHome options={catOptionsOf(name, options)} home={home} room={home && room} />
       </div>
     </Suspense>
   )
 }
 
-/* In its grid cell the widget only shows while editing (the cat itself is an overlay). */
-function LobbyCatWidgetView({ widget, editing }) {
+/* What the cat lives in, from the widget's options (null: nothing, or it sits on a search bar). */
+export function catHomeOf({ placement = 'widget', home = 'cushion', homeColor = '', homePattern = 'plain', homeBowl = true }) {
+  if (placement !== 'widget' || home === 'nohome') return null
+  return { look: ['basket', 'box'].includes(home) ? home : 'cushion', color: isColor(homeColor) ? homeColor : '', pattern: homePattern, bowl: homeBowl }
+}
+
+/* The editor's preview: a still cat (there's only one real one), in its home, on the edge it sits on. */
+function LobbyCatPreview({ options, name }) {
   const { t } = useTranslation('dash')
+  const { size = 100, align = 'center', flip = false, bubble = 'left', counters = 'off', countersAt = 'under', placement = 'widget' } = options
+  // Bigger ones wouldn't fit into the preview.
+  const width = Math.round((CAT_WIDTH * Math.max(40, Math.min(130, Number(size) || 100))) / 100)
+  return (
+    <div className="dash-lobbycat-preview">
+      <div className={`dash-lobbycat-preview__cat dash-lobbycat-preview__cat--${align}`}>
+        <CatHomeFrame home={catHomeOf(options)} name={name} width={width}>
+          <div className="cat-host">
+            <LobbyCatStill width={width} flip={flip}>
+              {bubble !== 'off' && (
+                <div className={`cat-speech${bubble === 'left' ? '' : ` cat-speech--${bubble}`}`}>
+                  <p className="cat-speech__text">{t('widgets.lobbycat.meow')}</p>
+                </div>
+              )}
+              {counters !== 'off' && countersAt === 'under' && (
+                <Suspense fallback={null}>
+                  <TapCounter variant={counters} className="cat-counters" />
+                </Suspense>
+              )}
+            </LobbyCatStill>
+          </div>
+        </CatHomeFrame>
+      </div>
+      <div className="dash-lobbycat-preview__edge">
+        {placement !== 'widget' && (
+          <span className="material-symbols-outlined" aria-hidden="true">
+            search
+          </span>
+        )}
+      </div>
+      {counters !== 'off' && countersAt === 'beside' && (
+        <Suspense fallback={null}>
+          <TapCounter variant={counters} className="dash-lobbycat__counters" />
+        </Suspense>
+      )}
+    </div>
+  )
+}
+
+/* In its grid cell the widget only shows while editing (the cat itself is an overlay). */
+function LobbyCatWidgetView({ widget, editing, preview }) {
+  const { t } = useTranslation('dash')
+  if (preview) return <LobbyCatPreview options={widget.options} name={widget.title} />
   if (!editing) return null
+  // Its home stands in the cell and says enough.
+  if (catHomeOf(widget.options)) return null
   const where = widget.options.placement ?? 'widget'
   return (
     <div className="dash-lobbycat-cell">
@@ -87,9 +140,11 @@ function DiscordView({ widget }) {
   if (!me && !siteConfig.ownerDiscordId) return <Empty icon="person_off">{t('widgets.discord.off')}</Empty>
   return (
     <div className="dash-w-discord">
-      <Suspense fallback={<Loading lines={3} />}>
-        <DiscordCard load={load} interval={me ? 20_000 : undefined} />
-      </Suspense>
+      <div className="dash-w-discord__card">
+        <Suspense fallback={<Loading lines={3} />}>
+          <DiscordCard load={load} interval={me ? 20_000 : undefined} />
+        </Suspense>
+      </div>
       {me && !joined && (
         <p className="dash-w-discord__join">
           <span className="material-symbols-outlined" aria-hidden="true">
@@ -139,7 +194,7 @@ function BirthdaysView({ widget }) {
   )
 }
 
-function NotificationsView({ widget }) {
+function NotificationsView({ widget, max = 0 }) {
   const { t, i18n } = useTranslation('dash')
   const { account } = useAccountSettings()
   const loggedIn = loggedInOf(account)
@@ -148,7 +203,7 @@ function NotificationsView({ widget }) {
   const [busy, setBusy] = useState(false)
   if (!loggedIn) return <Empty icon="notifications">{t('widgets.notifications.login')}</Empty>
   if (!data) return error ? <LoadError error={error} onRetry={reload} /> : <Loading lines={3} />
-  const count = Math.max(1, Math.min(20, Number(widget.options.count) || 5))
+  const count = max || Math.max(1, Math.min(20, Number(widget.options.count) || 5))
   // What was just marked or removed shows at once; the next load confirms it.
   const all = (data.items ?? []).filter((item) => !changes.gone.has(item.id)).map((item) => (changes.all || changes.read.has(item.id) ? { ...item, readAt: item.readAt ?? 'now' } : item))
   const unread = all.filter((item) => !item.readAt).length

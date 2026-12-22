@@ -1,15 +1,18 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { dayKey, eventDays, eventEnd, eventStart, useCalendarEvents } from '../../lib/dashCalendar.js'
+import { toWall, wallTime } from '../../lib/fdcTime.js'
 import { readWhen } from '../../lib/quick/dates.js'
+import { taskEvents } from '../../lib/tasks.js'
 import { useAccountSettings } from '../../lib/accountSettings.jsx'
-import { buildSearchUrl, createId, isColor, updateWidgetOptions, useDashSettings, visibleProviders, withScheme } from '../../lib/dashSettings.js'
+import { buildSearchUrl, isColor, updateWidgetOptions, useDashSettings, visibleProviders, withScheme } from '../../lib/dashSettings.js'
 import { integrationGet } from '../../lib/dashIntegrations.js'
-import { Empty, Favicon, LoadError, Loading, Num, clockOptions, fetchJson, formatDate, hostOf, isTimeZone, timeParts, useNow, useRemote, localeWeekStart } from './kit.jsx'
+import { Empty, Favicon, LoadError, Loading, Num, RollingContext, clockOptions, fetchJson, formatDate, hostOf, isTimeZone, timeParts, useNow, useRemote, rowWeek, useCalendarLook } from './kit.jsx'
+import { TaskBox, useAllTasks } from './widgetsTasks.jsx'
 
 /*
- * Everyday widgets: clock, world clocks, calendar, countdown, note, to-do,
+ * Everyday widgets: clock, world clocks, calendar, countdown, note,
  * weather, a search box, picture, web page, custom JSON and your own HTML.
  * Options are user data: every URL is checked (http/https) before it is
  * used, iframes and HTML run sandboxed, nothing is ever put in as HTML.
@@ -17,7 +20,7 @@ import { Empty, Favicon, LoadError, Loading, Num, clockOptions, fetchJson, forma
 
 /* ---------- clock ---------- */
 
-function Time({ date, language, options, className = '' }) {
+export function Time({ date, language, options, className = '' }) {
   const parts = timeParts(date, language, options)
   return (
     <span className={className}>
@@ -36,7 +39,7 @@ function Time({ date, language, options, className = '' }) {
   )
 }
 
-function zoneName(zone) {
+export function zoneName(zone) {
   return zone ? zone.split('/').pop().replaceAll('_', ' ') : ''
 }
 
@@ -50,7 +53,7 @@ function handsOf(date, timeZone) {
   return { h: h * 30, m: m * 6, s: s * 6 }
 }
 
-function AnalogClock({ date, timeZone, seconds, numbers }) {
+export function AnalogClock({ date, timeZone, seconds, numbers }) {
   const hands = handsOf(date, timeZone)
   return (
     <svg className="dash-analog" viewBox="0 0 100 100" role="img" aria-hidden="true">
@@ -81,7 +84,7 @@ function ClockView({ widget }) {
   const { seconds = false, style = 'digital', hourFormat = 'site', date = 'long', label = '', showZone = true, numbers = false, color = '', secondsColor = '' } = widget.options
   const colors = { ...(isColor(color) ? { '--dash-clock': color } : {}), ...(isColor(secondsColor) ? { '--dash-clock-sec': secondsColor } : {}) }
   const zone = widget.options.timeZone && widget.options.timeZone !== 'auto' && isTimeZone(widget.options.timeZone) ? widget.options.timeZone : ''
-  const now = useNow(seconds || style === 'analog' ? 1000 : 60_000)
+  const now = useNow(seconds || style === 'analog' ? 1000 : 60_000, useContext(RollingContext))
   const options = clockOptions(prefs, { hourFormat, timeZone: zone, seconds })
   const caption = label || (zone && showZone ? zoneName(zone) : '')
   const dateText = formatDate(now, i18n.language, date, options.timeZone)
@@ -111,7 +114,7 @@ function ClockView({ widget }) {
 
 /* ---------- world clocks ---------- */
 
-function offsetHours(date, zone) {
+export function offsetHours(date, zone) {
   try {
     const local = new Date(date.toLocaleString('en-US'))
     const there = new Date(date.toLocaleString('en-US', { timeZone: zone }))
@@ -126,7 +129,7 @@ function WorldClockView({ widget }) {
   const { prefs } = useAccountSettings()
   const { seconds = false, hourFormat = 'site', showOffset = true } = widget.options
   const zones = (widget.options.zones ?? []).filter((row) => isTimeZone(row?.zone))
-  const now = useNow(seconds ? 1000 : 60_000)
+  const now = useNow(seconds ? 1000 : 60_000, useContext(RollingContext))
   if (!zones.length) return <Empty icon="public" setup>{t('widgets.worldclock.empty')}</Empty>
   return (
     <ul className="dash-w-world">
@@ -158,20 +161,12 @@ function WorldClockView({ widget }) {
 
 /* ---------- calendar ---------- */
 
-function weekNumber(date) {
-  const day = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()))
-  const weekday = day.getUTCDay() || 7
-  day.setUTCDate(day.getUTCDate() + 4 - weekday)
-  const yearStart = new Date(Date.UTC(day.getUTCFullYear(), 0, 1))
-  return Math.ceil(((day - yearStart) / 86_400_000 + 1) / 7)
-}
-
 function CalendarView({ widget }) {
   const { t, i18n } = useTranslation('dash')
-  const now = useNow(60_000)
+  const now = toWall(useNow(60_000))
   const [offset, setOffset] = useState(0)
-  const { weekStart = 'locale', weekNumbers = false, weekends = true, events: showEvents = true, upcoming = 3 } = widget.options
-  const startDay = weekStart === 'sunday' ? 0 : weekStart === 'monday' ? 1 : localeWeekStart(i18n.language)
+  const { weekStart: startDay, weekNumbers, weekend } = useCalendarLook(widget)
+  const { events: showEvents = true, tasks: showTasks = true, upcoming = 3 } = widget.options
   const first = new Date(now.getFullYear(), now.getMonth() + offset, 1)
   const days = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate()
   const lead = (first.getDay() - startDay + 7) % 7
@@ -183,19 +178,15 @@ function CalendarView({ widget }) {
   // The calendars' events (CalendarApp, lib/dashCalendar.js): dots on their days, the next few below.
   const windowFrom = useMemo(() => new Date(first.getFullYear(), first.getMonth(), 1), [first.getFullYear(), first.getMonth()]) // eslint-disable-line react-hooks/exhaustive-deps
   const windowTo = useMemo(() => new Date(first.getFullYear(), first.getMonth() + 2, 1), [first.getFullYear(), first.getMonth()]) // eslint-disable-line react-hooks/exhaustive-deps
-  const { events, calendars } = useCalendarEvents(windowFrom, windowTo, { enabled: showEvents })
+  const { events: planned, calendars } = useCalendarEvents(windowFrom, windowTo, { enabled: showEvents })
+  const todo = useAllTasks(showTasks)
+  const events = [...(showEvents ? planned : []), ...taskEvents(todo.tasks)].sort((a, b) => eventStart(a) - eventStart(b))
   const colorOf = (event) => calendars.find((calendar) => calendar.id === event.calendarId)?.color
-  const dots = useMemo(() => {
-    const map = new Map()
-    for (const event of events) for (const key of eventDays(event)) map.set(key, [...(map.get(key) ?? []), event])
-    return map
-  }, [events])
-  const dayEvents = (day) => (day && showEvents ? (dots.get(dayKey(new Date(first.getFullYear(), first.getMonth(), day))) ?? []) : [])
-  const next = offset === 0 && upcoming > 0 ? events.filter((event) => eventEnd(event) > now).slice(0, upcoming) : []
-  const isWeekend = (column) => {
-    const weekday = (startDay + column) % 7
-    return weekday === 0 || weekday === 6
-  }
+  const dots = new Map()
+  for (const event of events) for (const key of eventDays(event)) dots.set(key, [...(dots.get(key) ?? []), event])
+  const dayEvents = (day) => (day ? (dots.get(dayKey(new Date(first.getFullYear(), first.getMonth(), day))) ?? []).filter((event) => !event.task?.done) : [])
+  const next = offset === 0 && upcoming > 0 ? events.filter((event) => eventEnd(event) > now && !event.task?.done).slice(0, upcoming) : []
+  const dateAt = (row, column) => new Date(first.getFullYear(), first.getMonth(), 1 - lead + row * 7 + column)
   return (
     <div className={`dash-w-cal${weekNumbers ? ' has-weeks' : ''}`}>
       <div className="dash-w-cal__head">
@@ -212,14 +203,14 @@ function CalendarView({ widget }) {
       <div className="dash-w-cal__grid">
         {weekNumbers && <span className="dash-w-cal__wn" aria-hidden="true" />}
         {weekdays.map((day, index) => (
-          <span key={`h${index}`} className={`dash-w-cal__wd${weekends && isWeekend(index) ? ' is-weekend' : ''}`}>
+          <span key={`h${index}`} className={`dash-w-cal__wd${weekend(dateAt(0, index))}`}>
             {day}
           </span>
         ))}
         {rows.map((row, rowIndex) => [
           weekNumbers && (
             <span key={`w${rowIndex}`} className="dash-w-cal__wn">
-              {weekNumber(new Date(first.getFullYear(), first.getMonth(), row.find(Boolean)))}
+              {rowWeek(dateAt(rowIndex, 0))}
             </span>
           ),
           ...row.map((day, column) => {
@@ -227,7 +218,7 @@ function CalendarView({ widget }) {
             return (
               <span
                 key={`${rowIndex}-${column}`}
-                className={[isToday(day) ? 'is-today' : '', weekends && day && isWeekend(column) ? 'is-weekend' : '', list.length ? 'has-events' : ''].filter(Boolean).join(' ') || undefined}
+                className={[isToday(day) ? 'is-today' : '', weekend(dateAt(rowIndex, column)).trim(), list.length ? 'has-events' : ''].filter(Boolean).join(' ') || undefined}
                 aria-current={isToday(day) ? 'date' : undefined}
                 title={list.length ? list.map((event) => event.title).join('\n') : undefined}
               >
@@ -235,7 +226,7 @@ function CalendarView({ widget }) {
                 {list.length > 0 && (
                   <i className="dash-w-cal__dots" aria-hidden="true">
                     {list.slice(0, 3).map((event, index) => (
-                      <b key={index} style={{ '--c': colorOf(event) }} />
+                      <b key={index} className={event.task ? 'is-task' : undefined} style={{ '--c': colorOf(event) }} />
                     ))}
                   </i>
                 )}
@@ -247,10 +238,11 @@ function CalendarView({ widget }) {
       {next.length > 0 && (
         <ul className="dash-w-cal__next">
           {next.map((event, index) => (
-            <li key={`${event.id}-${index}`} style={{ '--c': colorOf(event) }}>
+            <li key={`${event.id}-${index}`} className={event.task ? 'dash-w-todo__list is-task' : undefined} style={{ '--c': colorOf(event) }}>
+              {event.task && <TaskBox task={event.task} onChange={(done) => todo.tick(event.task, done)} label={event.title} />}
               <span className="dash-w-cal__when">
                 {eventStart(event).toLocaleDateString(i18n.language, { weekday: 'short', day: 'numeric' })}
-                {!event.allDay && ` ${eventStart(event).toLocaleTimeString(i18n.language, { hour: 'numeric', minute: '2-digit' })}`}
+                {!event.allDay && ` ${wallTime(eventStart(event), i18n.language)}`}
               </span>
               <span className="dash-w-cal__what">{event.title || t('widgets.calendar.untitled')}</span>
             </li>
@@ -263,7 +255,7 @@ function CalendarView({ widget }) {
 
 /* ---------- countdown ---------- */
 
-function nextYearly(target, now) {
+export function nextYearly(target, now) {
   const next = new Date(target)
   next.setFullYear(now.getFullYear())
   if (next < now) next.setFullYear(now.getFullYear() + 1)
@@ -273,7 +265,7 @@ function nextYearly(target, now) {
 function CountdownView({ widget }) {
   const { t, i18n } = useTranslation('dash')
   const { seconds = false, yearly = false, label = '' } = widget.options
-  const now = useNow(seconds ? 1000 : 60_000)
+  const now = useNow(seconds ? 1000 : 60_000, useContext(RollingContext))
   // Typed in words ("christmas", "friday 5pm"): read again now, so it moves on to the next one by itself.
   const typed = widget.options.when ? readWhen(widget.options.when, { locale: i18n.language, now }) : null
   const raw = typed?.date ?? new Date(widget.options.date ?? '')
@@ -343,162 +335,6 @@ function NoteView({ widget }) {
         }, 500)
       }}
     />
-  )
-}
-
-/* ---------- to-do ---------- */
-
-/* One task: tick, edit in place (double click, the pencil, or F2), drag or Alt + ↑ / ↓ to reorder, remove. */
-function TodoItem({ item, index, count, t, onChange, onRemove, onMove, dragging, setDragging, onDropAt }) {
-  const [editing, setEditing] = useState(false)
-  const [text, setText] = useState(item.text)
-  const finish = (keep) => {
-    const value = text.trim().slice(0, 200)
-    if (keep && value && value !== item.text) onChange({ text: value })
-    if (!keep || !value) setText(item.text)
-    setEditing(false)
-  }
-  return (
-    <li
-      className={`${item.done ? 'is-done' : ''}${dragging === item.id ? ' is-dragging' : ''}`}
-      draggable={!editing}
-      onDragStart={(event) => {
-        event.dataTransfer.effectAllowed = 'move'
-        event.dataTransfer.setData('text/plain', item.text)
-        setDragging(item.id)
-      }}
-      onDragEnd={() => setDragging(null)}
-      onDragOver={(event) => {
-        if (!dragging || dragging === item.id) return
-        event.preventDefault()
-        event.dataTransfer.dropEffect = 'move'
-      }}
-      onDrop={(event) => {
-        event.preventDefault()
-        onDropAt(index)
-      }}
-      onKeyDown={(event) => {
-        if (event.altKey && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
-          event.preventDefault()
-          onMove(event.key === 'ArrowUp' ? -1 : 1)
-        } else if (event.key === 'F2' && !editing) {
-          event.preventDefault()
-          setEditing(true)
-        }
-      }}
-    >
-      <span className="material-symbols-outlined dash-w-todo__grip" aria-hidden="true">
-        drag_indicator
-      </span>
-      {editing ? (
-        <input
-          className="dash-w-todo__edit"
-          autoFocus
-          value={text}
-          maxLength={200}
-          aria-label={t('widgets.todo.editLabel')}
-          onFocus={(event) => event.target.select()}
-          onChange={(event) => setText(event.target.value)}
-          onBlur={() => finish(true)}
-          onKeyDown={(event) => {
-            event.stopPropagation()
-            if (event.key === 'Enter') finish(true)
-            if (event.key === 'Escape') finish(false)
-          }}
-        />
-      ) : (
-        <label onDoubleClick={(event) => {
-          event.preventDefault()
-          setEditing(true)
-        }}>
-          <input type="checkbox" checked={Boolean(item.done)} onChange={(event) => onChange({ done: event.target.checked })} />
-          <span>{item.text}</span>
-        </label>
-      )}
-      {!editing && (
-        <span className="dash-w-todo__actions">
-          <button type="button" className="dash-tool" onClick={() => setEditing(true)} aria-label={t('widgets.todo.edit', { text: item.text })} title={`${t('widgets.todo.editShort')} (F2)`}>
-            <span className="material-symbols-outlined">edit</span>
-          </button>
-          <button type="button" className="dash-tool dash-tool--danger" onClick={onRemove} aria-label={t('widgets.todo.remove', { text: item.text })} title={t('settings.delete')}>
-            <span className="material-symbols-outlined">close</span>
-          </button>
-        </span>
-      )}
-      <span className="sr-only">{t('widgets.todo.position', { index: index + 1, count })}</span>
-    </li>
-  )
-}
-
-function TodoView({ widget }) {
-  const { t } = useTranslation('dash')
-  const [draft, setDraft] = useState('')
-  const [dragging, setDragging] = useState(null)
-  const items = Array.isArray(widget.options.items) ? widget.options.items.filter((item) => item && typeof item.text === 'string') : []
-  const { hideDone = false, strike = true } = widget.options
-  const save = (next) => updateWidgetOptions(widget.id, { items: next.slice(0, 100) })
-  const shown = hideDone ? items.filter((item) => !item.done) : items
-  const done = items.filter((item) => item.done).length
-  // Moving among the shown tasks, placed in the full list (hidden done ones keep their spots).
-  const moveTo = (id, target) => {
-    const from = items.findIndex((entry) => entry.id === id)
-    const anchor = shown[target]
-    if (from === -1 || !anchor || anchor.id === id) return
-    const next = items.filter((entry) => entry.id !== id)
-    const at = next.findIndex((entry) => entry.id === anchor.id)
-    next.splice(from < items.indexOf(anchor) ? at + 1 : at, 0, items[from])
-    save(next)
-  }
-  return (
-    <div className="dash-w-todo">
-      <form
-        className="dash-w-todo__add"
-        onSubmit={(event) => {
-          event.preventDefault()
-          const text = draft.trim().slice(0, 200)
-          if (!text || items.length >= 100) return
-          save([...items, { id: createId('todo'), text, done: false }])
-          setDraft('')
-        }}
-      >
-        <input value={draft} onChange={(event) => setDraft(event.target.value)} placeholder={t('widgets.todo.placeholder')} aria-label={t('widgets.todo.placeholder')} maxLength={200} />
-        <button type="submit" className="dash-tool" disabled={!draft.trim()} aria-label={t('widgets.todo.add')} title={t('widgets.todo.add')}>
-          <span className="material-symbols-outlined">add</span>
-        </button>
-      </form>
-      {shown.length ? (
-        <ul className={`dash-w-todo__list${strike ? ' is-strike' : ''}`}>
-          {shown.map((item, index) => (
-            <TodoItem
-              key={item.id}
-              item={item}
-              index={index}
-              count={shown.length}
-              t={t}
-              dragging={dragging}
-              setDragging={setDragging}
-              onChange={(patch) => save(items.map((entry) => (entry.id === item.id ? { ...entry, ...patch } : entry)))}
-              onRemove={() => save(items.filter((entry) => entry.id !== item.id))}
-              onMove={(step) => moveTo(item.id, index + step)}
-              onDropAt={(target) => {
-                if (dragging) moveTo(dragging, target)
-                setDragging(null)
-              }}
-            />
-          ))}
-        </ul>
-      ) : (
-        <p className="dash-w-todo__none">{items.length ? t('widgets.todo.allDone') : t('widgets.todo.empty')}</p>
-      )}
-      {done > 0 && (
-        <p className="dash-w-todo__foot">
-          <span>{t('widgets.todo.count', { done, count: items.length })}</span>
-          <button type="button" className="dash-link-button" onClick={() => save(items.filter((item) => !item.done))}>
-            {t('widgets.todo.clear')}
-          </button>
-        </p>
-      )}
-    </div>
   )
 }
 
@@ -688,14 +524,14 @@ function IframeView({ widget }) {
 /* ---------- custom integration (any JSON API) ---------- */
 
 /** A value from parsed JSON by a dot path: "data.items.0.name". */
-function pickPath(value, path) {
+export function pickPath(value, path) {
   return String(path ?? '')
     .split('.')
     .filter(Boolean)
     .reduce((current, key) => (current == null ? undefined : current[key]), value)
 }
 
-function formatValue(value, format, language) {
+export function formatValue(value, format, language) {
   if (value === undefined || value === null) return '–'
   if (typeof value === 'object') return JSON.stringify(value)
   const number = Number(value)
@@ -783,4 +619,4 @@ function SearchView({ widget }) {
   )
 }
 
-export const BASIC_VIEWS = { ClockView, WorldClockView, CalendarView, CountdownView, NoteView, TodoView, WeatherView, ImageView, IframeView, ApiView, HtmlView, SearchView }
+export const BASIC_VIEWS = { ClockView, WorldClockView, CalendarView, CountdownView, NoteView, WeatherView, ImageView, IframeView, ApiView, HtmlView, SearchView }

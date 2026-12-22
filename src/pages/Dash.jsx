@@ -12,12 +12,14 @@ import WeatherPanel from '../components/dash/WeatherPanel.jsx'
 import { PageTitle } from '../components/SiteLogo.jsx'
 import { useAccountSettings } from '../lib/accountSettings.jsx'
 import { loadIntegrations, resetIntegrations } from '../lib/dashIntegrations.js'
-import { MAX_PAGES, addPage, backgroundCss, duplicatePage, isColor, mergeDashSettingsFromAccount, movePage, removePage, setDashSyncAccount, showPage, startDashSync, updatePage, updateTop, useDashSettings, useDashSyncStatus, withScheme } from '../lib/dashSettings.js'
-import DashIntro from '../components/dash/DashIntro.jsx'
+import { MAX_PAGES, addPage, backgroundCss, duplicatePage, isColor, lastDashSync, mergeDashSettingsFromAccount, movePage, removePage, retryDashSync, setDashSyncAccount, showPage, startDashSync, updatePage, updateTop, useDashSettings, useDashSyncStatus, withScheme } from '../lib/dashSettings.js'
+import DashIntro, { openLogin } from '../components/dash/DashIntro.jsx'
 import { loadWallpapers, randomBackground } from '../lib/dashBackgrounds.js'
 import { useCustomFont } from '../components/dash/useCustomFont.js'
+import { catNotice } from '../lib/lobbyCat.js'
 import { siteConfig } from '../lib/siteConfig.js'
 import * as music from '../lib/music.js'
+import { useTimerWatch } from '../lib/timerAlarm.js'
 import { Cover } from '../components/dash/music/parts.jsx'
 import '../styles/dash.css'
 import '../styles/nunito.css'
@@ -41,7 +43,7 @@ function Greeting({ top, account, rolling }) {
   const { t, i18n } = useTranslation('dash')
   const { prefs } = useAccountSettings()
   const seconds = top.clock === 'seconds'
-  const now = useNow(seconds ? 1000 : 60_000)
+  const now = useNow(seconds ? 1000 : 60_000, rolling)
   const options = clockOptions(prefs, { hourFormat: top.hourFormat, seconds })
   const hour = Number(timeParts(now, 'en-GB', { hour: 'numeric', hourCycle: 'h23', ...(options.timeZone ? { timeZone: options.timeZone } : {}) }).find((part) => part.type === 'hour')?.value ?? 12)
   const part = hour < 5 ? 'night' : hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : hour < 22 ? 'evening' : 'night'
@@ -392,7 +394,7 @@ function TopWeather({ top, weather }) {
  * (Customize → Top), with live parts: {time} {seconds} {date} {weekday}
  * {page} {music} {weather} {greeting}.
  */
-function useTabTitle(top, { page, weather }) {
+function useTabTitle(top, { page, weather, timerLeft }) {
   const { t, i18n } = useTranslation('dash')
   const { prefs } = useAccountSettings()
   const frames = top.tabTitleFrames.length ? top.tabTitleFrames : [top.tabTitle.trim() || 'Dash – MrKoby07']
@@ -411,6 +413,8 @@ function useTabTitle(top, { page, weather }) {
     return () => clearInterval(timer)
   }, [live])
   const frame = frames[index % frames.length]
+  // a running timer goes first, so that it can be read from another tab
+  if (timerLeft) return `${timerLeft} · ${top.tabTitle.trim() || 'Dash'}`.replace(/\{\w+\}/g, '').trim()
   if (!/\{\w+\}/.test(frame)) return frame
   const now = new Date()
   const options = clockOptions(prefs, { hourFormat: top.hourFormat })
@@ -437,22 +441,57 @@ function useTabTitle(top, { page, weather }) {
 
 /*
  * How the sync is doing, quietly: nothing while all is well, a small spinner
- * while saving, and a clear note when it can't (too big for the account,
- * offline, an error), with a way to see why.
+ * while saving. When it can't, a button that says what's wrong, whether
+ * anything is lost and what to do.
  */
 function DashSyncState() {
-  const { t } = useTranslation('dash')
+  const { t, i18n } = useTranslation('dash')
   const status = useDashSyncStatus()
-  if (!['saving', 'tooBig', 'offline', 'error'].includes(status.state)) return null
-  const icon = { saving: 'sync', tooBig: 'cloud_off', offline: 'cloud_off', error: 'sync_problem' }[status.state]
-  const text = t(`sync.${status.state}`)
-  return (
-    <span className={`dash-sync dash-sync--${status.state}`} role="status" title={status.message ? `${text} (${status.message})` : text}>
-      <span className="material-symbols-outlined" aria-hidden="true">
-        {icon}
+  const { state, code } = status
+  if (state === 'saving') {
+    return (
+      <span className="dash-sync dash-sync--saving" role="status" aria-label={t('sync.saving')} title={t('sync.saving')}>
+        <span className="material-symbols-outlined" aria-hidden="true">
+          sync
+        </span>
       </span>
-      <span className="dash-top__label">{text}</span>
-    </span>
+    )
+  }
+  if (!['tooBig', 'offline', 'loggedOut', 'error'].includes(state)) return null
+  const why = state !== 'error' ? state : !code ? 'noAnswer' : code === 429 ? 'busy' : code >= 500 ? 'server' : 'refused'
+  const saved = lastDashSync()
+  // Under its button, whichever side of the page that is on.
+  const place = (event) => {
+    if (event.newState !== 'open') return
+    const button = document.getElementById('dash-sync-button').getBoundingClientRect()
+    const panel = event.currentTarget
+    panel.style.top = `${button.bottom + 8}px`
+    panel.style.left = `${Math.max(12, Math.min(button.right - panel.offsetWidth, window.innerWidth - panel.offsetWidth - 12))}px`
+  }
+  return (
+    <>
+      <button id="dash-sync-button" type="button" className={`dash-sync dash-sync--${state}`} popoverTarget="dash-sync-why">
+        <span className="material-symbols-outlined" aria-hidden="true">
+          {state === 'loggedOut' ? 'login' : state === 'error' ? 'sync_problem' : 'cloud_off'}
+        </span>
+        <span role="status">{t(`sync.${state}`)}</span>
+      </button>
+      <div id="dash-sync-why" className="dash-sync-why" popover="auto" onToggle={place}>
+        <strong>{t(`sync.why.${why}.title`)}</strong>
+        <p>{t(`sync.why.${why}.text`, { size: Math.ceil(status.size / 1000) })}</p>
+        <p>{t(state === 'tooBig' || state === 'loggedOut' ? 'sync.keptHere' : 'sync.kept')}</p>
+        <small>
+          {saved > 0 && t('sync.last', { time: new Date(saved).toLocaleString(i18n.language, { dateStyle: 'medium', timeStyle: 'short' }) })}
+          {status.message && <span>{t('sync.message', { message: code ? `${status.message} (${code})` : status.message })}</span>}
+        </small>
+        <button type="button" className="dash-button dash-button--small" onClick={state === 'loggedOut' ? openLogin : retryDashSync}>
+          <span className="material-symbols-outlined" aria-hidden="true">
+            {state === 'loggedOut' ? 'login' : 'refresh'}
+          </span>
+          {t(state === 'loggedOut' ? 'sync.login' : 'sync.retry')}
+        </button>
+      </div>
+    </>
   )
 }
 
@@ -476,8 +515,17 @@ export default function Dash({ preview = false }) {
     if (preview || !section) return
     navigate(section === 'search' ? '/settings/search' : `/settings/dash${section && section !== 'look' ? `?section=${section}` : ''}`, { state: { from: 'dash' } })
   }
+  // Back from connecting a service (the account API's own way back is /dash).
+  useEffect(() => {
+    const connected = new URLSearchParams(location.search).get('connected')
+    if (connected && !preview) navigate(`/settings/dash?section=integrations&connected=${encodeURIComponent(connected)}`, { replace: true })
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once
+  }, [])
   // Back from /settings with "Edit the board": straight into edit mode.
   const [editing, setEditing] = useState(() => !preview && location.state?.edit === true)
+  useEffect(() => {
+    if (editing) catNotice('site', { what: 'edit' })
+  }, [editing])
   const [adding, setAdding] = useState(false)
   const undoRef = useRef(null)
   const loggedIn = Boolean(account && !account.local && !account.isAdminSession)
@@ -487,7 +535,8 @@ export default function Dash({ preview = false }) {
   const activePage = pages.some((page) => page.id === settings.activePage) ? settings.activePage : pages[0].id
   useTabIcon(preview ? '' : top.tabIcon)
   const topWeather = useTopWeather(top)
-  const tabTitle = useTabTitle(top, { page: pages.find((entry) => entry.id === settings.activePage)?.name, weather: topWeather })
+  const timerLeft = useTimerWatch(preview ? [] : settings.widgets.filter((widget) => widget.type === 'timer').map((widget) => widget.id))
+  const tabTitle = useTabTitle(top, { timerLeft, page: pages.find((entry) => entry.id === settings.activePage)?.name, weather: topWeather })
   const randomLook = useRandomBackground(look, settings.savedBackgrounds, loggedIn)
   useCustomFont(look.font === 'custom' ? look.customFont : null)
   const searchCat = settings.widgets.find((widget) => widget.type === 'lobbycat' && widget.options.placement === 'search') ?? null
@@ -506,7 +555,7 @@ export default function Dash({ preview = false }) {
 
   // "Start on the first page": once per visit.
   useEffect(() => {
-    if (settings.startPage === 'first' && settings.activePage !== pages[0].id) showPage(pages[0].id)
+    if (settings.startPage === 'first' && settings.activePage !== pages[0].id && !window.history.state?.usr?.catHome) showPage(pages[0].id)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the page opens
   }, [])
 
@@ -623,7 +672,7 @@ export default function Dash({ preview = false }) {
     search: top.showSearch && (
       <div className="dash-search-wrap">
         {/* The lobby cat on the main search bar (its widget's placement). */}
-        {searchCat && <DashLobbyCat options={searchCat.options} className="dash-lobbycat--search" />}
+        {searchCat && <DashLobbyCat name={searchCat.title} options={searchCat.options} className="dash-lobbycat--search" />}
         <DashSearch owner={owner} loggedIn={loggedIn && !preview} />
       </div>
     ),

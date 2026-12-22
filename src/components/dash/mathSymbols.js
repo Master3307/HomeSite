@@ -194,5 +194,3 @@ export function nextSlot(text, from) {
   if (!match) return null
   return match[0] === ', )' ? match.index + 2 : match.index + 1
 }
-
-export const SYMBOL_GROUPS = ['structure', 'operators', 'constants', 'functions']

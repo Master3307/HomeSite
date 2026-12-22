@@ -1,17 +1,18 @@
-import { Component, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Component, Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { CATEGORIES, WIDGETS, availableTypes, defaultOptions, useWidgetTitle } from './widgets.jsx'
 import { DashLobbyCat } from './widgetsSite.jsx'
 import DashWidgetEditor from './DashWidgetEditor.jsx'
-import { Glyph, RefreshContext, RollingContext, WidgetSetupContext, isMaterialIcon, useFitScroll, useSeen } from './kit.jsx'
+import { Glyph, Loading, RefreshContext, RollingContext, WidgetSetupContext, isMaterialIcon, useFitScroll, useSeen, useWidth } from './kit.jsx'
 import { DashMenu, mergeHandlers, useMenuTrigger } from './menus.jsx'
 import { place } from '../../lib/dashGrid.js'
 
 // Room a drag or resize may use below the lowest widget (the next drag gets more), and the board's limit.
 const DRAG_ROOM = 6
 const MAX_BOARD_ROWS = 400
-import { MAX_ROWS, MAX_WIDGETS, addWidget, duplicateWidget, getDashSettings, isColor, moveWidgetToPage, phoneLayout, removeWidget, scaledSize, setLayout, updateDashSettings, updateWidget, useDashSettings } from '../../lib/dashSettings.js'
+import { vanish } from './vanish.js'
+import { MAX_ROWS, MAX_WIDGETS, addWidget, duplicateWidget, getDashSettings, isColor, moveWidgetToPage, phoneLayout, removeWidget, scaledSize, setLayout, updateDashSettings, updateWidget, updateWidgetOptions, useDashSettings } from '../../lib/dashSettings.js'
 
 /*
  * The /dash board: a grid of `look.columns` cells (`look.phoneColumns` on
@@ -26,23 +27,6 @@ import { MAX_ROWS, MAX_WIDGETS, addWidget, duplicateWidget, getDashSettings, isC
  */
 
 const PHONE_WIDTH = 640 // px of board: below this, the phone layout
-
-/* ---------- measuring ---------- */
-
-function useWidth(ref) {
-  const [width, setWidth] = useState(0)
-  // Measured before the first paint, so the board never shows the wrong layout for a moment.
-  useLayoutEffect(() => {
-    const element = ref.current
-    if (!element) return undefined
-    const measure = () => setWidth(element.clientWidth)
-    measure()
-    const observer = new ResizeObserver(measure)
-    observer.observe(element)
-    return () => observer.disconnect()
-  }, [ref])
-  return width
-}
 
 /* The live frame while resizing from `axis` (n / s / e / w and the corners): the opposite sides stay put. */
 function resizeFrame(start, axis, dx, dy, cell, row) {
@@ -169,10 +153,14 @@ function RenameField({ widget, placeholder, onDone }) {
 /* A widget's own CSS, nested under its card (`&` is the card), strong enough to beat the dash's card styles; `</style` can't end the element early. */
 const widgetCss = (id, css) => `.dash-widget.dash-widget[data-widget="${id}"] {\n${String(css).replaceAll('</', '<\\/')}\n}`
 
+const WidgetDetails = lazy(() => import('./WidgetDetails.jsx'))
+/* Screens that need the whole height (lists with a reader, editors, pictures); the others are as tall as what's in them. */
+const TALL = new Set(['feed', 'hackernews', 'releases', 'note', 'iframe', 'html', 'photos', 'slideshow', 'image', 'cat', 'calendar', 'contacts', 'calculator', 'converter', 'todo', 'music', 'files', 'library', 'food', 'dailynote'])
+
 /*
  * A widget opened big (its title, or "Open details" in its menu), like
- * Homarr's detail view: its own detail view when it has one (spec.Detail:
- * more than fits on the card), else the same view with room to breathe.
+ * Homarr's detail view: its own screen (spec.Detail, else WidgetDetails.jsx),
+ * loaded when the first one opens.
  */
 function WidgetDetail({ widget, onClose, onEdit }) {
   const { t } = useTranslation('dash')
@@ -183,8 +171,9 @@ function WidgetDetail({ widget, onClose, onEdit }) {
     ref.current?.showModal()
   }, [])
   const Detail = spec.Detail
+  const setUp = useMemo(() => () => onEdit(widget.id), [onEdit, widget.id])
   return (
-    <dialog ref={ref} className={`dash-dialog dash-detail dash-detail--${widget.type}`} onClose={onClose} aria-labelledby={`dash-detail-${widget.id}`} onClick={(event) => event.target === ref.current && ref.current.close()}>
+    <dialog ref={ref} className={`dash-dialog dash-detail dash-detail--${widget.type}${TALL.has(widget.type) ? ' dash-detail--tall' : ''}`} onClose={onClose} aria-labelledby={`dash-detail-${widget.id}`} onClick={(event) => event.target === ref.current && ref.current.close()}>
       <header className="dash-dialog__head">
         <Glyph icon={widget.look?.icon} fallback={spec.icon} />
         <h2 id={`dash-detail-${widget.id}`}>{title}</h2>
@@ -197,7 +186,9 @@ function WidgetDetail({ widget, onClose, onEdit }) {
       </header>
       <div className={`dash-dialog__body dash-detail__body dash-widget--${widget.type}`}>
         <WidgetBoundary fallback={<p className="dash-error">{t('widgets.crashed')}</p>}>
-          {Detail ? <Detail widget={widget} /> : <spec.View widget={widget} editing={false} detail />}
+          <WidgetSetupContext.Provider value={setUp}>
+            <Suspense fallback={<Loading lines={6} />}>{Detail ? <Detail widget={widget} /> : <WidgetDetails widget={widget} View={spec.View} />}</Suspense>
+          </WidgetSetupContext.Provider>
         </WidgetBoundary>
       </div>
     </dialog>
@@ -392,12 +383,28 @@ export default function DashBoard({ editing, setEditing, page, adding, setAdding
   const width = useWidth(ref)
   const [editId, setEditId] = useState(null)
   const [detailId, setDetailId] = useState(null)
-  // "Set up" on an empty widget opens its editor.
+  // "Set up" on an empty widget opens its editor, "All keys" on a small calculator its details.
   useEffect(() => {
     const open = (event) => typeof event.detail === 'string' && setEditId(event.detail)
+    const show = (event) => setDetailId(event.detail)
     window.addEventListener('dash:edit-widget', open)
-    return () => window.removeEventListener('dash:edit-widget', open)
+    window.addEventListener('dash:open-widget', show)
+    return () => {
+      window.removeEventListener('dash:edit-widget', open)
+      window.removeEventListener('dash:open-widget', show)
+    }
   }, [])
+  // "Settings" in the lobby cat's menu (cult/CatMenu.jsx).
+  const catId = allWidgets.find((widget) => widget.type === 'lobbycat')?.id
+  useEffect(() => {
+    if (!catId) return undefined
+    const open = (event) => {
+      event.preventDefault()
+      setEditId(catId)
+    }
+    window.addEventListener('dash:cat-settings', open)
+    return () => window.removeEventListener('dash:cat-settings', open)
+  }, [catId])
   const [action, setAction] = useState(null) // { id, kind: 'move' | 'resize', axis, start, preview, pointer, startFrame }
   const actionRef = useRef(null)
   useEffect(() => {
@@ -441,7 +448,13 @@ export default function DashBoard({ editing, setEditing, page, adding, setAdding
       },
     }
   }, [undoRef, remember])
-  const remove = (id) => {
+  const leaving = useRef(new Set())
+  const remove = async (id) => {
+    if (leaving.current.has(id)) return
+    leaving.current.add(id)
+    const isCat = allWidgets.some((widget) => widget.id === id && widget.type === 'lobbycat')
+    await vanish(document.querySelector(`.dash-widget[data-widget="${CSS.escape(id)}"]`), null, isCat ? document.querySelector('.dash-board__lobbycat') : null)
+    leaving.current.delete(id)
     remember()
     removeWidget(id)
   }
@@ -451,6 +464,36 @@ export default function DashBoard({ editing, setEditing, page, adding, setAdding
   }
 
   /* ---------- right-click menus ---------- */
+
+  /* The widget's own switches and choices (the editor's fields), changed right in the menu. */
+  const quickOptions = (widget) => {
+    const set = (patch) => {
+      remember()
+      updateWidgetOptions(widget.id, patch)
+    }
+    const items = WIDGETS[widget.type].fields
+      .filter((field) => (field.type === 'toggle' || (['select', 'choice'].includes(field.type) && field.choices.length > 1)) && (!field.when || field.when(widget.options)))
+      .map((field) => {
+        const value = widget.options[field.key] ?? field.default
+        const label = t(`fields.${field.key}`)
+        if (field.type === 'toggle') return { label, checked: Boolean(value), onSelect: (on) => set({ [field.key]: on }) }
+        const name = (choice) => t(`fields.choices.${choice || 'none'}`, { defaultValue: choice })
+        return {
+          label,
+          icon: 'tune',
+          items: field.choices.map((choice) => ({ label: name(choice), radio: true, checked: choice === (value ?? field.choices[0]), onSelect: () => set({ [field.key]: choice }) })),
+        }
+      })
+    const phones = {
+      label: t('menu.hideOnPhone'),
+      checked: Boolean(widget.look?.hideOnPhone),
+      onSelect: (on) => {
+        remember()
+        updateWidget(widget.id, (current) => ({ look: { ...current.look, hideOnPhone: on } }))
+      },
+    }
+    return [{ label: t('menu.options'), icon: 'toggle_on', items: items.length ? [...items, '-', phones] : [phones] }]
+  }
 
   const widgetMenu = ({ x, y, target }, widget) => {
     const link = target instanceof Element ? target.closest('a[href]') : null
@@ -467,27 +510,24 @@ export default function DashBoard({ editing, setEditing, page, adding, setAdding
         href && '-',
         WIDGETS[widget.type].detail !== false && { label: t('menu.details'), icon: 'open_in_full', onSelect: () => setDetailId(widget.id) },
         { label: t('board.edit'), icon: 'tune', hint: editing ? 'Enter' : undefined, onSelect: () => setEditId(widget.id) },
+        ...quickOptions(widget),
+        '-',
         { label: t('menu.refresh'), icon: 'refresh', onSelect: () => window.dispatchEvent(new CustomEvent('dash:refresh-widget', { detail: widget.id })) },
         { label: t('menu.rename'), icon: 'edit', onSelect: () => setRenaming(widget.id) },
         { label: t('board.duplicate'), icon: 'content_copy', onSelect: () => duplicate(widget.id), disabled: allWidgets.length >= MAX_WIDGETS || Boolean(WIDGETS[widget.type].single) },
         box && box.y > 0 && { label: t('menu.toTop'), icon: 'vertical_align_top', onSelect: () => commit(place(layout, widget.id, { y: 0 }, columns, false)) },
-        {
-          label: widget.look?.hideOnPhone ? t('menu.showOnPhone') : t('menu.hideOnPhone'),
-          icon: widget.look?.hideOnPhone ? 'visibility' : 'visibility_off',
-          onSelect: () => {
-            remember()
-            updateWidget(widget.id, { look: { ...widget.look, hideOnPhone: !widget.look?.hideOnPhone } })
-          },
+        others.length > 0 && {
+          label: t('menu.toPage'),
+          icon: 'tab',
+          items: others.map((entry) => ({
+            label: entry.name || t('pages.untitled', { number: pages.indexOf(entry) + 1 }),
+            icon: isMaterialIcon(entry.icon) ? entry.icon : 'tab',
+            onSelect: () => {
+              remember()
+              moveWidgetToPage(widget.id, entry.id)
+            },
+          })),
         },
-        ...(others.length ? ['-'] : []),
-        ...others.slice(0, 8).map((entry) => ({
-          label: t('menu.moveTo', { page: entry.name || t('pages.untitled', { number: pages.indexOf(entry) + 1 }) }),
-          icon: isMaterialIcon(entry.icon) ? entry.icon : 'tab',
-          onSelect: () => {
-            remember()
-            moveWidgetToPage(widget.id, entry.id)
-          },
-        })),
         '-',
         !editing && { label: t('menu.editBoard'), icon: 'open_with', hint: 'E', onSelect: () => setEditing(true) },
         { label: t('board.remove'), icon: 'delete', danger: true, hint: editing ? 'Del' : undefined, onSelect: () => remove(widget.id) },
@@ -678,7 +718,7 @@ export default function DashBoard({ editing, setEditing, page, adding, setAdding
       const bottom = where === 'widget' ? f.top + f.height + (lobby.options.sitOnCard === false ? 0 : gap) : f.top
       lobbyOverlay = (
         <div className={`dash-board__lobbycat${editing ? ' is-editing' : ''}`} style={{ left: f.left, width: f.width, top: bottom }}>
-          <DashLobbyCat options={lobby.options} />
+          <DashLobbyCat name={lobby.title} options={lobby.options} room={where === 'widget' ? { width: f.width, height: bottom - f.top } : null} />
         </div>
       )
     }

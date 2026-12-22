@@ -17,12 +17,12 @@
 .dash {
   --dash-line: color-mix(in srgb, var(--text-primary) 12%, transparent);
   --dash-edge: color-mix(in srgb, var(--text-primary) 10%, transparent);
-  --dash-muted: color-mix(in srgb, var(--text-primary) 66%, transparent);
+  --dash-muted: color-mix(in srgb, var(--text-primary) calc(66% + var(--quiet-lift, 0%)), transparent);
   --dash-well: color-mix(in srgb, var(--text-primary) 6%, transparent);
   --dash-hover: color-mix(in srgb, var(--text-primary) 9%, transparent);
   --dash-a: var(--dash-accent, var(--accent));
   /* The accent lifted towards the text colour: readable as icon / bar colour on any card. */
-  --dash-ink: color-mix(in srgb, var(--dash-a) 55%, var(--text-primary));
+  --dash-ink: color-mix(in srgb, var(--dash-a) calc(55% - 1.8 * var(--quiet-lift, 0%)), var(--text-primary));
   --dash-ok: #3fcf8e;
   --dash-bad: #ff6b6f;
   --dash-warn: #f5b84a;
@@ -127,27 +127,6 @@
   font-stretch: 75%;
 }
 
-/* Digits that roll like an odometer (kit.jsx RollingText). */
-.dash-roll {
-  display: inline-flex;
-  white-space: pre;
-}
-.dash-roll__digit {
-  display: inline-block;
-  height: 1lh;
-  overflow: hidden;
-  vertical-align: top;
-}
-.dash-roll__strip {
-  display: flex;
-  flex-direction: column;
-  /* The roll's length is set per change (kit.jsx RollDigit: never longer than the time between changes). */
-  transform: translateY(calc(var(--d) * -1lh));
-}
-.dash-roll__strip > span {
-  height: 1lh;
-}
-
 /* A colour, gradient or picture behind everything (look settings). */
 .dash-backdrop {
   position: fixed;
@@ -173,9 +152,9 @@
   display: block;
   margin: 0;
   font-size: clamp(3rem, 9vw, 5.4em);
-  font-weight: 750;
+  font-weight: 650;
   line-height: 0.95;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.025em;
   font-variant-numeric: tabular-nums;
 }
 .dash--top-medium .dash-greeting__time {
@@ -628,7 +607,7 @@
 /* ---------- a widget card ---------- */
 .dash-widget {
   --dash-a: var(--dash-accent, var(--accent));
-  --dash-ink: color-mix(in srgb, var(--dash-a) 55%, var(--text-primary));
+  --dash-ink: color-mix(in srgb, var(--dash-a) calc(55% - 1.8 * var(--quiet-lift, 0%)), var(--text-primary));
   position: absolute;
   top: 0;
   left: 0;
@@ -756,8 +735,42 @@
   min-height: 0;
   /* At its end (or with nothing to scroll), the wheel and swipes go on to the page. */
   overflow: auto;
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--text-primary) 22%, transparent) transparent;
+}
+
+/*
+ * Scrollbars inside the dash and its dialogs: a slim thumb without arrow
+ * buttons, only there while the pointer (or the focus) is in the list.
+ */
+/* The window's colours (main.css) are inherited, and would switch these off. */
+@supports selector(::-webkit-scrollbar) {
+  :where(.dash, .dash-dialog, .dash-dialog *, .dash *) {
+    scrollbar-color: auto;
+  }
+}
+@supports not selector(::-webkit-scrollbar) {
+  :where(.dash, .dash-dialog, .dash-dialog *, .dash *) {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--text-primary) 22%, transparent) transparent;
+  }
+}
+:is(.dash, .dash-dialog) ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+:is(.dash, .dash-dialog) ::-webkit-scrollbar-track,
+:is(.dash, .dash-dialog) ::-webkit-scrollbar-corner {
+  background: transparent;
+}
+:is(.dash, .dash-dialog) ::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: content-box transparent;
+}
+:is(.dash, .dash-dialog) :is(:hover, :focus-within)::-webkit-scrollbar-thumb {
+  background-color: color-mix(in srgb, var(--text-primary) 26%, transparent);
+}
+:is(.dash, .dash-dialog) ::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(in srgb, var(--text-primary) 45%, transparent);
 }
 
 /* Edit mode: a dashed edge, the tool bar on top, drag to move, edges to resize. */
@@ -822,7 +835,7 @@
 }
 /* Nothing real to scroll (a few pixels of rounding): not a scroll area at all (kit.jsx useFitScroll). */
 .dash .is-fit {
-  overflow: hidden !important;
+  overflow: clip !important;
 }
 .dash-board.is-editing .dash-widget__body {
   opacity: 0.5;
@@ -1058,86 +1071,6 @@
   font-size: 0.92em;
 }
 
-/* The right-click menu (components/dash/menus.jsx: the hub's ContextMenu, dash colours; hub.css isn't loaded here). */
-.hub-menu--dash {
-  position: fixed;
-  z-index: 300;
-  display: flex;
-  flex-direction: column;
-  min-width: 14rem;
-  max-width: calc(100vw - 16px);
-  max-height: calc(100dvh - 16px);
-  overflow-y: auto;
-  padding: 0.3rem;
-  border: 1px solid color-mix(in srgb, var(--text-primary) 12%, transparent);
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--bg-primary) 92%, var(--bg-secondary));
-  box-shadow: 0 16px 40px rgb(0 0 0 / 0.4);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  color: var(--text-primary);
-  transform-origin: top left;
-  animation: dash-menu-in 0.12s ease-out;
-}
-@keyframes dash-menu-in {
-  from {
-    opacity: 0;
-    transform: scale(0.96);
-  }
-}
-.hub-menu--dash .hub-menu__item {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 0.6rem;
-  min-height: 2.1rem;
-  padding: 0.25rem 0.6rem;
-  border: 0;
-  border-radius: 8px;
-  background: none;
-  color: inherit;
-  font: inherit;
-  font-size: 0.87rem;
-  text-align: left;
-  cursor: pointer;
-}
-.hub-menu--dash .hub-menu__item .material-symbols-outlined {
-  color: color-mix(in srgb, var(--text-primary) 66%, transparent);
-  font-size: 1.1rem;
-}
-.hub-menu--dash .hub-menu__item span:not(.material-symbols-outlined) {
-  flex: 1;
-  white-space: nowrap;
-}
-.hub-menu--dash .hub-menu__item kbd {
-  color: color-mix(in srgb, var(--text-primary) 45%, transparent);
-  font-family: inherit;
-  font-size: 0.75rem;
-  white-space: nowrap;
-}
-.hub-menu--dash .hub-menu__item:is(:hover, :focus-visible):not(:disabled) {
-  background: color-mix(in srgb, var(--text-primary) 10%, transparent);
-  outline: none;
-}
-.hub-menu--dash .hub-menu__item:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-.hub-menu--dash .hub-menu__item.is-danger,
-.hub-menu--dash .hub-menu__item.is-danger .material-symbols-outlined {
-  color: #ff8a8d;
-}
-.hub-menu--dash .hub-menu__line {
-  height: 1px;
-  margin: 0.25rem 0.4rem;
-  background: color-mix(in srgb, var(--text-primary) 12%, transparent);
-}
-@media (hover: none) {
-  .hub-menu--dash .hub-menu__item kbd {
-    display: none;
-  }
-}
-
 /* ---------- the lobby cat (an overlay: on a widget's edge, a search box or the main search bar) ---------- */
 .dash-board__lobbycat {
   position: absolute;
@@ -1146,6 +1079,12 @@
   height: 0;
   padding-inline: 18px;
   pointer-events: none;
+}
+.dash-board__lobbycat:has(.cat-home--cozy) {
+  padding-inline: 0;
+}
+.dash-board__lobbycat .dash-lobbycat:not(:has(.dash-lobbycat__counters)) {
+  gap: 0;
 }
 .dash-board__lobbycat.is-editing {
   z-index: 2;
@@ -1162,31 +1101,68 @@
   min-width: 0;
   transform: translateY(-100%);
 }
+/* The cat in the widget editor's preview. */
+.dash-lobbycat-preview {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+  overflow: hidden;
+}
+.dash-lobbycat-preview__cat {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+}
+.dash-lobbycat-preview__cat--left {
+  justify-content: flex-start;
+}
+.dash-lobbycat-preview__cat--right {
+  justify-content: flex-end;
+}
+.dash-lobbycat-preview .cat-speech {
+  width: max-content;
+  animation: none;
+}
+.dash-lobbycat-preview__edge {
+  display: flex;
+  align-items: center;
+  height: 52px;
+  padding-inline: 14px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--text-primary) 8%, transparent);
+  color: color-mix(in srgb, var(--text-primary) calc(60% + var(--quiet-lift, 0%)), transparent);
+}
+.dash-lobbycat-preview .dash-lobbycat__counters {
+  align-self: center;
+  margin-top: 10px;
+}
 .dash-lobbycat--left {
   flex-direction: row-reverse;
   justify-content: flex-end;
 }
+/* The cat itself in the middle, the counters beside it. */
 .dash-lobbycat--center {
-  justify-content: center;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  /* The row has no height of its own: it rises above the edge. */
+  align-content: end;
+}
+.dash-lobbycat--center .dash-lobbycat__counters {
+  grid-area: 1 / 1;
+  align-self: end;
+  justify-self: end;
+}
+.dash-lobbycat--center .cat-home {
+  grid-area: 1 / 2;
+  align-self: end;
 }
 .dash-lobbycat--right {
   justify-content: flex-end;
 }
 .dash-lobbycat > * {
   pointer-events: auto;
-}
-.dash-lobbycat .lobby-cat-wrap--free {
-  position: relative;
-  flex: none;
-  margin: 0;
-  padding: 0;
-  overflow: visible;
-}
-.dash-lobbycat .lobby-cat-wrap--free > .cat-hitbox {
-  position: relative;
-  inset: auto;
-  width: 100%;
-  height: 100%;
 }
 .dash-lobbycat__counters {
   display: flex;
@@ -1219,15 +1195,6 @@
   z-index: 3;
   margin: 0 22px -1px;
   transform: none;
-}
-/* The bubble's text for screen readers (LobbyCat.jsx; /cult has this class in its own styles). */
-.dash-lobbycat .visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 /* Its cell, while editing. */
 .dash-lobbycat-cell {
@@ -1295,6 +1262,9 @@
 .dash-favicon--mono {
   filter: invert(1);
   opacity: 0.92;
+}
+:root[data-theme="light"] .dash-favicon--mono {
+  filter: none;
 }
 .dash-favicon--letter {
   --size: 22px;
@@ -1616,8 +1586,35 @@
   font-size: 0.72em;
   opacity: 0.7;
 }
-.dash-w-cal__grid .is-weekend {
-  color: color-mix(in srgb, var(--text-primary) 72%, var(--dash-a));
+/* Weekends: a band down their two columns (the calendar widget, its app, the to-do month). */
+:is(.dash-w-cal__grid > :not(.is-today), .dash-cal-month > *, .dash-cal-week__day, .dash-cal-week__col, .dash-tasks__month > *).is-weekend {
+  background-color: color-mix(in srgb, var(--dash-a) 11%, transparent);
+}
+:is(.dash-w-cal__grid, .dash-cal-month, .dash-tasks__month) > .is-weekend:not(.is-today),
+.dash-cal-week__day.is-weekend > span {
+  color: color-mix(in srgb, var(--dash-a) 28%, var(--text-primary));
+}
+/* Week numbers in the big months */
+:is(.dash-cal-month, .dash-tasks__month).has-weeks {
+  grid-template-columns: 30px repeat(7, minmax(0, 1fr));
+}
+.dash-cal-month__wn {
+  padding-top: 7px;
+  color: var(--dash-muted);
+  font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.dash-cal-when {
+  display: flex;
+  gap: 6px;
+}
+.dash-cal-when > input {
+  flex: 1.5;
+  min-width: 0;
+}
+.dash-cal-when > input + input {
+  flex: 1;
 }
 .dash-w-cal__grid .is-today {
   background: var(--dash-a);
@@ -1663,6 +1660,10 @@
   padding-left: 8px;
   border-left: 3px solid var(--c, var(--dash-a));
   border-radius: 2px;
+}
+.dash-w-cal__next li.is-task {
+  grid-template-columns: auto auto 1fr;
+  align-items: center;
 }
 .dash-w-cal__when {
   color: var(--dash-muted);
@@ -1764,7 +1765,8 @@
 .dash-w-todo__add input {
   flex: 1;
   min-width: 0;
-  padding: 6px 0;
+  margin-inline: -3px;
+  padding: 6px 3px;
   border: 0;
   outline: none;
   background: none;
@@ -1908,6 +1910,357 @@
   font-size: 0.8em;
 }
 
+/* Tasks (widgetsTasks.jsx, TasksDetail.jsx): importance colours the box, words say it too. */
+.dash-task-add {
+  display: grid;
+  flex: none;
+  gap: 6px;
+}
+.dash-task-add__read {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+}
+.dash-task-add__read button {
+  padding: 3px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--dash-well);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.dash-task-add__read button:hover {
+  background: var(--dash-hover);
+  text-decoration: line-through;
+}
+.dash-task-add__read .dash-task__meta {
+  margin: 0;
+}
+.dash-task__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px 10px;
+  margin-top: 1px;
+  color: var(--dash-muted);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+.dash-task__meta > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.dash-task__meta .material-symbols-outlined {
+  font-size: 0.95rem;
+}
+.dash-task__meta :is(.is-late, .is-urgent) {
+  color: var(--dash-bad);
+}
+.dash-task__meta .is-high {
+  color: var(--dash-warn);
+}
+.dash-w-todo__list input[type='checkbox']:is(.is-urgent, .is-high):not(:checked) {
+  border-color: var(--dash-bad);
+}
+.dash-w-todo__list input[type='checkbox'].is-high:not(:checked) {
+  border-color: var(--dash-warn);
+}
+.dash-w-todo__list input[type='checkbox'].is-doing:not(:checked) {
+  background: linear-gradient(90deg, var(--dash-a) 50%, transparent 50%) padding-box;
+}
+.dash-w-todo__list.is-strike .is-done label .dash-task__meta {
+  text-decoration: none;
+}
+.dash-task__gone {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Tasks in the calendar */
+.dash-cal-task {
+  margin-right: 3px;
+  font-size: 1.1em;
+  vertical-align: -0.2em;
+}
+:is(.dash-cal-pill, .dash-cal-block, .dash-cal-agenda__event).is-done {
+  opacity: 0.6;
+  text-decoration: line-through;
+}
+.dash-cal-editor .dash-task-add {
+  align-self: start;
+}
+.dash-cal-pill.is-task.is-task,
+.dash-cal-block.is-task {
+  border: 1px solid color-mix(in srgb, var(--text-primary) 26%, transparent);
+  background: color-mix(in srgb, var(--text-primary) 5%, transparent);
+  color: inherit;
+}
+.dash-w-cal__dots b.is-task {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--dash-muted);
+}
+
+.dash-detail.dash-detail--todo .dash-dialog__body {
+  align-content: stretch;
+  padding: 0;
+  overflow: hidden;
+}
+.dash-tasks {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
+  height: 100%;
+  min-height: 0;
+  border-top: 1px solid var(--dash-line);
+}
+.dash-tasks__main,
+.dash-tasks__side {
+  min-width: 0;
+  min-height: 0;
+  padding: 16px 22px 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.dash-tasks__main {
+  display: grid;
+  align-content: start;
+  gap: 18px;
+}
+.dash-tasks__side {
+  border-left: 1px solid var(--dash-line);
+}
+.dash-tasks__top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.dash-tasks__top .dash-task-add {
+  flex: 1 1 240px;
+}
+.dash-tasks__top select {
+  flex: 0 1 170px;
+  width: auto;
+}
+.dash-tasks__top :is(.dash-segment, .dash-dt__filter) {
+  flex: 1 1 100%;
+}
+.dash-tasks .is-late h3 {
+  color: var(--dash-bad);
+}
+.dash-tasks__list {
+  margin: 0 -8px;
+  padding: 0;
+  list-style: none;
+}
+.dash-tasks__list li {
+  align-items: flex-start;
+  padding: 0 4px 0 8px;
+}
+.dash-tasks__list li.is-active {
+  background: var(--dash-hover);
+}
+.dash-tasks__list input[type='checkbox'] {
+  margin-top: 10px;
+}
+.dash-tasks__list li > button:not(.dash-tool) {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  padding: 7px 6px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.dash-tasks__list .is-done > button > span:first-child {
+  color: var(--dash-muted);
+  text-decoration: line-through;
+}
+.dash-tasks__list .dash-tasks__remove {
+  width: 32px;
+  height: 32px;
+  margin-top: 2px;
+  opacity: 0;
+}
+.dash-tasks__list li:is(:hover, :focus-within) .dash-tasks__remove {
+  opacity: 1;
+}
+.dash-tasks__none {
+  margin: 12vh auto 0;
+  color: var(--dash-muted);
+}
+.dash-tasks__overview,
+.dash-tasks__editor {
+  display: grid;
+  gap: 16px;
+}
+.dash-tasks__editor h3 {
+  margin: 0;
+  font-size: 1.15rem;
+  overflow-wrap: anywhere;
+}
+.dash-dialog .dash-tasks__editor > textarea.dash-tasks__title {
+  field-sizing: content;
+  margin: 0 -10px;
+  width: calc(100% + 20px);
+  padding: 6px 10px;
+  border-color: transparent;
+  background: none;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.35;
+  resize: none;
+}
+.dash-dialog .dash-tasks__editor > textarea.dash-tasks__title:is(:hover, :focus) {
+  background: var(--dash-well);
+}
+.dash-tasks__pair {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 10px;
+}
+.dash-tasks__editor .dash-chips {
+  margin-top: -6px;
+}
+.dash-tasks__steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dash-tasks__back {
+  display: none;
+}
+.dash-tasks__month-head {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.dash-tasks__month-head h3 {
+  flex: 1;
+  margin: 0;
+  font-size: 1rem;
+}
+.dash-tasks__month {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 1px;
+}
+.dash-tasks__month > [role='columnheader'] {
+  padding: 4px 6px;
+  color: var(--dash-muted);
+  font-size: 0.8rem;
+}
+.dash-tasks__month > [role='gridcell'] {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 78px;
+  padding: 3px;
+  border-top: 1px solid var(--dash-line);
+}
+.dash-tasks__month > .is-picked {
+  background: var(--dash-hover);
+}
+.dash-tasks__month > .is-outside > button:first-child {
+  opacity: 0.55;
+}
+.dash-tasks__month [role='gridcell'] > button:first-child {
+  align-self: flex-start;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 13px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.86rem;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.dash-tasks__month [role='gridcell'] > button:first-child:hover {
+  background: var(--dash-hover);
+}
+.dash-tasks__month > .is-today > button:first-child {
+  background: var(--dash-a);
+  color: #fff;
+  font-weight: 700;
+}
+.dash-tasks__month small {
+  padding-left: 6px;
+  color: var(--dash-muted);
+}
+.dash-tasks__pill {
+  display: block;
+  overflow: hidden;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--dash-well);
+  color: inherit;
+  font: inherit;
+  font-size: 0.78rem;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.dash-tasks__pill:hover {
+  background: var(--dash-hover);
+}
+.dash-tasks__pill.is-urgent {
+  color: var(--dash-bad);
+}
+.dash-tasks__pill.is-high {
+  color: var(--dash-warn);
+}
+.dash-tasks__pill.is-done {
+  color: var(--dash-muted);
+  text-decoration: line-through;
+}
+@media (max-width: 760px) {
+  .dash-tasks {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dash-tasks__main,
+  .dash-tasks__side {
+    padding: 14px 16px 24px;
+  }
+  .dash-tasks:not(.is-open) > .dash-tasks__side,
+  .dash-tasks.is-open > .dash-tasks__main {
+    display: none;
+  }
+  .dash-tasks__side {
+    border-left: 0;
+  }
+  .dash-tasks__back {
+    display: inline-flex;
+    margin-bottom: 12px;
+  }
+  .dash-tasks__top .dash-segment {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .dash-tasks__month > [role='gridcell'] {
+    min-height: 58px;
+  }
+}
+@media (hover: none) {
+  .dash-tasks__list .dash-tasks__remove {
+    opacity: 0.7;
+  }
+}
+
 /* ---------- weather ---------- */
 .dash-w-weather {
   display: grid;
@@ -2000,7 +2353,7 @@
   font-size: 1.4em;
 }
 .dash-w-weather__rain {
-  color: #7cc4ff !important;
+  color: color-mix(in srgb, #7cc4ff calc(100% - 2.7 * var(--quiet-lift, 0%)), var(--text-primary)) !important;
   font-size: 0.85em;
 }
 
@@ -2327,7 +2680,7 @@
 .dash-w-site {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-  gap: 4px;
+  gap: 2px 4px;
 }
 .dash-w-site--list {
   grid-template-columns: 1fr;
@@ -2336,11 +2689,17 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  padding: 9px 10px;
-  border-radius: 12px;
+  padding: 6px 10px;
+  border-radius: 10px;
   font-size: 0.9em;
   font-weight: 600;
+  line-height: 1.4;
   transition: background-color 0.12s ease;
+}
+@media (pointer: coarse) {
+  .dash-w-site a {
+    padding-block: 10px;
+  }
 }
 .dash-w-site a:hover {
   background: var(--dash-hover);
@@ -2353,11 +2712,13 @@
 /* ---------- releases ---------- */
 .dash-w-rel-wrap {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 6px;
 }
 .dash-w-rel {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 2px;
 }
 .dash-w-rel--cards {
@@ -2430,6 +2791,7 @@
 }
 .dash-w-rel__main {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   flex: 1;
   gap: 3px;
   min-width: 0;
@@ -2547,6 +2909,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
+  justify-content: flex-start;
   gap: 2px 8px;
   width: 100%;
   padding: 8px 10px;
@@ -2722,9 +3085,7 @@
 .dash-w-repo__list h3 {
   margin: 0 0 4px;
   color: var(--dash-muted);
-  font-size: 0.74em;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 0.82em;
 }
 .dash-w-repo__list a {
   display: grid;
@@ -3111,6 +3472,18 @@
   border-radius: 999px;
   background: var(--dash-well);
 }
+.dash-meter__steps {
+  display: flex;
+  gap: 2px;
+  min-width: 0;
+  height: 10px;
+}
+.dash-meter__steps i {
+  flex: 1;
+  min-width: 1px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--dash-ink) var(--on), var(--dash-well) var(--on));
+}
 .dash-w-media__progress span,
 .dash-w-dl__bar span,
 .dash-meter__bar span,
@@ -3324,9 +3697,7 @@
 .dash-w-mcal h3 {
   margin: 0 0 4px;
   color: var(--dash-muted);
-  font-size: 0.74em;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 0.82em;
 }
 .dash-w-mcal h3.is-today {
   color: var(--dash-ink);
@@ -3997,6 +4368,12 @@
 .dash-w-calc__tabs .material-symbols-outlined {
   font-size: 1.1em;
 }
+/* Narrow: only the open view has its name, so the switch stays one row. */
+@container (max-width: 339px) {
+  .dash-w-calc__tabs button:not(.is-active) .dash-w-calc__tab-name {
+    display: none;
+  }
+}
 .dash-w-calc__count {
   min-width: 1.4em;
   padding: 0 5px;
@@ -4037,7 +4414,6 @@
   min-height: 0;
   overflow: auto;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
 }
 .dash-w-calc.is-split .dash-w-calc__graph {
   flex: 1 1 45%;
@@ -4299,13 +4675,19 @@
   font-size: 0.72rem;
 }
 .dash-w-calc__symbols {
+  container-type: inline-size;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
   padding: 10px;
   border: 1px solid var(--dash-line);
   border-radius: 12px;
   background: var(--dash-well);
   animation: dash-calc-in 0.16s ease;
+}
+/* Beside the keypad (the calculator opened big): a row of its own. */
+.dash-w-calc__keys > .dash-w-calc__symbols {
+  flex: 1 1 100%;
 }
 @keyframes dash-calc-in {
   from {
@@ -4336,18 +4718,126 @@
 .dash-w-calc__symbols-head input:focus {
   border-bottom-color: var(--dash-a);
 }
-.dash-w-calc__symbols h4 {
-  margin: 0 0 4px;
+.dash-w-calc__groups {
+  display: flex;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.dash-w-calc__groups::-webkit-scrollbar {
+  display: none;
+}
+/* Narrow: one row to swipe, fading where it goes on. */
+@container (max-width: 459px) {
+  .dash-w-calc__groups {
+    padding-right: 28px;
+    mask-image: linear-gradient(to left, transparent, #000 28px);
+  }
+}
+@container (min-width: 460px) {
+  .dash-w-calc__groups {
+    flex-wrap: wrap;
+  }
+}
+.dash-w-calc__groups button {
+  flex: none;
+  padding: 5px 9px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
   color: var(--dash-muted);
-  font-size: 0.7rem;
-  font-weight: 650;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+.dash-w-calc__groups button:hover {
+  background: var(--dash-hover);
+  color: var(--text-primary);
+}
+.dash-w-calc__groups button.is-active {
+  background: color-mix(in srgb, var(--dash-a) 28%, transparent);
+  color: var(--text-primary);
 }
 .dash-w-calc__symbol-grid {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-auto-flow: dense;
+  grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+  align-content: start;
   gap: 4px;
+}
+.dash-w-calc__symbol-list {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  max-height: 260px;
+  overflow-y: auto;
+}
+.dash-w-calc__symbol-section {
+  display: grid;
+  gap: 6px;
+}
+.dash-w-calc__symbol-section h4 {
+  margin: 0;
+  color: var(--dash-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+@container (min-width: 460px) {
+  /* The headings beside their symbols. */
+  .dash-w-calc__symbol-section {
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 12px;
+  }
+  .dash-w-calc__symbol-section h4 {
+    padding-top: 10px;
+  }
+}
+.dash-w-calc__symbol-more {
+  grid-column: span 2;
+  height: 38px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--dash-muted);
+  font: inherit;
+  font-size: 0.78rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.dash-w-calc__symbol-more:hover {
+  background: var(--dash-hover);
+  color: var(--text-primary);
+}
+.dash-w-calc__symbol-grid .dash-w-calc__key {
+  min-width: 0;
+  height: 38px;
+  padding: 0 2px;
+  overflow: hidden;
+  font-size: 1.1rem;
+}
+.dash-w-calc__symbol-grid .dash-w-calc__key.is-long {
+  grid-column: span 2;
+  font-size: 0.86rem;
+}
+.dash-w-calc__symbol-grid .dash-w-calc__key.is-longer {
+  grid-column: span 3;
+}
+.dash-w-calc__symbol-hint {
+  margin: 0;
+  overflow: hidden;
+  color: var(--dash-muted);
+  font-size: 0.78rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dash-w-calc__symbol-hint code {
+  color: var(--dash-ink);
+}
+.dash-w-calc__key--more {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
 }
 .dash-w-calc__graph {
   flex: 1 1 auto;
@@ -4470,7 +4960,7 @@
   overflow: hidden;
   border: 1px solid var(--dash-line, color-mix(in srgb, currentColor 14%, transparent));
   border-radius: 12px;
-  background: color-mix(in srgb, var(--bg-secondary) 55%, transparent);
+  background: var(--dash-well, color-mix(in srgb, var(--text-primary) 6%, transparent));
   color: var(--text-primary);
 }
 .dash-graph__plot canvas {
@@ -4631,11 +5121,6 @@
   min-height: 0;
   overflow: hidden;
 }
-/* The card fits its widget; nothing in it scrolls (long titles pan, OverflowPan). */
-.dash-widget--discord .dash-widget__body {
-  overflow: hidden;
-  overscroll-behavior: none;
-}
 .dash-w-discord__join {
   display: flex;
   flex: none;
@@ -4652,9 +5137,11 @@
   flex: 1 1 180px;
 }
 /* The home page's Discord card, laid out like the /card hero: picture, name and @name; what's going on underneath. */
-.dash-w-discord > * {
+.dash-w-discord__card {
+  container: profile / size;
   flex: 1;
   min-width: 0;
+  min-height: 0;
 }
 .dash-w-discord .discord-card {
   display: grid;
@@ -4680,6 +5167,7 @@
   grid-row: 1 / 3;
 }
 .dash-w-discord .pfp-wrap {
+  display: block;
   width: 72px;
   height: 72px;
   margin: 8px;
@@ -4709,13 +5197,21 @@
   min-width: 0;
 }
 .dash-w-discord .discord-card__name-row {
+  flex-wrap: nowrap;
   justify-content: flex-start;
 }
 .dash-w-discord .discord-card__name {
   margin: 0;
+  min-width: 0;
+  overflow: hidden;
   font-size: 1.6em;
   font-weight: 800;
-  line-height: 1.05;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dash-w-discord .discord-card__name-pill {
+  flex: none;
 }
 .dash-w-discord .discord-card__username {
   grid-column: 2;
@@ -4738,6 +5234,104 @@
 .dash-w-discord .discord-presence-card {
   width: 100%;
   margin: 8px 0 0;
+}
+/*
+ * At every size: the activity takes the height the person leaves (--head), its
+ * cover and padding shrink with it; then the avatar gets smaller, the least
+ * needed lines go, and a flat widget puts both side by side.
+ */
+.dash-w-discord .discord-card {
+  --head: 98px;
+}
+.dash-w-discord .discord-presence-card--music {
+  --cover: clamp(3.2rem, 100cqh - var(--head), 8rem);
+}
+.dash-w-discord .discord-presence-card--music .discord-presence__content {
+  padding-block: clamp(3px, (var(--cover) - 96px) / 2, 12px);
+}
+@container profile (max-width: 340px) {
+  .dash-w-discord .discord-card__name {
+    font-size: 1.2em;
+  }
+  .dash-w-discord .discord-presence-card .discord-presence__content {
+    padding-inline: 10px 0;
+  }
+}
+@container profile (max-height: 230px) {
+  .dash-w-discord .discord-presence-card:not(.discord-presence-card--music) {
+    --cover: clamp(3.2rem, 100cqh - var(--head), 6.2rem);
+  }
+  .dash-w-discord .discord-presence-card:not(.discord-presence-card--music) .discord-presence__content {
+    padding-block: 4px;
+  }
+  .dash-w-discord .discord-presence-card:not(.discord-presence-card--music) .discord-presence__eyebrow {
+    display: none;
+  }
+}
+@container profile (max-height: 200px) {
+  .dash-w-discord .discord-card {
+    --head: 62px;
+    column-gap: 12px;
+  }
+  .dash-w-discord :is(.pfp-wrap, .pfp) {
+    width: 44px;
+    height: 44px;
+  }
+  .dash-w-discord .pfp-wrap {
+    margin: 4px;
+  }
+  .dash-w-discord .pfp-decoration {
+    top: -4px;
+    left: -4px;
+    width: 52px;
+    height: 52px;
+  }
+  .dash-w-discord .pfp-status-dot {
+    width: 12px;
+    height: 12px;
+  }
+  .dash-w-discord .discord-card__name {
+    font-size: 1.25em;
+  }
+}
+@container profile (max-height: 164px) {
+  .dash-w-discord :is(.discord-presence__album-link, .discord-presence__meta-row) {
+    display: none;
+  }
+}
+@container profile (max-height: 142px) and (max-width: 419px) {
+  .dash-w-discord .discord-presence__progress-wrap {
+    display: none;
+  }
+}
+@container profile (max-height: 118px) and (max-width: 419px) {
+  .dash-w-discord .discord-presence-card {
+    display: none;
+  }
+}
+@container profile (max-height: 142px) and (min-width: 420px) {
+  .dash-w-discord .discord-card {
+    --head: 0px;
+    grid-template-columns: max-content fit-content(45%) minmax(0, 1fr);
+  }
+  .dash-w-discord .discord-card__body > .discord-presence-card {
+    grid-row: 1 / 3;
+    grid-column: 3;
+    margin: 0;
+  }
+}
+@container profile (max-height: 74px) {
+  .dash-w-discord .discord-presence__progress-wrap {
+    display: none;
+  }
+}
+/*
+ * The card fits its widget; nothing in it scrolls (long titles pan, OverflowPan).
+ * `clip`, not `hidden`: that can still be moved by a focused link, a middle click or a selection.
+ */
+.dash .dash-widget--discord,
+.dash .dash-widget--discord :is(.dash-widget__body, .dash-w-discord, .discord-card__name, .discord-presence-card, .overflow-pan) {
+  overflow: clip;
 }
 .dash-w-bday {
   display: grid;
@@ -4854,7 +5448,7 @@
 .dash-w-notes li span {
   display: -webkit-box;
   overflow: hidden;
-  color: color-mix(in srgb, var(--text-primary) 80%, transparent);
+  color: color-mix(in srgb, var(--text-primary) calc(80% + var(--quiet-lift, 0%)), transparent);
   font-size: 0.8em;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -4897,13 +5491,15 @@
 
 /* ---------- dialogs (settings sheet, picker, editor) ---------- */
 .dash-dialog {
+  /* It takes the focus itself when nothing in it can; no ring around the whole window. */
+  outline: 0;
   --dash-line: color-mix(in srgb, var(--text-primary) 12%, transparent);
   --dash-edge: color-mix(in srgb, var(--text-primary) 10%, transparent);
-  --dash-muted: color-mix(in srgb, var(--text-primary) 66%, transparent);
+  --dash-muted: color-mix(in srgb, var(--text-primary) calc(66% + var(--quiet-lift, 0%)), transparent);
   --dash-well: color-mix(in srgb, var(--text-primary) 6%, transparent);
   --dash-hover: color-mix(in srgb, var(--text-primary) 9%, transparent);
   --dash-a: var(--accent);
-  --dash-ink: color-mix(in srgb, var(--dash-a) 55%, var(--text-primary));
+  --dash-ink: color-mix(in srgb, var(--dash-a) calc(55% - 1.8 * var(--quiet-lift, 0%)), var(--text-primary));
   --dash-ok: #3fcf8e;
   --dash-bad: #ff6b6f;
   --dash-warn: #f5b84a;
@@ -4936,11 +5532,11 @@
 .dash-embedded {
   --dash-line: color-mix(in srgb, var(--text-primary) 12%, transparent);
   --dash-edge: color-mix(in srgb, var(--text-primary) 10%, transparent);
-  --dash-muted: color-mix(in srgb, var(--text-primary) 66%, transparent);
+  --dash-muted: color-mix(in srgb, var(--text-primary) calc(66% + var(--quiet-lift, 0%)), transparent);
   --dash-well: color-mix(in srgb, var(--text-primary) 6%, transparent);
   --dash-hover: color-mix(in srgb, var(--text-primary) 9%, transparent);
   --dash-a: var(--dash-accent, var(--accent));
-  --dash-ink: color-mix(in srgb, var(--dash-a) 55%, var(--text-primary));
+  --dash-ink: color-mix(in srgb, var(--dash-a) calc(55% - 1.8 * var(--quiet-lift, 0%)), var(--text-primary));
   --dash-ok: #3fcf8e;
   --dash-bad: #ff6b6f;
   --dash-warn: #f5b84a;
@@ -5004,7 +5600,6 @@
   padding: 4px 20px 24px;
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
 }
 .dash-dialog__foot {
   display: flex;
@@ -5125,7 +5720,7 @@
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
-.dash-dialog :is(input:not([type="checkbox"], [type="range"], [type="color"]), select, textarea) {
+:is(.dash-dialog, .dash-embedded) :is(input:not([type="checkbox"], [type="range"], [type="color"]), select, textarea) {
   width: 100%;
   min-width: 0;
   padding: 9px 12px;
@@ -5137,12 +5732,14 @@
   font: inherit;
   font-size: 0.92rem;
 }
-.dash-dialog :is(input, select, textarea):focus-visible {
+:is(.dash-dialog, .dash-embedded) :is(input, select, textarea):focus-visible {
   border-color: var(--dash-a);
 }
-.dash-dialog select option {
-  background: var(--bg-primary);
-  color: var(--text-primary);
+/* Fields whose frame is drawn around them. */
+.dash-dialog :is(.dash-w-calc__main, .dash-w-calc__symbols-head, .sci-search) input:not([type="checkbox"]) {
+  padding-inline: 2px;
+  border-color: transparent;
+  background: transparent;
 }
 .dash-dialog input[type="range"],
 .dash-dialog input[type="checkbox"],
@@ -5150,7 +5747,7 @@
 .dash-embedded input[type="checkbox"] {
   accent-color: var(--dash-a);
 }
-.dash-dialog input[type="color"] {
+:is(.dash-dialog, .dash-embedded) input[type="color"] {
   width: 48px;
   height: 32px;
   padding: 0;
@@ -5380,7 +5977,7 @@
 .dash-tabicon__preview img {
   object-fit: contain;
 }
-.dash-dialog .dash-tabicon input[type="url"] {
+:is(.dash-dialog, .dash-embedded) .dash-tabicon input[type="url"] {
   flex: 1;
 }
 
@@ -5456,7 +6053,7 @@
   font-size: 0.78rem;
   overflow-wrap: anywhere;
 }
-.dash-dialog .dash-list__input {
+:is(.dash-dialog, .dash-embedded) .dash-list__input {
   flex: 1;
   width: auto;
   min-width: 0;
@@ -5465,7 +6062,7 @@
   background: transparent;
   font-weight: 650;
 }
-.dash-dialog .dash-list__input:hover {
+:is(.dash-dialog, .dash-embedded) .dash-list__input:hover {
   border-color: var(--dash-line);
 }
 .dash-iconrow {
@@ -5521,6 +6118,18 @@
 }
 .dash-int-form header > span {
   display: grid;
+}
+.dash-int-form__callback {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+.dash-int-form__callback code {
+  max-width: 100%;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--dash-well);
+  overflow-wrap: anywhere;
 }
 .dash-int-form header small {
   color: var(--dash-muted);
@@ -5686,6 +6295,9 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
   min-height: 0;
 }
+.dash-dialog__body,
+.dash-editor__preview {
+}
 .dash-editor__form {
   border-right: 1px solid var(--dash-line);
 }
@@ -5761,7 +6373,7 @@
 .dash-rows__row--1 .dash-rows__cells {
   grid-template-columns: 1fr;
 }
-.dash-dialog .dash-rows__cells :is(input, select) {
+:is(.dash-dialog, .dash-embedded) .dash-rows__cells :is(input, select) {
   padding: 7px 10px;
   font-size: 0.88rem;
 }
@@ -6306,7 +6918,6 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   list-style: none;
-  scrollbar-width: thin;
 }
 .dash-catalog__list li {
   display: flex;
@@ -6418,10 +7029,8 @@
 .dash-image__tools h4 {
   margin: 0 0 4px;
   color: var(--dash-muted);
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
 }
 .dash-image__info {
   margin: 0;
@@ -6554,123 +7163,89 @@
 /* ---------- /dash for guests (DashIntro.jsx) ---------- */
 .dash-intro {
   display: grid;
-  gap: 22px;
-  margin: 34px auto 0;
-  padding: clamp(18px, 4vw, 32px);
-  max-width: 980px;
-  border: 1px solid var(--dash-line);
-  border-radius: 22px;
-  background:
-    radial-gradient(90% 120% at 0% 0%, color-mix(in srgb, var(--dash-accent, var(--accent)) 16%, transparent), transparent 60%),
-    color-mix(in srgb, var(--bg-secondary) 55%, transparent);
-  backdrop-filter: blur(14px);
-  animation: dash-calc-in 0.25s ease;
+  gap: 44px;
+  margin-top: 60px;
 }
-.dash-intro__head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-}
-.dash-intro__eyebrow {
-  margin: 0 0 6px;
-  color: var(--dash-ink, var(--accent));
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+.dash-intro__top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: 32px 56px;
 }
 .dash-intro h2 {
   margin: 0;
-  font-size: clamp(1.5rem, 3.4vw, 2.1rem);
+  font-size: clamp(1.7rem, 3.2vw, 2.5rem);
+  font-weight: 700;
   line-height: 1.15;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
 }
 .dash-intro__lead {
-  max-width: 60ch;
-  margin: 10px 0 0;
-  color: var(--text-secondary);
+  max-width: 54ch;
+  margin: 14px 0 0;
+  color: color-mix(in srgb, var(--text-primary) calc(80% + var(--quiet-lift, 0%)), transparent);
   font-size: 1.02rem;
-  line-height: 1.55;
-}
-.dash-intro__hide {
-  flex: none;
-}
-.dash-intro__features {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
-  gap: 12px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.dash-intro__features li {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 3px 12px;
-  padding: 14px;
-  border-radius: 16px;
-  background: var(--dash-well);
-}
-.dash-intro__features .material-symbols-outlined {
-  grid-row: span 2;
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--dash-ink, var(--accent)) 18%, transparent);
-  color: var(--dash-ink, var(--accent));
-  font-size: 1.3rem;
-}
-.dash-intro__features strong {
-  font-size: 0.98rem;
-}
-.dash-intro__features span:not(.material-symbols-outlined) {
-  color: var(--dash-muted);
-  font-size: 0.86rem;
-  line-height: 1.45;
-}
-.dash-intro__strip {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.dash-intro__widget {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 12px 6px 9px;
-  border: 1px solid var(--dash-line);
-  border-radius: 999px;
-  color: var(--text-secondary);
-  font-size: 0.86rem;
-}
-.dash-intro__widget .material-symbols-outlined {
-  font-size: 1.05rem;
-  color: var(--dash-ink);
-}
-.dash-intro__widget--more {
-  border-style: dashed;
-  color: var(--dash-muted);
+  line-height: 1.6;
 }
 .dash-intro__actions {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 12px;
+  gap: 10px;
+  margin-top: 24px;
 }
 .dash-intro__note {
+  margin: 12px 0 0;
   color: var(--dash-muted);
-  font-size: 0.84rem;
+  font-size: 0.88rem;
+}
+/* Real widgets; on the dash itself the board places them absolutely. */
+.dash-intro__board {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: var(--dash-gutter-set, 16px);
+  user-select: none;
+}
+.dash-intro__board .dash-widget {
+  position: relative;
+}
+.dash-intro__board .dash-widget--calendar {
+  grid-row: span 2;
+}
+.dash-intro__features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 24px 40px;
+  margin: 0;
+  padding: 32px 0 0;
+  border-top: 1px solid var(--dash-line);
+  list-style: none;
+}
+.dash-intro__features p {
+  margin: 4px 0 0;
+  color: var(--dash-muted);
+  font-size: 0.94rem;
+  line-height: 1.5;
 }
 .dash-intro-back {
   margin: 26px 0 0;
   text-align: center;
 }
-@media (prefers-reduced-motion: reduce) {
+@media (max-width: 900px) {
   .dash-intro {
-    animation: none;
+    gap: 32px;
+    margin-top: 40px;
+  }
+  .dash-intro__top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 520px) {
+  .dash-intro__board {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* One is enough to see what it's about; the text matters more here. */
+  .dash-intro__board .dash-widget:not(.dash-widget--calendar) {
+    display: none;
   }
 }
 
@@ -6690,13 +7265,57 @@
 .dash-sync--saving .material-symbols-outlined {
   animation: dash-sync-spin 1.1s linear infinite;
 }
-.dash-sync--saving .dash-top__label {
-  display: none;
+:is(.dash-sync--tooBig, .dash-sync--error, .dash-sync--offline, .dash-sync--loggedOut) {
+  border: 0;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--dash-bad) 26%, transparent);
+  cursor: pointer;
 }
-.dash-sync--tooBig,
-.dash-sync--error {
-  color: #ffb4a8;
-  background: color-mix(in srgb, #ff6b6b 14%, transparent);
+:is(.dash-sync--tooBig, .dash-sync--error, .dash-sync--offline, .dash-sync--loggedOut):hover {
+  background: color-mix(in srgb, var(--dash-bad) 38%, transparent);
+}
+.dash-sync--offline {
+  --dash-bad: var(--dash-muted);
+}
+.dash-sync-why {
+  position: fixed;
+  inset: auto;
+  width: min(340px, calc(100vw - 24px));
+  margin: 0;
+  padding: 14px 16px 16px;
+  border: 1px solid var(--dash-line);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--bg-primary) 92%, var(--bg-secondary));
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  line-height: 1.45;
+  text-align: start;
+  box-shadow: 0 12px 34px rgb(0 0 0 / 0.35);
+}
+.dash-sync-why p {
+  margin: 6px 0 0;
+}
+.dash-top__actions .dash-sync-why .dash-button {
+  gap: 7px;
+  padding: 7px 14px;
+  opacity: 1;
+  background: var(--dash-a);
+  color: #fff;
+}
+.dash-top__actions .dash-sync-why .dash-button:hover {
+  background: color-mix(in srgb, var(--dash-a) 82%, #fff);
+}
+.dash-sync-why small {
+  display: grid;
+  gap: 2px;
+  margin: 10px 0 12px;
+  color: var(--dash-muted);
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
 }
 @keyframes dash-sync-spin {
   to {
@@ -6791,7 +7410,40 @@
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 4px;
-  width: min(100%, 260px);
+  flex: 1 1 200px;
+  max-width: 460px;
+}
+.dash-w-calc__work[hidden] {
+  display: none;
+}
+/* With the basic buttons in a small widget: numbers over the whole width, the maths keys in one
+   row under them. A new line is what "=" does, the input style is in the settings. */
+.dash-w-calc.has-basic .dash-w-calc__keypad {
+  flex: 1 1 200px;
+}
+.dash-w-calc.has-basic.is-low .dash-w-calc__numpad {
+  flex-basis: 100%;
+  max-width: none;
+}
+.dash-w-calc.has-basic.is-low .dash-w-calc__keypad {
+  flex: 1 1 0;
+  flex-wrap: nowrap;
+  gap: 4px;
+}
+.dash-w-calc.has-basic.is-low .dash-w-calc__keypad .dash-w-calc__key {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-inline: 2px;
+}
+.dash-w-calc.has-basic.is-low :is(.dash-w-calc__style, .dash-w-calc__add) {
+  display: none;
+}
+.dash-w-calc.has-basic.is-low {
+  gap: 6px;
+}
+.dash-w-calc.has-basic.is-low .dash-w-calc__numpad .dash-w-calc__key {
+  height: 28px;
+  min-height: 0;
 }
 .dash-w-calc__numpad .dash-w-calc__key {
   min-height: 34px;
@@ -6833,6 +7485,7 @@
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--dash-a) 50%, transparent);
 }
 .dash-emu__screen {
+  position: relative;
   display: grid;
   gap: 2px;
   padding: 8px 12px;
@@ -6849,6 +7502,35 @@
   font-weight: 700;
   letter-spacing: 0.06em;
   opacity: 0.7;
+}
+.dash-emu__symbols {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  display: grid;
+  padding: 4px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: inherit;
+  opacity: 0.75;
+  cursor: pointer;
+}
+.dash-emu__symbols:is(:hover, [aria-pressed='true']) {
+  background: color-mix(in srgb, currentcolor 14%, transparent);
+  opacity: 1;
+}
+.dash-emu__symbols .material-symbols-outlined {
+  font-size: 1.1rem;
+}
+/* In place of the keys, as tall as they are. */
+.dash-emu .dash-w-calc__symbols {
+  flex: 1;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  min-height: 0;
+}
+.dash-emu .dash-w-calc__symbol-list {
+  max-height: none;
 }
 .dash-emu__expr {
   overflow: hidden;
@@ -7214,11 +7896,40 @@
 /* A widget opened big (DashBoard.jsx WidgetDetail) */
 .dash-detail {
   width: min(1040px, 100% - 24px);
+  max-height: min(860px, 100dvh - 40px);
+}
+.dash-detail--tall {
   height: min(860px, 100dvh - 40px);
 }
+/* Its lists differ a lot in length: as tall as needed, without jumping for the short ones. */
+.dash-detail--converter.dash-detail--tall:not(.dash-sheet) {
+  height: fit-content;
+  min-height: min(520px, 100dvh - 40px);
+}
+/* Nothing in it yet: a small dialog says so. (The calculator's empty one is only its graph.) */
+.dash-detail--tall:not(.dash-sheet, .dash-detail--calculator):has(.dash-empty) {
+  height: fit-content;
+}
+.dash-detail .dash-empty {
+  min-height: 180px;
+}
 .dash-detail .dash-dialog__body {
-  align-content: stretch;
+  align-content: start;
+  min-height: 220px;
   padding: 4px 22px 24px;
+}
+.dash-detail:is(.dash-detail--calendar, .dash-detail--contacts, .dash-detail--calculator) .dash-dialog__body {
+  align-content: stretch;
+}
+.dash-detail a:not(.dash-md a) {
+  color: inherit;
+}
+/* Links in texts: the dash's own ink, underlined. */
+.dash-detail :is(.dash-md, .dash-dt__html, .dash-dt__source) a {
+  color: var(--dash-ink);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentcolor 45%, transparent);
+  text-underline-offset: 0.18em;
 }
 .dash-detail .dash-dialog__head > .material-symbols-outlined,
 .dash-detail .dash-dialog__head > img {
@@ -7236,7 +7947,11 @@
   font: inherit;
   letter-spacing: inherit;
   text-transform: inherit;
+  transition: color 0.12s ease;
   cursor: pointer;
+}
+.dash-widget__title-button:is(:hover, :focus-visible) {
+  color: var(--text-primary);
 }
 .dash-widget__title-open {
   font-size: 0.95em;
@@ -7248,28 +7963,956 @@
   opacity: 0.6;
 }
 
-/* The full weather (WeatherPanel.jsx) */
-.dash-wx {
-  --wx-tint: color-mix(in srgb, #5aa9ff 16%, transparent);
+/*
+ * The details screens (WidgetDetails.jsx, detailParts.jsx, WeatherPanel.jsx):
+ * hero, facts, sections, rows, list + reader. One look for all of them.
+ */
+.dash-dt {
+  --dt-tint: color-mix(in srgb, var(--dash-a) 18%, transparent);
+  display: grid;
+  align-content: start;
+  gap: 18px;
+  min-width: 0;
+}
+.dash-dt > .dash-segment {
+  justify-self: start;
+}
+.dash-dt--fill {
+  grid-template-rows: minmax(0, 1fr);
+  grid-auto-rows: auto;
+  align-content: stretch;
+  height: 100%;
+}
+.dash-dt__hero.is-ok {
+  --dt-tint: color-mix(in srgb, var(--dash-ok) 18%, transparent);
+}
+.dash-dt__hero.is-bad {
+  --dt-tint: color-mix(in srgb, var(--dash-bad) 20%, transparent);
+}
+.dash-dt__hero.is-ok > .dash-dt__icon,
+.dash-dt__up {
+  color: color-mix(in srgb, var(--dash-ok) calc(100% - 2.4 * var(--quiet-lift, 0%)), var(--text-primary));
+}
+.dash-dt__hero.is-bad > .dash-dt__icon,
+.dash-dt__down {
+  color: color-mix(in srgb, var(--dash-bad) calc(100% - 2.4 * var(--quiet-lift, 0%)), var(--text-primary));
+}
+.dash-dt__hero img {
+  border-radius: 14px;
+}
+.dash-dt__section {
+  min-width: 0;
+}
+.dash-dt__section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  margin-bottom: 8px;
+}
+.dash-dt__section .dash-dt__section-head h3 {
+  margin: 0;
+}
+.dash-dt__section > * + .dash-dt__facts,
+.dash-dt__section > * + .dash-dt__bar,
+.dash-dt__section > * + .dash-dt-progress,
+.dash-dt__section > * + .dash-row {
+  margin-top: 14px;
+}
+.dash-dt__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+.dash-dt__toolbar > .dash-dt__bar {
+  flex: 1 1 240px;
+}
+.dash-dt__filter {
+  display: flex;
+  flex: 1 1 180px;
+  align-items: center;
+  gap: 8px;
+  max-width: 340px;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 11px;
+  background: var(--dash-well);
+  color: var(--dash-muted);
+}
+.dash-dt__filter:focus-within {
+  outline: 2px solid var(--dash-ink);
+}
+.dash-dt__filter .material-symbols-outlined {
+  font-size: 1.15rem;
+}
+:is(.dash-dialog, .dash-embedded) :is(.dash-dt__filter, .dash-w-search, .dash-w-todo__add) input:is([type="search"], [type="text"], :not([type])) {
+  width: 100%;
+  min-width: 0;
+  /* A field cuts its text at its edge: room for letters that lean out (the foot of an A). */
+  margin-inline: -3px;
+  padding: 0 3px;
+  border: 0;
+  outline: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--text-primary);
+  font: inherit;
+}
+.dash-dt__rows {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dash-dt__rows--grid,
+.dash-dt-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  gap: 4px 12px;
+}
+.dash-dt__rows > li {
+  display: grid;
+  min-width: 0;
+}
+.dash-dt__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+}
+button.dash-dt__row {
+  cursor: pointer;
+}
+:is(a, button).dash-dt__row:hover {
+  background: var(--dash-hover);
+}
+.dash-dt__row.is-active {
+  background: color-mix(in srgb, var(--dash-a) 18%, transparent);
+}
+.dash-dt__lead {
+  display: grid;
+  flex: none;
+  place-items: center;
+  min-width: 28px;
+  color: var(--dash-muted);
+  font-variant-numeric: tabular-nums;
+}
+.dash-dt__lead img {
+  display: block;
+  border-radius: 8px;
+}
+.dash-dt__lead img.dash-dt__face {
+  border-radius: 50%;
+}
+.dash-dt__text {
+  display: grid;
+  flex: 1;
+  gap: 1px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.dash-dt__text strong {
+  font-weight: 650;
+  line-height: 1.35;
+}
+.dash-dt__text > span {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: 0.88em;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.dash-dt__rows--full .dash-dt__text > span {
+  display: block;
+  white-space: pre-line;
+}
+.dash-dt__text small,
+.dash-dt__end {
+  color: var(--dash-muted);
+  font-size: 0.82em;
+}
+.dash-dt__end {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px 10px;
+  max-width: 45%;
+  font-variant-numeric: tabular-nums;
+}
+.dash-dt__end > strong {
+  color: var(--text-primary);
+}
+.dash-dt__state {
+  min-width: 5.4em;
+  text-align: right;
+}
+.dash-dt__history {
+  display: flex;
+  gap: 2px;
+  height: 20px;
+}
+.dash-dt__history i {
+  width: 4px;
+  border-radius: 2px;
+  background: var(--dash-ok);
+}
+.dash-dt__history .is-slow {
+  background: var(--dash-warn);
+}
+.dash-dt__history .is-down {
+  background: var(--dash-bad);
+}
+.dash-dt__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+}
+.dash-dt__title > div {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+.dash-dt__title h3,
+.dash-dt__title p {
+  margin: 0;
+}
+.dash-dt__title h3 {
+  font-size: 1.3rem;
+  overflow-wrap: anywhere;
+}
+.dash-dt__title p {
+  color: var(--text-secondary);
+}
+.dash-dt__faces {
+  display: flex;
+}
+.dash-dt__faces img {
+  display: block;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.dash-dt__faces > span + span {
+  margin-left: -26px;
+}
+.dash-dt__hero:has(.dash-dt__faces) .dash-dt__now strong {
+  font-size: clamp(1.4rem, 4vw, 2rem);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.dash-dt__bar p {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 6px;
+  overflow-wrap: anywhere;
+}
+.dash-dt__bar p strong {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.dash-dt__track {
+  display: block;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--dash-well);
+}
+.dash-dt__track > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--dash-ink);
+}
+.dash-dt__bar.is-ok .dash-dt__track > span {
+  background: var(--dash-ok);
+}
+.dash-dt__bar.is-warn .dash-dt__track > span {
+  background: var(--dash-warn);
+}
+.dash-dt__bar.is-bad .dash-dt__track > span {
+  background: var(--dash-bad);
+}
+.dash-dt-progress {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  gap: 18px 28px;
+}
+.dash-dt-progress small,
+.dash-dt-downloads small {
+  display: block;
+  margin-top: 5px;
+  color: var(--dash-muted);
+}
+.dash-dt-downloads {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dash-dt__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.dash-dt__foot > span:first-child {
+  flex: 1 1 160px;
+  color: var(--dash-muted);
+  font-size: 0.88em;
+  overflow-wrap: anywhere;
+}
+.dash-dt__code {
+  max-height: 380px;
+  margin: 0;
+  padding: 14px;
+  overflow: auto;
+  border-radius: 14px;
+  background: var(--dash-well);
+  font-family: "JetBrainsMono Nerd Font Mono", ui-monospace, monospace;
+  font-size: 0.82rem;
+}
+.dash-dt__html img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
+
+/* Screens that fill the window (a note, a picture, a page). */
+.dash-detail .dash-dialog__body:has(> .dash-dt--fill) {
+  grid-template-rows: minmax(0, 1fr);
+  align-content: stretch;
+}
+.dash-dt--fill > :first-child {
+  min-height: 0;
+  height: 100%;
+}
+
+/* A list and what's picked in it, side by side; phones: one after the other. */
+.dash-detail .dash-dialog__body:has(> .dash-dt-split) {
+  align-content: stretch;
+  padding: 0;
+  overflow: hidden;
+}
+.dash-dt-split {
+  display: grid;
+  grid-template-columns: minmax(280px, 380px) minmax(0, 1fr);
+  min-height: 0;
+  height: 100%;
+  border-top: 1px solid var(--dash-line);
+}
+.dash-dt-split__list,
+.dash-dt-split__pane {
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.dash-dt-split__list {
+  padding: 10px;
+  border-right: 1px solid var(--dash-line);
+}
+.dash-dt-split__list .dash-dt__row {
+  align-items: baseline;
+}
+.dash-dt-split__list .dash-dt__row:has(img) {
+  align-items: center;
+}
+.dash-dt-split__tools {
+  position: sticky;
+  z-index: 2;
+  top: -10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: -10px -10px 6px;
+  padding: 10px;
+  background: color-mix(in srgb, var(--bg-primary) 94%, var(--bg-secondary));
+}
+.dash-dt-split__tools select,
+.dash-dt-split__tools .dash-segment {
+  flex: 1 1 100%;
+}
+.dash-dt-split__back {
+  display: none;
+}
+.dash-dt-read {
+  display: grid;
+  gap: 16px;
+  max-width: 72ch;
+  padding: 20px 26px 32px;
+}
+.dash-dt-read > header {
+  display: grid;
+  gap: 8px;
+}
+.dash-dt-read > header p,
+.dash-dt-read > header time {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  color: var(--dash-muted);
+  font-size: 0.86rem;
+}
+.dash-dt-read > header h3 {
+  margin: 0;
+  font-size: 1.45rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.dash-dt-read__image {
+  width: 100%;
+  max-height: 340px;
+  border-radius: 14px;
+  object-fit: cover;
+}
+.dash-dt-hn__comments {
   display: grid;
   gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dash-dt-hn__comments details {
+  margin-top: 8px;
+}
+.dash-dt-hn__comments summary {
+  width: fit-content;
+  color: var(--dash-ink);
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+.dash-dt-hn__comments .dash-dt-hn__comments {
+  margin-top: 12px;
+  padding-left: 14px;
+  border-left: 1px solid var(--dash-line);
+}
+.dash-dt-hn__by {
+  margin: 0 0 4px;
+  font-size: 0.86rem;
+  font-weight: 650;
+}
+.dash-dt-hn__by span {
+  color: var(--dash-muted);
+  font-weight: 400;
+}
+.dash-dt-rel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+}
+.dash-detail .dash-dialog__body:has(> .dash-dt-rel) {
+  align-content: stretch;
+  padding: 0;
+  overflow: hidden;
+}
+
+/* clock, world clocks, year */
+.dash-dt-clock {
+  grid-template-columns: minmax(200px, 300px) minmax(0, 1fr);
+  align-items: center;
+  gap: 32px;
+  padding-top: 8px;
+}
+.dash-dt-clock__face .dash-analog {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.dash-dt-clock__time > span {
+  font-size: clamp(2.4rem, 8vw, 4.2rem);
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.dash-dt-clock__time p {
+  margin: 8px 0 0;
+  color: var(--text-secondary);
+  font-size: 1.1rem;
+}
+.dash-dt-world__plan {
+  display: grid;
+  grid-template-columns: auto minmax(120px, 1fr) auto;
+  align-items: center;
+  gap: 8px 20px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--dash-well);
+}
+.dash-dt-world__plan label {
+  display: grid;
+  min-width: 11em;
+}
+.dash-dt-world__plan label span {
+  color: var(--dash-muted);
+  font-size: 0.84rem;
+}
+/* A slider in the dash's look; --at (0 to 100%) is where the thumb is. */
+.dash-dialog input.dash-range {
+  width: 100%;
+  height: 22px;
+  margin: 0;
+  -webkit-appearance: none;
+  appearance: none;
+  background: linear-gradient(to right, var(--dash-ink) var(--at, 0%), color-mix(in srgb, var(--text-primary) 14%, transparent) 0) center / 100% 6px no-repeat;
+  cursor: pointer;
+}
+.dash-dialog input.dash-range::-webkit-slider-thumb {
+  width: 18px;
+  height: 18px;
+  -webkit-appearance: none;
+  border: 0;
+  border-radius: 50%;
+  background: var(--text-primary);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+}
+.dash-dialog input.dash-range::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--text-primary);
+}
+.dash-dt-world {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dash-dt-world li {
+  display: grid;
+  grid-template-columns: minmax(130px, 190px) minmax(0, 1fr) 6.5em;
+  align-items: center;
+  gap: 6px 16px;
+}
+.dash-dt-world__name {
+  display: grid;
+  min-width: 0;
+}
+.dash-dt-world__name small {
+  color: var(--dash-muted);
+}
+.dash-dt-world__hours {
+  display: grid;
+  grid-template-columns: repeat(24, minmax(0, 1fr));
+  overflow: hidden;
+  border-radius: 9px;
+}
+.dash-dt-world__hours i {
+  padding: 7px 0;
+  background: var(--dash-well);
+  color: var(--dash-muted);
+  font-size: 0.72rem;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.dash-dt-world__hours .is-edge {
+  background: color-mix(in srgb, var(--dash-ink) 20%, transparent);
+}
+.dash-dt-world__hours .is-day {
+  background: color-mix(in srgb, var(--dash-ink) 46%, transparent);
+  color: var(--text-primary);
+}
+.dash-dt-world__hours .is-now {
+  box-shadow: inset 0 0 0 2px var(--text-primary);
+  border-radius: 5px;
+  color: var(--text-primary);
+  font-weight: 700;
+}
+.dash-dt-world__time {
+  font-size: 1.35rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.dash-dt-year {
+  display: grid;
+  gap: 3px;
+}
+.dash-dt-year > div {
+  display: grid;
+  grid-template-columns: 3.2em repeat(31, minmax(0, 1fr));
+  align-items: center;
+  gap: 3px;
+}
+.dash-dt-year span {
+  color: var(--dash-muted);
+  font-size: 0.78rem;
+}
+.dash-dt-year i {
+  aspect-ratio: 1;
+  max-height: 18px;
+  width: 100%;
+  border-radius: 4px;
+  background: var(--dash-well);
+}
+.dash-dt-year .is-past {
+  background: color-mix(in srgb, var(--dash-ink) 55%, transparent);
+}
+.dash-dt-year .is-today {
+  background: var(--text-primary);
+}
+.dash-detail--countdown .dash-w-count {
+  padding: 26px 0 14px;
+  font-size: 1.7em;
+}
+
+/* charts, money */
+.dash-dt-chart {
+  position: relative;
+}
+.dash-dt-chart .dash-spark {
+  display: block;
+  width: 100%;
+  height: 150px;
+}
+.dash-dt-chart > span {
+  position: absolute;
+  right: 0;
+  padding: 0 6px;
+  border-radius: 6px;
+  color: var(--dash-muted);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+.dash-dt-chart > span:first-of-type {
+  top: -18px;
+}
+.dash-dt-chart > span:last-of-type {
+  bottom: -18px;
+}
+.dash-dt__section:has(> .dash-dt-chart) {
+  padding-bottom: 18px;
+}
+.dash-dt__section:has(> .dash-dt-chart) > .dash-dt__section-head {
+  margin-bottom: 26px;
+}
+.dash-dt-fx {
+  display: grid;
+  grid-template-columns: minmax(90px, 150px) minmax(140px, 260px) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--dash-well);
+}
+.dash-dt-fx output {
+  font-size: clamp(1.3rem, 4vw, 2rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.dash-dt-fx input,
+.dash-dt-fx select,
+.dash-dt-split__tools select {
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--dash-line);
+  border-radius: 11px;
+  background: var(--dash-well);
+  color: inherit;
+  font: inherit;
+}
+.dash-dt-fx option,
+
+/* media and pictures */
+.dash-dt-media {
+  display: grid;
+  gap: 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dash-dt-media li {
+  display: grid;
+  grid-template-columns: minmax(120px, 220px) minmax(0, 1fr);
+  align-items: center;
+  gap: 22px;
+}
+.dash-dt-media__cover {
+  display: grid;
+  aspect-ratio: 1;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--dash-well);
+  font-size: 3rem;
+}
+.dash-dt-media__cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.dash-dt-media h3,
+.dash-dt-media p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.dash-dt-media h3 {
+  font-size: 1.5rem;
+}
+.dash-dt-media p,
+.dash-dt-media small {
+  color: var(--text-secondary);
+}
+.dash-dt-media .dash-dt__bar {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 6px;
+  margin-top: 16px;
+}
+.dash-dt-covers {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 18px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dash-dt-covers li,
+.dash-dt-covers li > a {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.dash-dt-covers span:first-child {
+  display: grid;
+  aspect-ratio: 1;
+  margin-bottom: 8px;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--dash-well);
+  font-size: 2rem;
+}
+.dash-dt-covers .is-poster:first-child {
+  aspect-ratio: 2 / 3;
+}
+.dash-dt-covers img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.dash-dt-covers small {
+  color: var(--dash-muted);
+}
+.dash-dt-gallery {
+  gap: 12px;
+  outline: 0;
+}
+.dash-dt-gallery__stage {
+  position: relative;
+  display: grid;
+  min-height: 0;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--dash-well);
+}
+.dash-dt-gallery__stage img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.dash-dt-gallery__step {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 55%);
+  color: #fff;
+  font-size: 1.6rem;
+  translate: 0 -50%;
+  cursor: pointer;
+}
+.dash-dt-gallery__step.is-next {
+  right: 12px;
+  left: auto;
+}
+.dash-dt-gallery__strip {
+  display: flex;
+  gap: 8px;
+  padding: 3px;
+  overflow-x: auto;
+}
+.dash-dt-gallery__strip button {
+  flex: none;
+  width: 72px;
+  height: 72px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 11px;
+  background: var(--dash-well);
+  opacity: 0.65;
+  cursor: pointer;
+}
+.dash-dt-gallery__strip button:is(.is-active, :hover, :focus-visible) {
+  opacity: 1;
+}
+.dash-dt-gallery__strip button.is-active {
+  outline: 2px solid var(--dash-ink);
+  outline-offset: 1px;
+}
+.dash-dt-gallery__strip img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.dash-dt-mc__icon {
+  image-rendering: pixelated;
+}
+.dash-dt-mc__motd {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: var(--dash-well);
+  white-space: pre-line;
+}
+@media (max-width: 720px) {
+  .dash-detail .dash-dialog__body {
+    padding: 4px 16px 20px;
+  }
+  .dash-detail--tall:not(.dash-sheet) {
+    height: 92dvh;
+  }
+  .dash-dt__end {
+    max-width: 40%;
+  }
+  .dash-dt__history i:nth-last-child(n + 13) {
+    display: none;
+  }
+  .dash-dt-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dash-dt-split__list {
+    border-right: 0;
+  }
+  .dash-dt-split:not(.is-open) .dash-dt-split__pane,
+  .dash-dt-split.is-open .dash-dt-split__list {
+    display: none;
+  }
+  .dash-dt-split__back {
+    display: inline-flex;
+    margin: 10px 14px 0;
+  }
+  .dash-dt-split__pane:has(> .dash-dt-rel) {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .dash-dt-split__pane > .dash-dt-rel {
+    flex: 1;
+    width: 100%;
+  }
+  .dash-dt-split:not(.is-open) .dash-dt__row.is-active {
+    background: none;
+  }
+  .dash-dt-read {
+    padding: 14px 16px 28px;
+  }
+  .dash-dt-clock {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .dash-dt-clock__face {
+    width: min(210px, 60vw);
+    margin: 0 auto;
+  }
+  .dash-dt-world__plan,
+  .dash-dt-fx {
+    grid-template-columns: 1fr auto;
+  }
+  .dash-dt-world__plan input,
+  .dash-dt-fx output {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .dash-dt-fx {
+    grid-template-columns: 5.5em minmax(0, 1fr) auto;
+  }
+  .dash-dt-world li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .dash-dt-world__hours {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .dash-dt-world__hours i {
+    font-size: 0;
+    min-height: 20px;
+  }
+  .dash-dt-year > div {
+    gap: 2px;
+  }
+  .dash-dt-media li {
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 14px;
+  }
+  .dash-dt-media h3 {
+    font-size: 1.15rem;
+  }
+  .dash-dt-covers {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px 10px;
+    font-size: 0.86em;
+  }
+}
+
+/* The full weather (WeatherPanel.jsx) */
+.dash-wx {
+  --dt-tint: color-mix(in srgb, #5aa9ff 16%, transparent);
 }
 .dash-wx[data-sky='clear'][data-day='day'] {
-  --wx-tint: color-mix(in srgb, #ffc35a 22%, transparent);
+  --dt-tint: color-mix(in srgb, #ffc35a 22%, transparent);
 }
 .dash-wx[data-day='night'] {
-  --wx-tint: color-mix(in srgb, #7d6bff 20%, transparent);
+  --dt-tint: color-mix(in srgb, #7d6bff 20%, transparent);
 }
 .dash-wx[data-sky='rain'],
 .dash-wx[data-sky='showers'],
 .dash-wx[data-sky='drizzle'],
 .dash-wx[data-sky='storm'] {
-  --wx-tint: color-mix(in srgb, #6c8fb3 24%, transparent);
+  --dt-tint: color-mix(in srgb, #6c8fb3 24%, transparent);
 }
 .dash-wx[data-sky='snow'] {
-  --wx-tint: color-mix(in srgb, #d8ecff 24%, transparent);
+  --dt-tint: color-mix(in srgb, #d8ecff 24%, transparent);
 }
-.dash-wx__hero {
+.dash-dt__hero {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -7277,32 +8920,32 @@
   padding: 22px 24px;
   border-radius: 20px;
   background:
-    radial-gradient(120% 140% at 0% 0%, var(--wx-tint), transparent 65%),
+    radial-gradient(120% 140% at 0% 0%, var(--dt-tint), transparent 65%),
     var(--dash-well);
 }
-.dash-wx__icon {
+.dash-dt__icon {
   font-size: clamp(3.4rem, 9vw, 5rem);
 }
-.dash-wx__now {
+.dash-dt__now {
   display: grid;
 }
-.dash-wx__now strong {
+.dash-dt__now strong {
   font-size: clamp(3rem, 8vw, 4.4rem);
   font-weight: 700;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
-.dash-wx__now small {
+.dash-dt__now small {
   margin-left: 3px;
   font-size: 0.4em;
   vertical-align: top;
   color: var(--dash-muted);
 }
-.dash-wx__now span {
+.dash-dt__now span {
   color: var(--text-secondary);
   font-size: 1.05rem;
 }
-.dash-wx__place {
+.dash-dt__place {
   display: grid;
   flex: 1 1 200px;
   justify-items: end;
@@ -7310,17 +8953,15 @@
   color: var(--dash-muted);
   text-align: right;
 }
-.dash-wx__place strong {
+.dash-dt__place strong {
   color: var(--text-primary);
   font-size: 1.15rem;
 }
-.dash-wx__section h3 {
+.dash-dt__section h3 {
   margin: 0 0 8px;
   color: var(--dash-muted);
-  font-size: 0.78rem;
+  font-size: 0.86rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 .dash-wx-curve {
   display: block;
@@ -7346,7 +8987,7 @@
   fill: var(--dash-muted);
   font-size: 12px;
 }
-.dash-wx__columns {
+.dash-dt__columns {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   gap: 20px;
@@ -7403,46 +9044,46 @@
   border-radius: inherit;
   background: linear-gradient(90deg, #6fb3ff, #ffc35a);
 }
-.dash-wx__facts {
+.dash-dt__facts {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 8px;
   margin: 0;
 }
-.dash-wx__facts > div {
+.dash-dt__facts > div {
   display: grid;
   gap: 4px;
   padding: 12px;
   border-radius: 14px;
   background: var(--dash-well);
 }
-.dash-wx__facts dt {
+.dash-dt__facts dt {
   display: flex;
   align-items: center;
   gap: 6px;
   color: var(--dash-muted);
   font-size: 0.8rem;
 }
-.dash-wx__facts dt .material-symbols-outlined {
+.dash-dt__facts dt .material-symbols-outlined {
   font-size: 1.05rem;
 }
-.dash-wx__facts dd {
+.dash-dt__facts dd {
   margin: 0;
   font-size: 1.1rem;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
 }
-.dash-wx__source {
+.dash-dt__source {
   margin: 0;
   color: var(--dash-muted);
   font-size: 0.8rem;
   text-align: right;
 }
-.dash-wx__source a {
+.dash-dt__source a {
   color: inherit;
 }
 @media (max-width: 720px) {
-  .dash-wx__columns {
+  .dash-dt__columns {
     grid-template-columns: 1fr;
   }
   .dash-wx__days button {
@@ -7546,7 +9187,6 @@
   gap: 10px;
   min-height: 0;
   overflow-y: auto;
-  scrollbar-width: thin;
 }
 .dash-cal-side h3,
 .dash-cal-toolbar h3 {
@@ -7555,10 +9195,8 @@
 }
 .dash-cal-side h3 {
   color: var(--dash-muted);
-  font-size: 0.78rem;
+  font-size: 0.86rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 .dash-cal-list {
   display: grid;
@@ -7696,8 +9334,6 @@
 .dash-cal-side__actions {
   display: grid;
   gap: 6px;
-  margin-top: auto;
-  padding-top: 8px;
 }
 .dash-cal-side__actions .dash-button {
   justify-content: flex-start;
@@ -7897,7 +9533,6 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  scrollbar-width: thin;
 }
 .dash-cal-week__hours {
   display: grid;
@@ -7998,7 +9633,6 @@
   padding: 0;
   overflow-y: auto;
   list-style: none;
-  scrollbar-width: thin;
 }
 .dash-cal-agenda h4 {
   margin: 0 0 6px;
@@ -8488,7 +10122,6 @@
   padding: 0;
   overflow-y: auto;
   list-style: none;
-  scrollbar-width: thin;
 }
 .dash-contact-list button {
   display: flex;
@@ -8638,7 +10271,7 @@
   gap: 10px;
   min-height: 0;
 }
-.dash-contacts-app > aside .dash-contact-list {
+.dash-contacts-app > aside .dash-contact-list:not(:empty) {
   flex: 1;
 }
 .dash-contacts-app > section {
@@ -8759,4 +10392,246 @@
   .dash-contact-editor__grid {
     grid-template-columns: 1fr;
   }
+}
+
+/* ---------- the calculator opened (CalculatorDetail.jsx) ---------- */
+.dash-dt-calc {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.dash-dt-calc__tabs {
+  justify-self: start;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.dash-dt-calc__body {
+  display: grid;
+  min-width: 0;
+  container-type: inline-size;
+}
+/* Written on top, pressed at the bottom: the number pad, and next to it the maths keys. */
+.dash-dt-calc .dash-w-calc__numpad {
+  width: 100%;
+  gap: 6px;
+}
+.dash-dt-calc .dash-w-calc__numpad .dash-w-calc__key {
+  height: clamp(40px, 6.4vh, 56px);
+  font-size: 1.25rem;
+}
+.dash-dt-calc .dash-w-calc__keypad {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(58px, 1fr));
+  gap: 6px;
+}
+.dash-dt-calc .dash-w-calc__keypad .dash-w-calc__key {
+  height: 46px;
+  font-size: 1.05rem;
+}
+@container (min-width: 620px) {
+  .dash-dt-calc .dash-w-calc__keys {
+    display: grid;
+    grid-template-rows: auto auto 1fr;
+    grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
+    align-items: start;
+    gap: 12px 20px;
+  }
+  .dash-dt-calc .dash-w-calc__numpad {
+    grid-row: 1 / -1;
+  }
+  .dash-dt-calc .dash-w-calc__style {
+    justify-self: start;
+  }
+}
+.dash-dt-calc .sci-formulas__bar {
+  top: -4px;
+  margin: 0 0 6px;
+  padding: 6px 0 10px;
+  background: var(--bg-primary);
+}
+.dash-dt-calc .dash-w-calc__symbol-grid {
+  grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
+}
+.dash-dt-calc .dash-w-calc__symbol-list {
+  max-height: 380px;
+}
+.dash-dt-calc .dash-w-calc__symbol-grid .dash-w-calc__key {
+  height: 46px;
+  font-size: 1.3rem;
+}
+
+/* ---------- converter (widgetsConvert.jsx) ---------- */
+.dash-w-conv {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+}
+.dash-w-conv :is(select, input, textarea) {
+  width: 100%;
+  min-width: 0;
+  padding: 7px 10px;
+  border: 1px solid var(--dash-line);
+  border-radius: 10px;
+  background: var(--dash-well);
+  color: inherit;
+  font: inherit;
+  text-overflow: ellipsis;
+}
+.dash-w-conv :is(select, input, textarea):focus-visible {
+  border-color: var(--dash-ink);
+  outline: 0;
+}
+.dash-w-conv__pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) auto;
+  align-items: center;
+  gap: 6px;
+}
+.dash-w-conv__pair .dash-tool {
+  grid-row: 1 / span 2;
+  grid-column: 3;
+}
+.dash-w-conv__pair input,
+.dash-w-conv__pair output {
+  font-size: 1.1rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.dash-w-conv__pair output {
+  min-width: 0;
+  padding: 0 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dash-w-conv__all,
+.dash-w-conv__codes {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: 1px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.dash-w-conv__all button {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.88rem;
+  text-align: left;
+  cursor: pointer;
+}
+.dash-w-conv__all button:hover {
+  background: var(--dash-hover);
+}
+.dash-w-conv__all button.is-active {
+  background: var(--dash-well);
+}
+.dash-w-conv__all button.is-active strong {
+  color: var(--dash-ink);
+}
+.dash-w-conv__all span {
+  overflow: hidden;
+  color: var(--dash-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dash-w-conv__all strong {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.dash-w-conv__read {
+  display: flex;
+  gap: 6px;
+}
+.dash-w-conv__read input[type="color"] {
+  flex: none;
+  width: 44px;
+  height: auto;
+  padding: 4px;
+  cursor: pointer;
+}
+.dash-w-conv__way {
+  align-self: start;
+}
+.dash-w-conv__text {
+  resize: vertical;
+}
+.dash-w-conv__codes li {
+  display: grid;
+  grid-template-columns: minmax(90px, 9em) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 2px;
+  font-size: 0.86rem;
+}
+.dash-w-conv__codes span {
+  color: var(--dash-muted);
+}
+/* One per row: they stay in the background until pointed at. */
+.dash-w-conv__codes .dash-button {
+  border-color: transparent;
+  background: none;
+  color: var(--dash-muted);
+}
+.dash-w-conv__codes .dash-button:hover {
+  background: var(--dash-hover);
+  color: inherit;
+}
+.dash-w-conv__codes code {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dash-w-conv__tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.dash-w-conv--detail {
+  gap: 14px;
+}
+.dash-w-conv--detail > select {
+  max-width: 280px;
+}
+.dash-w-conv--detail .dash-w-conv__pair {
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--dash-well);
+}
+.dash-w-conv--detail .dash-w-conv__pair :is(input, output) {
+  font-size: 1.6rem;
+}
+@media (max-width: 600px) {
+  .dash-w-conv--detail .dash-w-conv__pair :is(input, output) {
+    font-size: 1.2rem;
+  }
+  .dash-w-conv--detail .dash-w-conv__pair output {
+    padding-inline: 2px;
+    font-size: 1.05rem;
+  }
+}
+.dash-w-conv--detail .dash-w-conv__all {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 2px 14px;
+}
+.dash-w-conv--detail .dash-w-conv__codes code {
+  max-height: 6em;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
 }

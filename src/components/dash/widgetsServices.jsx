@@ -13,7 +13,7 @@ import { CollectedState, Several, together, useCollected, useWidgetIntegrations 
  * Syncthing. Every one takes several integrations at once.
  */
 
-const bytes = (value, language) => {
+export const bytes = (value, language) => {
   const number = Number(value)
   if (!Number.isFinite(number)) return ''
   const unit = Math.min(4, Math.floor(Math.log(Math.max(1, number)) / Math.log(1024)))
@@ -29,7 +29,7 @@ const FILE_ICONS = [
   [/\.(txt|md|log|csv|json|ya?ml|toml|ini)$/i, 'description'],
   [/\.(js|jsx|ts|py|rs|go|c|cpp|java|sh|html|css)$/i, 'code'],
 ]
-const fileIcon = (item) => (item.dir ? 'folder' : item.type === 'document' ? 'article' : (FILE_ICONS.find(([pattern]) => pattern.test(item.name))?.[1] ?? 'draft'))
+export const fileIcon = (item) => (item.dir ? 'folder' : item.type === 'document' ? 'article' : (FILE_ICONS.find(([pattern]) => pattern.test(item.name))?.[1] ?? 'draft'))
 
 /* ---------- files ---------- */
 

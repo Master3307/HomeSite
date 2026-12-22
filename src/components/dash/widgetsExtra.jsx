@@ -1,355 +1,29 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Empty, LoadError, Loading, Num, fetchJson, useNow, useRemote } from './kit.jsx'
-import { SoftImage } from './widgetsFeeds.jsx'
 import MathGraph, { GRAPH_COLORS } from './MathGraph.jsx'
 import MathView from './MathView.jsx'
 import TeX, { latexOf } from './TeX.jsx'
-import { INPUT_STYLES, KEYPAD, MATH_SYMBOLS, SYMBOL_GROUPS, findSymbols, insertSymbol, nextSlot } from './mathSymbols.js'
+import SymbolPanel from './SymbolPanel.jsx'
+import { INPUT_STYLES, KEYPAD, MATH_SYMBOLS, insertSymbol, nextSlot } from './mathSymbols.js'
 import { analyzeAll } from '../../lib/dashMath.js'
 import { createId, updateWidgetOptions } from '../../lib/dashSettings.js'
 import { faultSpot, useExplosion } from './Explosion.jsx'
 import { useMathLanguage } from './useMathLanguage.js'
 
+const ClassWiz = lazy(() => import('./ClassWiz.jsx'))
+
 /*
- * Small tools without integrations: a timer / stopwatch, how far the day,
+ * Small tools without integrations: how far the day,
  * week, month and year are, exchange rates (frankfurter.dev, the ECB's
- * rates), a calculator and a random cat (thecatapi.com / cataas.com).
+ * rates) and a calculator.
  */
-
-/* ---------- timer and stopwatch ---------- */
-
-const pad = (value) => String(value).padStart(2, '0')
-const clock = (ms) => {
-  const total = Math.max(0, Math.round(ms / 1000))
-  const h = Math.floor(total / 3600)
-  const m = Math.floor((total % 3600) / 60)
-  const s = total % 60
-  return h ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`
-}
-
-/* A soft two-tone chime (no sound file). */
-function chime() {
-  try {
-    const audio = new AudioContext()
-    for (const [index, frequency] of [880, 660, 880].entries()) {
-      const tone = audio.createOscillator()
-      const gain = audio.createGain()
-      tone.frequency.value = frequency
-      gain.gain.setValueAtTime(0.0001, audio.currentTime + index * 0.25)
-      gain.gain.exponentialRampToValueAtTime(0.2, audio.currentTime + index * 0.25 + 0.02)
-      gain.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + index * 0.25 + 0.22)
-      tone.connect(gain).connect(audio.destination)
-      tone.start(audio.currentTime + index * 0.25)
-      tone.stop(audio.currentTime + index * 0.25 + 0.25)
-    }
-    setTimeout(() => audio.close(), 1200)
-  } catch {
-    // no audio here
-  }
-}
-
-/* The running state is this browser's (kept across reloads), not part of the synced settings. */
-function useTimerState(id) {
-  const key = `dash:timer:${id}`
-  const [state, setState] = useState(() => {
-    try {
-      return { startedAt: null, elapsed: 0, length: null, laps: [], ...(JSON.parse(localStorage.getItem(key)) ?? {}) }
-    } catch {
-      return { startedAt: null, elapsed: 0, length: null, laps: [] }
-    }
-  })
-  const save = (patch) =>
-    setState((current) => {
-      const next = { ...current, ...(typeof patch === 'function' ? patch(current) : patch) }
-      try {
-        localStorage.setItem(key, JSON.stringify(next))
-      } catch {
-        // storage blocked: this visit only
-      }
-      return next
-    })
-  return [state, save]
-}
-
-/* Typed digits ("130") -> ms, the way a clock app reads them: the last two are seconds, then minutes, then hours. */
-const digitsToMs = (digits) => {
-  const padded = digits.padStart(6, '0').slice(-6)
-  return (Number(padded.slice(0, 2)) * 3600 + Number(padded.slice(2, 4)) * 60 + Number(padded.slice(4, 6))) * 1000
-}
-const msToDigits = (ms) => {
-  const total = Math.round(ms / 1000)
-  const text = `${pad(Math.floor(total / 3600))}${pad(Math.floor((total % 3600) / 60))}${pad(total % 60)}`
-  return text.replace(/^0+/, '')
-}
-/* "5m", "1h30", "90s", "25", "1:30:00": a preset to ms (null if it can't be read). */
-function presetToMs(text) {
-  const clean = String(text ?? '').trim().toLowerCase()
-  if (/^\d+$/.test(clean)) return Number(clean) * 60_000
-  const colon = /^(\d+):(\d{1,2})(?::(\d{1,2}))?$/.exec(clean)
-  if (colon) return colon[3] !== undefined ? (Number(colon[1]) * 3600 + Number(colon[2]) * 60 + Number(colon[3])) * 1000 : (Number(colon[1]) * 60 + Number(colon[2])) * 1000
-  const parts = [...clean.matchAll(/(\d+(?:\.\d+)?)\s*(h|m|s)?/g)]
-  if (!parts.length) return null
-  let total = 0
-  for (const [, value, unit] of parts) total += Number(value) * (unit === 'h' ? 3_600_000 : unit === 's' ? 1000 : 60_000)
-  return total > 0 ? total : null
-}
-const presetLabel = (ms) => {
-  const total = Math.round(ms / 1000)
-  const h = Math.floor(total / 3600)
-  const m = Math.floor((total % 3600) / 60)
-  const sec = total % 60
-  return [h ? `${h}h` : '', m ? `${m}m` : '', sec ? `${sec}s` : ''].filter(Boolean).join(' ') || '0s'
-}
-const DEFAULT_PRESETS = ['1m', '5m', '10m', '15m', '25m', '1h']
-
-/* A countdown ring around the time. */
-function Ring({ progress, done, children }) {
-  const r = 46
-  const length = 2 * Math.PI * r
-  return (
-    <div className={`dash-timer-ring${done ? ' is-done' : ''}`}>
-      <svg viewBox="0 0 100 100" aria-hidden="true">
-        <circle r={r} cx="50" cy="50" className="dash-timer-ring__track" />
-        <circle r={r} cx="50" cy="50" className="dash-timer-ring__fill" strokeDasharray={length} strokeDashoffset={length * (1 - Math.max(0, Math.min(1, progress)))} />
-      </svg>
-      <div className="dash-timer-ring__inner">{children}</div>
-    </div>
-  )
-}
-
-function TimerMode({ widget, state, save }) {
-  const { t } = useTranslation('dash')
-  const { sound = true, minutes = 25 } = widget.options
-  const presets = Array.isArray(widget.options.presets) && widget.options.presets.length ? widget.options.presets : DEFAULT_PRESETS
-  const running = state.startedAt !== null
-  useNow(running ? 200 : 60_000)
-  const length = state.length ?? Math.max(1, Math.min(24 * 60, Number(minutes) || 25)) * 60_000
-  const elapsed = state.elapsed + (running ? Date.now() - state.startedAt : 0)
-  const left = length - elapsed
-  const started = running || state.elapsed > 0
-  const done = started && left <= 0
-  const [digits, setDigits] = useState(() => msToDigits(length))
-  // Time's up: the chime, a few times (until it's stopped).
-  const rings = useRef(0)
-  useEffect(() => {
-    if (!done || !running || !sound) {
-      rings.current = 0
-      return undefined
-    }
-    if (rings.current === 0) {
-      chime()
-      rings.current = 1
-    }
-    const timer = setInterval(() => {
-      if (rings.current >= 4) return clearInterval(timer)
-      chime()
-      rings.current += 1
-    }, 3000)
-    return () => clearInterval(timer)
-  }, [done, running, sound])
-  const start = (ms) => save({ length: ms, elapsed: 0, startedAt: Date.now() })
-  const typed = (digit) => setDigits((current) => (current + digit).replace(/^0+/, '').slice(-6))
-  if (!started) {
-    const value = digits.padStart(6, '0')
-    const ms = digitsToMs(digits)
-    return (
-      <div
-        className="dash-timer-set"
-        tabIndex={0}
-        aria-label={t('widgets.timer.setLabel')}
-        onKeyDown={(event) => {
-          if (/^[0-9]$/.test(event.key)) typed(event.key)
-          else if (event.key === 'Backspace') setDigits((current) => current.slice(0, -1))
-          else if (event.key === 'Enter' && ms) start(ms)
-          else return
-          event.preventDefault()
-        }}
-      >
-        <p className={`dash-timer-set__display${digits ? ' has-value' : ''}`} aria-live="polite">
-          {[
-            [value.slice(0, 2), 'h'],
-            [value.slice(2, 4), 'm'],
-            [value.slice(4, 6), 's'],
-          ].map(([part, unit], index) => (
-            <span key={unit} className={digits.length > (2 - index) * 2 ? 'is-set' : ''}>
-              {part}
-              <small>{unit}</small>
-            </span>
-          ))}
-        </p>
-        <div className="dash-timer-set__keys">
-          {['1', '2', '3', '4', '5', '6', '7', '8', '9', '00', '0'].map((key) => (
-            <button key={key} type="button" onClick={() => (key === '00' ? (typed('0'), typed('0')) : typed(key))}>
-              {key}
-            </button>
-          ))}
-          <button type="button" onClick={() => setDigits((current) => current.slice(0, -1))} aria-label={t('widgets.timer.backspace')}>
-            <span className="material-symbols-outlined">backspace</span>
-          </button>
-        </div>
-        <div className="dash-timer-set__presets">
-          {presets.map((preset) => {
-            const presetMs = presetToMs(preset)
-            if (!presetMs) return null
-            return (
-              <span key={preset} className="dash-timer-preset">
-                <button type="button" className="dash-chip-button" onClick={() => start(presetMs)} title={t('widgets.timer.startPreset', { time: presetLabel(presetMs) })}>
-                  {presetLabel(presetMs)}
-                </button>
-                <button type="button" className="dash-timer-preset__remove" onClick={() => updateWidgetOptions(widget.id, { presets: presets.filter((entry) => entry !== preset) })} aria-label={t('widgets.timer.removePreset', { time: presetLabel(presetMs) })} title={t('widgets.timer.removePreset', { time: presetLabel(presetMs) })}>
-                  <span className="material-symbols-outlined" aria-hidden="true">
-                    close
-                  </span>
-                </button>
-              </span>
-            )
-          })}
-          {ms > 0 && !presets.some((preset) => presetToMs(preset) === ms) && presets.length < 12 && (
-            <button type="button" className="dash-chip-button dash-chip-button--add" onClick={() => updateWidgetOptions(widget.id, { presets: [...presets, presetLabel(ms).replace(/ /g, '')] })} title={t('widgets.timer.savePreset')}>
-              <span className="material-symbols-outlined" aria-hidden="true">
-                add
-              </span>
-              {presetLabel(ms)}
-            </button>
-          )}
-        </div>
-        <button type="button" className="dash-button dash-timer-set__go" disabled={!ms} onClick={() => start(ms)}>
-          <span className="material-symbols-outlined" aria-hidden="true">
-            play_arrow
-          </span>
-          {t('widgets.timer.start')}
-        </button>
-      </div>
-    )
-  }
-  return (
-    <div className={`dash-timer-run${done ? ' is-done' : ''}`}>
-      <Ring progress={done ? 1 : elapsed / length} done={done}>
-        <p className="dash-timer-run__time" aria-live="off">
-          {done && '−'}
-          <Num>{clock(done ? -left : Math.ceil(Math.max(0, left) / 1000) * 1000)}</Num>
-        </p>
-        <small>{done ? t('widgets.timer.up') : presetLabel(length)}</small>
-      </Ring>
-      <div className="dash-row dash-timer-run__buttons">
-        {done ? (
-          <button type="button" className="dash-button dash-button--small" onClick={() => save({ startedAt: null, elapsed: 0 })}>
-            <span className="material-symbols-outlined" aria-hidden="true">
-              stop
-            </span>
-            {t('widgets.timer.stop')}
-          </button>
-        ) : (
-          <>
-            <button type="button" className="dash-button dash-button--small" onClick={() => save(running ? { startedAt: null, elapsed } : { startedAt: Date.now() })}>
-              <span className="material-symbols-outlined" aria-hidden="true">
-                {running ? 'pause' : 'play_arrow'}
-              </span>
-              {running ? t('widgets.timer.pause') : t('widgets.timer.resume')}
-            </button>
-            <button type="button" className="dash-button dash-button--quiet dash-button--small" onClick={() => save({ length: length + 60_000 })} title={t('widgets.timer.addMinute')}>
-              +1:00
-            </button>
-          </>
-        )}
-        <button type="button" className="dash-button dash-button--quiet dash-button--small" onClick={() => save({ startedAt: null, elapsed: 0 })} title={t('widgets.timer.reset')} aria-label={t('widgets.timer.reset')}>
-          <span className="material-symbols-outlined" aria-hidden="true">
-            restart_alt
-          </span>
-        </button>
-      </div>
-    </div>
-  )
-}
-
-const stopwatchText = (ms) => {
-  const total = Math.max(0, ms)
-  const hundredths = Math.floor((total % 1000) / 10)
-  return `${clock(total)}.${pad(hundredths)}`
-}
-
-function StopwatchMode({ state, save }) {
-  const { t } = useTranslation('dash')
-  const running = state.startedAt !== null
-  useNow(running ? 50 : 60_000)
-  const elapsed = state.elapsed + (running ? Date.now() - state.startedAt : 0)
-  const laps = Array.isArray(state.laps) ? state.laps : []
-  const splits = laps.map((at, index) => at - (laps[index - 1] ?? 0))
-  const fastest = splits.length > 1 ? Math.min(...splits) : null
-  const slowest = splits.length > 1 ? Math.max(...splits) : null
-  return (
-    <div className="dash-stopwatch">
-      <p className="dash-stopwatch__time" aria-live="off">
-        {stopwatchText(elapsed)}
-      </p>
-      <div className="dash-row dash-timer-run__buttons">
-        <button type="button" className="dash-button dash-button--small" onClick={() => save(running ? { startedAt: null, elapsed } : { startedAt: Date.now() })}>
-          <span className="material-symbols-outlined" aria-hidden="true">
-            {running ? 'pause' : 'play_arrow'}
-          </span>
-          {running ? t('widgets.timer.pause') : elapsed ? t('widgets.timer.resume') : t('widgets.timer.start')}
-        </button>
-        {running ? (
-          <button type="button" className="dash-button dash-button--quiet dash-button--small" onClick={() => save({ laps: [...laps, elapsed].slice(-99) })}>
-            <span className="material-symbols-outlined" aria-hidden="true">
-              flag
-            </span>
-            {t('widgets.timer.lap')}
-          </button>
-        ) : (
-          <button type="button" className="dash-button dash-button--quiet dash-button--small" disabled={!elapsed} onClick={() => save({ startedAt: null, elapsed: 0, laps: [] })}>
-            <span className="material-symbols-outlined" aria-hidden="true">
-              restart_alt
-            </span>
-            {t('widgets.timer.reset')}
-          </button>
-        )}
-      </div>
-      {laps.length > 0 && (
-        <ol className="dash-stopwatch__laps" reversed>
-          {[...laps]
-            .map((at, index) => ({ at, index, split: splits[index] }))
-            .reverse()
-            .map((lap) => (
-              <li key={lap.index} className={lap.split === fastest ? 'is-fast' : lap.split === slowest ? 'is-slow' : ''}>
-                <span>{t('widgets.timer.lapN', { n: lap.index + 1 })}</span>
-                <span>{stopwatchText(lap.split)}</span>
-                <span>{stopwatchText(lap.at)}</span>
-              </li>
-            ))}
-        </ol>
-      )}
-    </div>
-  )
-}
-
-/* Timer (set it like a clock app: type the time, or a preset) and stopwatch (laps), switchable in the widget. */
-function TimerView({ widget }) {
-  const { t } = useTranslation('dash')
-  const [state, save] = useTimerState(widget.id)
-  const mode = state.mode ?? widget.options.mode ?? 'timer'
-  const idle = state.startedAt === null && !state.elapsed
-  return (
-    <div className="dash-w-timer">
-      {(idle || mode === 'stopwatch') && (
-        <div className="dash-segment dash-segment--small dash-w-timer__modes" role="tablist" aria-label={t('widgets.timer.name')}>
-          {['timer', 'stopwatch'].map((id) => (
-            <button key={id} type="button" role="tab" aria-selected={mode === id} className={mode === id ? 'is-active' : ''} disabled={!idle && mode !== id} onClick={() => save({ mode: id })}>
-              {t(`fields.choices.${id}`)}
-            </button>
-          ))}
-        </div>
-      )}
-      {mode === 'stopwatch' ? <StopwatchMode state={state} save={save} /> : <TimerMode widget={widget} state={state} save={save} />}
-    </div>
-  )
-}
 
 /* ---------- how far along ---------- */
 
-function spans(now, weekStart) {
+/* `own`: a period of one's own, { ownFrom, ownTo } as YYYY-MM-DD, both days included. */
+export function spans(now, weekStart, own = {}) {
   const day = new Date(now.getFullYear(), now.getMonth(), now.getDate())
   const shift = (now.getDay() - weekStart + 7) % 7
   const week = new Date(day.getFullYear(), day.getMonth(), day.getDate() - shift)
@@ -358,26 +32,35 @@ function spans(now, weekStart) {
     week: [week, new Date(week.getFullYear(), week.getMonth(), week.getDate() + 7)],
     month: [new Date(now.getFullYear(), now.getMonth(), 1), new Date(now.getFullYear(), now.getMonth() + 1, 1)],
     year: [new Date(now.getFullYear(), 0, 1), new Date(now.getFullYear() + 1, 0, 1)],
+    ...(own.ownFrom && own.ownTo >= own.ownFrom && { own: [new Date(`${own.ownFrom}T00:00`), new Date(new Date(`${own.ownTo}T00:00`).setHours(24))] }),
   }
+}
+export const share = (now, [from, to]) => Math.max(0, Math.min(100, ((now - from) / (to - from)) * 100))
+
+/* A step for every hour, day or month, as far as there's room for them. */
+function steps(key, [from, to]) {
+  const days = Math.round((to - from) / 86_400_000)
+  return { day: 24, week: 7, year: 12 }[key] ?? (days <= 62 ? days : 40)
 }
 
 function ProgressView({ widget }) {
   const { t } = useTranslation('dash')
   const now = useNow(60_000)
   const { day = true, week = true, month = true, year = true, decimals = 0 } = widget.options
-  const all = spans(now, widget.options.weekStart === 'sunday' ? 0 : 1)
-  const shown = Object.entries({ day, week, month, year }).filter(([, on]) => on)
+  const all = spans(now, widget.options.weekStart === 'sunday' ? 0 : 1, widget.options)
+  const shown = Object.entries({ day, week, month, year, own: Boolean(all.own) }).filter(([, on]) => on)
   if (!shown.length) return <Empty icon="hourglass_top">{t('widgets.progress.none')}</Empty>
   return (
     <ul className="dash-meters">
       {shown.map(([key]) => {
-        const [from, to] = all[key]
-        const value = ((now - from) / (to - from)) * 100
+        const value = share(now, all[key])
+        const label = (key === 'own' && widget.options.ownLabel) || t(`widgets.progress.${key}`)
+        const count = widget.options.look === 'steps' ? steps(key, all[key]) : 0
         return (
           <li key={key} className="dash-meter">
-            <span className="dash-meter__label">{t(`widgets.progress.${key}`)}</span>
-            <span className="dash-meter__bar" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(value)} aria-label={t(`widgets.progress.${key}`)}>
-              <span style={{ width: `${value}%` }} />
+            <span className="dash-meter__label">{label}</span>
+            <span className={count ? 'dash-meter__steps' : 'dash-meter__bar'} role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(value)} aria-label={label}>
+              {count ? Array.from({ length: count }, (_, step) => <i key={step} style={{ '--on': `${Math.max(0, Math.min(1, (value / 100) * count - step)) * 100}%` }} />) : <span style={{ width: `${value}%` }} />}
             </span>
             <strong>
               <Num>{`${value.toFixed(Math.max(0, Math.min(2, Number(decimals) || 0)))}%`}</Num>
@@ -487,88 +170,6 @@ async function copyText(text) {
   }
 }
 
-/* The full catalog (symbolCatalog.js): loaded the first time the symbol search opens. */
-let catalogModule = null
-const loadCatalog = () => import('./symbolCatalog.js').then((module) => (catalogModule = module))
-
-function SymbolPanel({ style, onPick, onClose, wordsOf }) {
-  const { t } = useTranslation('dash')
-  const [query, setQuery] = useState('')
-  const [catalog, setCatalog] = useState(catalogModule)
-  useEffect(() => {
-    if (!catalog) loadCatalog().then(setCatalog)
-  }, [catalog])
-  const basics = findSymbols(query, wordsOf)
-  const more = catalog ? catalog.searchCatalog(query) : []
-  // The building blocks win: the catalog's copies of them aren't shown twice.
-  const taken = new Set(basics.map((symbol) => symbol[style]))
-  const extra = more.filter((symbol) => !taken.has(symbol[style]))
-  const first = basics[0] ?? extra[0]
-  const searchRef = useRef(null)
-  useEffect(() => searchRef.current?.focus({ preventScroll: true }), [])
-  const key = (symbol, name) => (
-    <button key={symbol.id} type="button" className="dash-w-calc__key" onMouseDown={(event) => event.preventDefault()} onClick={() => onPick(symbol)} title={`${name} · ${String(symbol[style]).replace('§', '…')}`}>
-      {symbol.show}
-    </button>
-  )
-  return (
-    <div className="dash-w-calc__symbols" role="dialog" aria-label={t('widgets.calculator.symbols')}>
-      <div className="dash-w-calc__symbols-head">
-        <span className="material-symbols-outlined" aria-hidden="true">
-          search
-        </span>
-        <input
-          ref={searchRef}
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === 'Escape') {
-              event.preventDefault()
-              event.stopPropagation()
-              onClose()
-            } else if (event.key === 'Enter' && first) {
-              event.preventDefault()
-              onPick(first)
-            }
-          }}
-          placeholder={t('widgets.calculator.symbolSearch')}
-          aria-label={t('widgets.calculator.symbolSearch')}
-          spellCheck={false}
-        />
-        <small className="dash-muted">{catalog ? basics.length + extra.length : ''}</small>
-        <button type="button" className="dash-tool" onClick={onClose} aria-label={t('settings.close')}>
-          <span className="material-symbols-outlined" aria-hidden="true">
-            close
-          </span>
-        </button>
-      </div>
-      {!first && catalog && <p className="dash-muted">{t('widgets.calculator.noSymbols')}</p>}
-      {SYMBOL_GROUPS.map((group) => {
-        const list = basics.filter((symbol) => symbol.group === group)
-        if (!list.length) return null
-        return (
-          <section key={group}>
-            <h4>{t(`widgets.calculator.groups.${group}`)}</h4>
-            <div className="dash-w-calc__symbol-grid">{list.map((symbol) => key(symbol, wordsOf(symbol.id).split(',').slice(0, 3).join(',')))}</div>
-          </section>
-        )
-      })}
-      {!catalog && <Loading lines={2} />}
-      {catalog &&
-        catalog.CATALOG_GROUPS.map((group) => {
-          const list = extra.filter((symbol) => symbol.group === group)
-          if (!list.length) return null
-          return (
-            <section key={group}>
-              <h4>{t(`widgets.calculator.groups.${group}`)}</h4>
-              <div className="dash-w-calc__symbol-grid">{list.map((symbol) => key(symbol, symbol.names.split(',').slice(0, 2).join(',')))}</div>
-            </section>
-          )
-        })}
-    </div>
-  )
-}
-
 function CalcResult({ result, extra, copied, onCopy }) {
   const { t } = useTranslation('dash')
   if (!result) return null
@@ -617,9 +218,19 @@ const EMULATOR_KEYS = [
 ]
 const KEYBOARD = { '*': '×', '/': '÷', '-': '−', x: '×', X: '×', ',': '.' }
 
-function CalcEmulator({ widget, angle, digits }) {
+/** The calculator to press keys on: a full scientific one (ClassWiz.jsx), or a simple one in three looks. */
+function CalcEmulator(props) {
+  const look = props.widget.options.emulatorLook
+  if (['modern', 'classic', 'dark'].includes(look)) return <SimpleEmulator {...props} look={look} />
+  return (
+    <Suspense fallback={<Loading lines={6} />}>
+      <ClassWiz id={props.widget.id} onOpen={() => window.dispatchEvent(new CustomEvent('dash:open-widget', { detail: props.widget.id }))} />
+    </Suspense>
+  )
+}
+
+function SimpleEmulator({ widget, angle, digits, look }) {
   const { t, i18n } = useTranslation('dash')
-  const look = ['classic', 'dark'].includes(widget.options.emulatorLook) ? widget.options.emulatorLook : 'modern'
   const storeKey = `dash:calc-emu:${widget.id}`
   const [state, setState] = useState(() => {
     try {
@@ -637,6 +248,7 @@ function CalcEmulator({ widget, angle, digits }) {
     }
   }
   const [mode, setMode] = useState(angle)
+  const [symbols, setSymbols] = useState(false)
   const evaluate = (expr) => {
     const open = (expr.match(/\(/g) ?? []).length - (expr.match(/\)/g) ?? []).length
     const closed = expr + ')'.repeat(Math.max(0, open))
@@ -654,7 +266,7 @@ function CalcEmulator({ widget, angle, digits }) {
   const press = (input, kind) => {
     if (input === ':angle') return setMode((current) => (current === 'deg' ? 'rad' : 'deg'))
     if (input === ':clear') return save({ ...state, expr: '', shown: '0', done: false, error: false })
-    if (input === ':back') return save({ ...state, expr: state.done ? '' : state.expr.replace(/(?:sin\(|cos\(|tan\(|ln\(|log\(|√\(|×10\^|\^\(−1\)|Ans|.)$/u, ''), done: false, error: false })
+    if (input === ':back') return save({ ...state, expr: state.done ? '' : state.expr.replace(/(?:[a-zA-Z]+\d*\(|[√∛]\(|×10\^|\^\(−1\)|Ans| (?:mod|[a-zA-Z]+) ?| .|.)$/u, ''), done: false, error: false })
     if (input === ':equals') return state.expr ? save(evaluate(state.expr)) : undefined
     // After a result: an operator goes on with it (Ans), anything else starts over.
     let expr = state.done ? (kind === 'op' || ['^', '²', '%', '^(−1)'].includes(input) ? 'Ans' : '') : state.expr
@@ -662,10 +274,12 @@ function CalcEmulator({ widget, angle, digits }) {
     expr += input
     save({ ...state, expr, done: false, error: false })
   }
+  // From the symbol browser: what comes before the cursor's place (the open bracket is closed by "=").
+  const pick = (symbol) => press(symbol.unicode.split('§')[0].trimEnd() || symbol.unicode, symbol.group === 'operators' || ['^(', '²', '³', '!', '°'].includes(symbol.unicode.split('§')[0]) ? 'op' : 'fn')
   const pressRef = useRef(press)
   pressRef.current = press
   const onKeyDown = (event) => {
-    if (event.ctrlKey || event.metaKey || event.altKey) return
+    if (event.ctrlKey || event.metaKey || event.altKey || event.target.closest('.dash-w-calc__symbols')) return
     const key = event.key
     let input = null
     let kind = 'num'
@@ -688,9 +302,17 @@ function CalcEmulator({ widget, angle, digits }) {
           <span>{mode.toUpperCase()}</span>
           {state.done && !state.error && <span>=</span>}
         </span>
+        <button type="button" className="dash-emu__symbols" aria-pressed={symbols} onMouseDown={(event) => event.preventDefault()} onClick={() => setSymbols(!symbols)} aria-label={t('widgets.calculator.symbols')} title={t('widgets.calculator.symbols')}>
+          <span className="material-symbols-outlined" aria-hidden="true">
+            function
+          </span>
+        </button>
         <span className="dash-emu__expr">{state.expr || ' '}</span>
         <span className={`dash-emu__result${state.error ? ' is-error' : ''}`}>{state.done ? state.shown : state.expr ? ' ' : '0'}</span>
       </div>
+      {symbols ? (
+        <SymbolPanel style="unicode" onPick={pick} onClose={() => setSymbols(false)} />
+      ) : (
       <div className="dash-emu__keys">
         {EMULATOR_KEYS.map(([label, input, kind]) => (
           <button key={label} type="button" className={`dash-emu__key dash-emu__key--${kind}`} onMouseDown={(event) => event.preventDefault()} onClick={() => press(input, kind)} aria-label={label === 'angle' ? t('widgets.calculator.angleSwitch', { mode: mode.toUpperCase() }) : label}>
@@ -698,27 +320,41 @@ function CalcEmulator({ widget, angle, digits }) {
           </button>
         ))}
       </div>
+      )}
     </div>
   )
 }
 
 /* A classic number pad for the lines view (keypad "numbers" / "both"). */
-const NUMBER_KEYS = ['7', '8', '9', '÷', '4', '5', '6', '×', '1', '2', '3', '−', '0', '.', '=', '+']
+const NUMBER_KEYS = ['C', '(', ')', '÷', '7', '8', '9', '×', '4', '5', '6', '−', '1', '2', '3', '+', '0', '.', '⌫', '=']
 
-function CalculatorView({ widget }) {
+function CalculatorView({ widget, detail = false }) {
   const { t, i18n } = useTranslation('dash')
   const options = widget.options
   const angle = options.angle === 'deg' ? 'deg' : 'rad'
   const digits = Math.max(3, Math.min(15, Number(options.digits) || 10))
   const style = INPUT_STYLES.includes(options.input) ? options.input : 'plain'
   const layout = ['tabs', 'split', 'calc', 'emulator'].includes(options.layout) ? options.layout : 'auto'
-  // The keypad: maths keys, a number pad, both, or none (older settings: true / false).
-  const keypad = options.keypad === false ? 'off' : ['math', 'numbers', 'both', 'off'].includes(options.keypad) ? options.keypad : 'math'
+  // Maths keys on or off (older settings: true / false, "numbers", "both") and the basic buttons.
+  const mathKeys = ![false, 'off', 'numbers'].includes(options.keypad)
+  const basicKeys = options.basicKeys !== false
+  // The scientific calculator is a switch away; the opened details have it as a tab of their own.
+  const scientific = !detail && options.scientific !== false && layout !== 'emulator'
   const size = ['small', 'medium', 'large', 'huge'].includes(options.size) ? options.size : 'auto'
   const preview = ['always', 'off'].includes(options.preview) ? options.preview : 'auto'
   const [lines, setLines] = useLines(widget)
   const math = useMathLanguage()
-  const [tab, setTab] = useState('calc')
+  const viewKey = `dash:calc-view:${widget.id}`
+  const [tab, setTabState] = useState(() => (scientific && localStorage.getItem(viewKey) === 'scientific' ? 'scientific' : 'calc'))
+  const setTab = (next) => {
+    setTabState(next)
+    try {
+      if (next === 'scientific') localStorage.setItem(viewKey, next)
+      else localStorage.removeItem(viewKey)
+    } catch {
+      // this visit only
+    }
+  }
   const [symbols, setSymbols] = useState(false)
   const [copied, setCopied] = useState(null)
   const [tall, setTall] = useState(false)
@@ -781,8 +417,9 @@ function CalculatorView({ widget }) {
   const split = layout === 'split' || (layout === 'auto' && tall && graphLines.length > 0)
   // keeps the hooks above in the same order; the emulator is a view of its own
   const showTabs = !split && layout !== 'calc'
-  const showLines = split || layout === 'calc' || tab === 'calc'
-  const showGraph = layout !== 'calc' && (split || tab === 'graph')
+  const pressing = scientific && tab === 'scientific'
+  const showLines = !pressing && (split || layout === 'calc' || tab === 'calc')
+  const showGraph = !pressing && layout !== 'calc' && (split || tab === 'graph')
 
   useEffect(() => {
     if (!focusNext.current) return
@@ -834,6 +471,17 @@ function CalculatorView({ widget }) {
 
   // The number pad: characters go in at the cursor, = goes on to a new line (like Enter).
   const padPress = (key) => {
+    if (key === 'C' || key === '⌫') {
+      const line = lines.find((entry) => entry.id === lastFocus.current.id) ?? lines.at(-1)
+      const known = line.id === lastFocus.current.id
+      const start = known ? lastFocus.current.start : line.text.length
+      const end = known ? lastFocus.current.end : line.text.length
+      const from = key === 'C' ? 0 : start === end ? Math.max(0, start - 1) : start
+      setText(line.id, key === 'C' ? '' : line.text.slice(0, from) + line.text.slice(end))
+      lastFocus.current = { id: line.id, start: from, end: from }
+      focusNext.current = { id: line.id, at: from }
+      return
+    }
     if (key === '=') {
       const id = lastFocus.current.id && lines.some((line) => line.id === lastFocus.current.id) ? lastFocus.current.id : lines.at(-1).id
       const index = lines.findIndex((line) => line.id === id)
@@ -883,26 +531,29 @@ function CalculatorView({ widget }) {
 
   if (layout === 'emulator') return <CalcEmulator widget={widget} angle={angle} digits={digits} />
   return (
-    <div ref={rootRef} className={`dash-w-calc dash-w-calc--${size}${split ? ' is-split' : ''}`}>
-      {showTabs && (
+    <div ref={rootRef} className={`dash-w-calc dash-w-calc--${size}${basicKeys ? ' has-basic' : ''}${tall || detail ? '' : ' is-low'}${split && !pressing ? ' is-split' : ''}`}>
+      {(showTabs || scientific) && (
         <div className="dash-w-calc__bar">
           <div className="dash-segment dash-w-calc__tabs" role="tablist" aria-label={t('widgets.calculator.view')}>
-            {['calc', 'graph'].map((name) => (
-              <button key={name} type="button" role="tab" aria-selected={tab === name} className={tab === name ? 'is-active' : ''} onClick={() => setTab(name)}>
+            {['calc', ...(showTabs ? ['graph'] : []), ...(scientific ? ['scientific'] : [])].map((name) => (
+              <button key={name} type="button" role="tab" aria-selected={tab === name} className={tab === name ? 'is-active' : ''} onClick={() => setTab(name)} aria-label={t(`widgets.calculator.${name}`)} title={t(`widgets.calculator.${name}`)}>
                 <span className="material-symbols-outlined" aria-hidden="true">
-                  {name === 'calc' ? 'calculate' : 'show_chart'}
+                  {{ calc: 'calculate', graph: 'show_chart', scientific: 'dialpad' }[name]}
                 </span>
-                {t(`widgets.calculator.${name}`)}
+                <span className="dash-w-calc__tab-name">{t(`widgets.calculator.${name === 'scientific' ? 'scientificShort' : name}`)}</span>
                 {name === 'graph' && graphLines.length > 0 && <span className="dash-w-calc__count">{graphLines.length}</span>}
               </button>
             ))}
           </div>
-          <span className="dash-w-calc__angle" title={t('fields.angle')}>
-            {angle.toUpperCase()}
-          </span>
+          {!pressing && (
+            <span className="dash-w-calc__angle" title={t('fields.angle')}>
+              {angle.toUpperCase()}
+            </span>
+          )}
         </div>
       )}
-      <div className="dash-w-calc__work">
+      {pressing && <CalcEmulator widget={widget} angle={angle} digits={digits} />}
+      <div className="dash-w-calc__work" hidden={pressing}>
       {showLines && (
         <ol className="dash-w-calc__lines">
           {lines.map((line, index) => {
@@ -989,20 +640,20 @@ function CalculatorView({ widget }) {
           )}
         </ol>
       )}
-      {keypad !== 'off' && showLines && (
+      {(mathKeys || basicKeys) && showLines && (
         <div className="dash-w-calc__keys">
-          {(keypad === 'numbers' || keypad === 'both') && (
+          {basicKeys && (
             <div className="dash-w-calc__numpad" role="toolbar" aria-label={t('widgets.calculator.numpad')}>
               {NUMBER_KEYS.map((key) => (
-                <button key={key} type="button" className={`dash-w-calc__key${/[0-9.]/.test(key) ? ' is-digit' : key === '=' ? ' is-equals' : ' is-op'}`} onMouseDown={(event) => event.preventDefault()} onClick={() => padPress(key)}>
+                <button key={key} type="button" className={`dash-w-calc__key${/[0-9.]/.test(key) ? ' is-digit' : key === '=' ? ' is-equals' : ' is-op'}`} aria-label={key === 'C' ? t('widgets.calculator.clear') : key === '⌫' ? t('widgets.calculator.backspace') : undefined} onMouseDown={(event) => event.preventDefault()} onClick={() => padPress(key)}>
                   {key}
                 </button>
               ))}
             </div>
           )}
-          {keypad !== 'numbers' && (
+          {mathKeys && (
           <div className="dash-w-calc__keypad" role="toolbar" aria-label={t('widgets.calculator.keypad')}>
-            {KEYPAD.map((id) => {
+            {KEYPAD.filter((id) => !basicKeys || !['paren', 'times', 'div', 'eq'].includes(id)).map((id) => {
               const symbol = MATH_SYMBOLS.find((entry) => entry.id === id)
               return (
                 <button key={id} type="button" className="dash-w-calc__key" onMouseDown={(event) => event.preventDefault()} onClick={() => insert(symbol)} title={symbol[style].replace('§', '…')}>
@@ -1010,12 +661,17 @@ function CalculatorView({ widget }) {
                 </button>
               )
             })}
+          </div>
+          )}
+          {detail ? (
+            <SymbolPanel style={style} onPick={insert} />
+          ) : (
             <button type="button" className={`dash-w-calc__key dash-w-calc__key--more${symbols ? ' is-active' : ''}`} onMouseDown={(event) => event.preventDefault()} onClick={() => setSymbols(!symbols)} aria-expanded={symbols} title={t('widgets.calculator.symbols')}>
               <span className="material-symbols-outlined" aria-hidden="true">
                 function
               </span>
+              {t('widgets.calculator.symbolsShort')}
             </button>
-          </div>
           )}
           <div className="dash-segment dash-w-calc__style" role="radiogroup" aria-label={t('fields.input')}>
             {INPUT_STYLES.map((name) => (
@@ -1026,9 +682,8 @@ function CalculatorView({ widget }) {
           </div>
         </div>
       )}
-      {symbols && showLines && (
+      {symbols && showLines && !detail && (
         <SymbolPanel
-          wordsOf={math.wordsOf}
           style={style}
           onPick={insert}
           onClose={() => {
@@ -1049,29 +704,4 @@ function CalculatorView({ widget }) {
   )
 }
 
-/* ---------- a random cat ---------- */
-
-function CatView({ widget }) {
-  const { t } = useTranslation('dash')
-  const source = widget.options.source === 'cataas' ? 'cataas' : 'thecatapi'
-  const { data, error, reload } = useRemote(
-    `cat:${widget.id}:${source}`,
-    async (signal) => {
-      if (source === 'cataas') {
-        const json = await fetchJson('https://cataas.com/cat?json=true', { signal })
-        return { url: /^https:\/\/cataas\.com\//.test(json.url) ? json.url : `https://cataas.com/cat/${json.id}` }
-      }
-      const [json] = await fetchJson('https://api.thecatapi.com/v1/images/search', { signal })
-      return { url: json?.url }
-    },
-    { refresh: Math.max(1, Number(widget.options.refresh) || 60) * 60 },
-  )
-  if (!data) return error ? <LoadError error={error} onRetry={reload} /> : <Loading lines={3} />
-  return (
-    <button type="button" className="dash-w-cat" onClick={reload} title={t('widgets.cat.another')}>
-      <SoftImage className={`dash-w-image dash-w-image--${widget.options.fit === 'contain' ? 'contain' : 'cover'}`} src={data.url} alt={t('widgets.cat.alt')} />
-    </button>
-  )
-}
-
-export const EXTRA_VIEWS = { TimerView, ProgressView, ExchangeView, CalculatorView, CatView }
+export const EXTRA_VIEWS = { ProgressView, ExchangeView, CalculatorView }

@@ -2,16 +2,16 @@ import { Suspense, lazy, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { BASIC_VIEWS as B } from './widgetsBasic.jsx'
-import { TopSettingsLink, TopView } from './kit.jsx'
+import { Loading, TopSettingsLink, TopView } from './kit.jsx'
 import { AlbumEditor, PicturesEditor, SLIDESHOW_VIEWS as P } from './widgetsSlideshow.jsx'
 import { CONTACT_VIEWS as K } from './widgetsContacts.jsx'
 import WeatherPanel from './WeatherPanel.jsx'
 import { FEED_VIEWS as F, RELEASE_SOURCES } from './widgetsFeeds.jsx'
 import { INTEGRATION_VIEWS as I } from './widgetsIntegrations.jsx'
 import { LINK_VIEWS as L } from './widgetsLinks.jsx'
-import { SITE_VIEWS as S } from './widgetsSite.jsx'
+import { SITE_VIEWS as S, catHomeOf } from './widgetsSite.jsx'
 import { SERVICE_VIEWS as V } from './widgetsServices.jsx'
-import { EXTRA_VIEWS as X } from './widgetsExtra.jsx'
+import { TodoView } from './widgetsTasks.jsx'
 import { MUSIC_VIEWS as MU } from './widgetsMusic.jsx'
 import { siteConfig } from '../../lib/siteConfig.js'
 
@@ -19,6 +19,27 @@ import { siteConfig } from '../../lib/siteConfig.js'
 const COMBINE = { key: 'combine', type: 'select', choices: ['separate', 'together'], default: 'separate', when: (options) => Array.isArray(options.integrations) && options.integrations.length > 1 }
 
 const CalendarApp = lazy(() => import('./CalendarApp.jsx'))
+
+/* Views most dashes don't have load with the first widget that needs them: the first look at a new tab stays light. */
+function late(load, pick) {
+  const View = lazy(() => load().then((module) => ({ default: pick(module) })))
+  return function LateView(props) {
+    return (
+      <Suspense fallback={<Loading />}>
+        <View {...props} />
+      </Suspense>
+    )
+  }
+}
+const extra = () => import('./widgetsExtra.jsx')
+const ProgressView = late(extra, (module) => module.EXTRA_VIEWS.ProgressView)
+const CalculatorView = late(extra, (module) => module.EXTRA_VIEWS.CalculatorView)
+const ExchangeView = late(extra, (module) => module.EXTRA_VIEWS.ExchangeView)
+const ConverterView = late(() => import('./widgetsConvert.jsx'), (module) => module.ConverterView)
+const TimerView = late(() => import('./widgetsTimer.jsx'), (module) => module.TimerView)
+const CatView = late(() => import('./widgetsCat.jsx'), (module) => module.CatView)
+const FoodView = late(() => import('./widgetsFood.jsx'), (module) => module.FoodView)
+const DailyNoteView = late(() => import('./widgetsNotes.jsx'), (module) => module.DailyNoteView)
 
 /*
  * Every /dash widget type:
@@ -87,6 +108,7 @@ export const WIDGETS = {
       { key: 'weekNumbers', type: 'toggle', default: false },
       { key: 'weekends', type: 'toggle', default: true },
       { key: 'events', type: 'toggle', default: true },
+      { key: 'tasks', type: 'toggle', default: true },
       { key: 'upcoming', type: 'number', min: 0, max: 10, default: 3 },
     ],
     // Opened big: the calendar app (own calendars, .ics, subscriptions).
@@ -136,10 +158,13 @@ export const WIDGETS = {
     icon: 'checklist',
     category: 'essentials',
     titled: true,
-    View: B.TodoView,
+    View: TodoView,
     fields: [
+      { key: 'show', type: 'select', choices: ['all', 'week', 'today'], default: 'all' },
+      { key: 'order', type: 'select', choices: ['due', 'own'], default: 'due' },
       { key: 'hideDone', type: 'toggle', default: false },
       { key: 'strike', type: 'toggle', default: true },
+      { key: 'integrations', type: 'integration', use: 'notes', multi: true, optional: true },
     ],
   },
   search: { icon: 'manage_search', category: 'essentials', View: B.SearchView, fields: [{ key: 'providerId', type: 'provider' }, NEW_TAB] },
@@ -399,6 +424,30 @@ export const WIDGETS = {
       { key: 'since', type: 'select', choices: ['1h', '12h', '24h', '7d'], default: '24h' },
     ],
   },
+  food: {
+    icon: 'nutrition',
+    category: 'integrations',
+    titled: true,
+    needs: 'login',
+    View: FoodView,
+    fields: [
+      { key: 'integration', type: 'integration', use: 'food' },
+      { key: 'entries', type: 'toggle', default: true },
+      { key: 'showWater', type: 'toggle', default: true },
+      { key: 'water', type: 'text', placeholder: '250, 500', when: (options) => options.showWater !== false },
+    ],
+  },
+  dailynote: {
+    icon: 'edit_note',
+    category: 'integrations',
+    titled: true,
+    needs: 'login',
+    View: DailyNoteView,
+    fields: [
+      { key: 'integration', type: 'integration', use: 'notes' },
+      { key: 'showNote', type: 'toggle', default: true },
+    ],
+  },
   stats: { icon: 'query_stats', category: 'integrations', titled: true, needs: 'login', View: V.StatsView, fields: [{ key: 'integrations', type: 'integration', use: 'stats', multi: true }] },
   sync: { icon: 'sync', category: 'integrations', titled: true, needs: 'login', View: V.SyncView, fields: [{ key: 'integrations', type: 'integration', use: 'sync', multi: true }] },
   system: { icon: 'memory', category: 'integrations', titled: true, needs: 'login', View: I.SystemView, fields: [{ key: 'integrations', type: 'integration', use: 'system', multi: true }, { key: 'disks', type: 'toggle', default: true }] },
@@ -406,11 +455,19 @@ export const WIDGETS = {
   timer: {
     icon: 'timer',
     category: 'essentials',
-    View: X.TimerView,
+    View: TimerView,
     fields: [
-      { key: 'mode', type: 'select', choices: ['timer', 'stopwatch'], default: 'timer' },
+      { key: 'mode', type: 'select', choices: ['timer', 'stopwatch', 'focus'], default: 'timer' },
       { key: 'minutes', type: 'number', min: 1, max: 1440, default: 25, when: (options) => (options.mode ?? 'timer') === 'timer' },
-      { key: 'sound', type: 'toggle', default: true, when: (options) => (options.mode ?? 'timer') === 'timer' },
+      { key: 'work', type: 'number', min: 1, max: 240, default: 25, when: (options) => options.mode === 'focus' },
+      { key: 'rest', type: 'number', min: 1, max: 120, default: 5, when: (options) => options.mode === 'focus' },
+      { key: 'long', type: 'number', min: 1, max: 240, default: 15, when: (options) => options.mode === 'focus' },
+      { key: 'rounds', type: 'number', min: 1, max: 12, default: 4, when: (options) => options.mode === 'focus' },
+      { key: 'auto', type: 'toggle', default: true, when: (options) => options.mode === 'focus' },
+      { key: 'alarm', type: 'select', choices: ['chime', 'bell', 'beeps', 'marimba', 'off'], default: 'chime' },
+      { key: 'ringFor', type: 'select', choices: ['once', 'normal', 'stop'], default: 'normal', when: (options) => options.alarm !== 'off' },
+      { key: 'notify', type: 'toggle', default: true },
+      { key: 'tabTitle', type: 'toggle', default: true },
     ],
   },
   music: {
@@ -428,7 +485,7 @@ export const WIDGETS = {
     icon: 'hourglass_bottom',
     category: 'essentials',
     titled: true,
-    View: X.ProgressView,
+    View: ProgressView,
     fields: [
       { key: 'day', type: 'toggle', default: true },
       { key: 'week', type: 'toggle', default: true },
@@ -436,30 +493,44 @@ export const WIDGETS = {
       { key: 'year', type: 'toggle', default: true },
       { key: 'weekStart', type: 'select', choices: ['monday', 'sunday'], default: 'monday' },
       { key: 'decimals', type: 'number', min: 0, max: 2, default: 0 },
+      { key: 'look', type: 'select', choices: ['bars', 'steps'], default: 'bars' },
+      { key: 'ownLabel', type: 'text' },
+      { key: 'ownFrom', type: 'date' },
+      { key: 'ownTo', type: 'date' },
     ],
   },
   calculator: {
     icon: 'calculate',
     category: 'essentials',
-    View: X.CalculatorView,
+    View: CalculatorView,
     fields: [
       { key: 'layout', type: 'select', choices: ['auto', 'tabs', 'split', 'calc', 'emulator'], default: 'auto' },
-      { key: 'emulatorLook', type: 'select', choices: ['modern', 'classic', 'dark'], default: 'modern', when: (options) => options.layout === 'emulator' },
+      { key: 'emulatorLook', type: 'select', choices: ['classwiz', 'modern', 'classic', 'dark'], default: 'classwiz', when: (options) => options.layout === 'emulator' || options.scientific !== false },
       { key: 'input', type: 'select', choices: ['plain', 'latex', 'unicode'], default: 'plain' },
       { key: 'angle', type: 'select', choices: ['rad', 'deg'], default: 'rad' },
       { key: 'digits', type: 'number', min: 3, max: 15, default: 10 },
       { key: 'size', type: 'select', choices: ['auto', 'small', 'medium', 'large', 'huge'], default: 'auto' },
       { key: 'preview', type: 'select', choices: ['auto', 'always', 'off'], default: 'auto' },
-      { key: 'keypad', type: 'select', choices: ['math', 'numbers', 'both', 'off'], default: 'math', when: (options) => options.layout !== 'emulator' },
+      { key: 'basicKeys', type: 'toggle', default: true, when: (options) => options.layout !== 'emulator' },
+      { key: 'scientific', type: 'toggle', default: true, when: (options) => options.layout !== 'emulator' },
+      { key: 'keypad', type: 'select', choices: ['math', 'off'], default: 'math', when: (options) => options.layout !== 'emulator' },
       { key: 'alternatives', type: 'toggle', default: true },
       { key: 'marks', type: 'toggle', default: true },
     ],
+  },
+  converter: {
+    icon: 'swap_horiz',
+    category: 'essentials',
+    titled: true,
+    View: ConverterView,
+    // Kind and units are picked in the widget itself.
+    fields: [],
   },
   exchange: {
     icon: 'currency_exchange',
     category: 'info',
     titled: true,
-    View: X.ExchangeView,
+    View: ExchangeView,
     fields: [
       { key: 'base', type: 'choice', choices: ['EUR', 'USD', 'GBP', 'CHF', 'JPY', 'CAD', 'AUD', 'PLN', 'SEK', 'NOK', 'DKK', 'CZK', 'HUF', 'TRY'], default: 'EUR' },
       { key: 'targets', type: 'rows', max: 20, columns: [{ key: 'code', type: 'text', placeholder: 'USD' }] },
@@ -469,9 +540,14 @@ export const WIDGETS = {
   cat: {
     icon: 'pets',
     category: 'info',
-    View: X.CatView,
+    View: CatView,
     fields: [
-      { key: 'source', type: 'select', choices: ['thecatapi', 'cataas'], default: 'thecatapi' },
+      { key: 'kind', type: 'select', choices: ['all', 'photo', 'gif'], default: 'all' },
+      { key: 'theme', type: 'select', choices: ['any', 'kitten', 'cute', 'sleeping', 'funny', 'orange', 'black', 'white', 'fluffy', 'loaf', 'box', 'angry', 'christmas'], default: 'any' },
+      { key: 'source', type: 'select', choices: ['thecatapi', 'cataas'], default: 'thecatapi', when: (options) => (options.theme ?? 'any') === 'any' },
+      { key: 'from', type: 'select', choices: ['random', 'favourites'], default: 'random', when: (options) => options.favourites?.length > 0 },
+      { key: 'caption', type: 'text' },
+      { key: 'fact', type: 'toggle', default: false },
       { key: 'fit', type: 'select', choices: ['cover', 'contain'], default: 'cover' },
       { key: 'refresh', type: 'number', min: 1, max: 1440, default: 60 },
     ],
@@ -496,18 +572,28 @@ export const WIDGETS = {
     icon: 'pets',
     category: 'site',
     single: true,
+    // Its title is what the person calls the cat.
+    nickname: true,
     View: S.LobbyCatWidgetView,
     fields: [
       { key: 'placement', type: 'select', choices: ['widget', 'search', 'searchbox'], default: 'widget' },
       { key: 'searchbox', type: 'searchwidget', when: (options) => options.placement === 'searchbox' },
       { key: 'sitOnCard', type: 'toggle', default: true, when: (options) => (options.placement ?? 'widget') === 'widget' },
-      { key: 'align', type: 'select', choices: ['left', 'center', 'right'], default: 'right' },
-      { key: 'size', type: 'number', min: 40, max: 250, default: 100 },
-      { key: 'bubble', type: 'select', choices: ['left', 'right', 'above', 'off'], default: 'left' },
-      { key: 'counters', type: 'select', choices: ['off', 'compact', 'mine'], default: 'off' },
-      { key: 'talk', type: 'toggle', default: true },
-      { key: 'tap', type: 'toggle', default: true },
-      { key: 'idle', type: 'toggle', default: true },
+      { key: 'home', type: 'select', choices: ['cushion', 'basket', 'box', 'nohome'], default: 'cushion', when: (options) => (options.placement ?? 'widget') === 'widget' },
+      { key: 'homeColor', type: 'color', shown: '#8bbbe6', when: (options) => Boolean(catHomeOf(options)) },
+      { key: 'homePattern', type: 'select', choices: ['plain', 'stripes', 'check', 'paws'], default: 'plain', when: (options) => Boolean(catHomeOf(options)) },
+      { key: 'homeBowl', type: 'toggle', default: true, when: (options) => Boolean(catHomeOf(options)) },
+      { key: 'align', type: 'select', choices: ['left', 'center', 'right'], default: 'center' },
+      { key: 'size', general: true, type: 'number', min: 40, max: 250, default: 100 },
+      { key: 'flip', general: true, type: 'toggle', default: false },
+      { key: 'roam', general: true, type: 'select', choices: ['everywhere', 'dash', 'off'], default: 'everywhere' },
+      { key: 'bubble', general: true, type: 'select', choices: ['left', 'right', 'above', 'off'], default: 'left' },
+      { key: 'counters', general: true, type: 'select', choices: ['off', 'compact', 'mine'], default: 'off' },
+      { key: 'countersAt', type: 'select', choices: ['under', 'beside'], default: 'under', when: (options) => (options.counters ?? 'off') !== 'off' },
+      { key: 'countersHover', general: true, type: 'toggle', default: true, when: (options) => (options.counters ?? 'off') !== 'off' && options.countersAt !== 'beside' },
+      { key: 'talk', general: true, type: 'toggle', default: true },
+      { key: 'tap', general: true, type: 'toggle', default: true },
+      { key: 'idle', general: true, type: 'toggle', default: true },
     ],
   },
 

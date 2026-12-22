@@ -470,9 +470,11 @@ function ContactsDetail() {
   return (
     <div className="dash-contacts-app">
       <aside>
-        <div className="dash-w-contacts__bar">
-          <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t('widgets.contacts.search', { count: contacts.length })} aria-label={t('widgets.contacts.searchLabel')} />
-        </div>
+        {contacts.length > 0 && (
+          <div className="dash-w-contacts__bar">
+            <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t('widgets.contacts.search', { count: contacts.length })} aria-label={t('widgets.contacts.searchLabel')} />
+          </div>
+        )}
         <ContactList contacts={shown} selected={current?.id} onPick={(contact) => setSelected(contact.id)} />
         <div className="dash-contacts-app__actions">
           <button type="button" className="dash-button dash-button--small" onClick={() => setEditing({})}>
@@ -499,7 +501,7 @@ function ContactsDetail() {
         {importing?.error && <p className="dash-error">{importing.error}</p>}
         <p className="dash-hint">{t('widgets.contacts.importHint')}</p>
       </aside>
-      <section>{current ? <ContactCard contact={current} onEdit={() => setEditing(current)} /> : <Empty icon="contacts">{t('widgets.contacts.none')}</Empty>}</section>
+      <section>{current ? <ContactCard contact={current} onEdit={() => setEditing(current)} /> : <Empty icon="contacts">{t('widgets.contacts.noneYet')}</Empty>}</section>
       {editing && <ContactEditor contact={editing.id ? editing : null} onClose={() => setEditing(null)} onSaved={(saved) => saved && setSelected(saved.id)} />}
     </div>
   )

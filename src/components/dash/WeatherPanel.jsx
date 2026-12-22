@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { Empty, LoadError, Loading, fetchJson, useRemote } from './kit.jsx'
+import { Empty, LoadError, Loading, fetchJson, useRemote, useWidth } from './kit.jsx'
 
 /*
  * The full weather for a place (open-meteo.com, no key): now, a 48-hour
@@ -30,8 +30,9 @@ const COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW']
 
 /* Temperatures over the next hours as a smooth line, rain chances as bars under it. */
 function HourCurve({ hours, locale, degree }) {
-  const width = 960
-  const height = 150
+  const ref = useRef(null)
+  const width = useWidth(ref) || 640
+  const height = 160
   const pad = { top: 24, bottom: 34, side: 14 }
   const temps = hours.map((hour) => hour.temp)
   const low = Math.min(...temps)
@@ -47,9 +48,9 @@ function HourCurve({ hours, locale, degree }) {
     path += ` C${p1[0] + (p2[0] - p0[0]) / 6},${p1[1] + (p2[1] - p0[1]) / 6} ${p2[0] - (p3[0] - p1[0]) / 6},${p2[1] - (p3[1] - p1[1]) / 6} ${p2[0]},${p2[1]}`
   }
   const area = `${path} L${points.at(-1)[0]},${height - pad.bottom} L${points[0][0]},${height - pad.bottom} Z`
-  const every = Math.ceil(hours.length / 12)
+  const every = Math.ceil(hours.length / Math.max(4, Math.min(12, Math.floor(width / 54))))
   return (
-    <svg className="dash-wx-curve" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" role="img" aria-label={`${Math.round(low)}${degree} – ${Math.round(high)}${degree}`}>
+    <svg ref={ref} className="dash-wx-curve" viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`${Math.round(low)}${degree} – ${Math.round(high)}${degree}`}>
       <defs>
         <linearGradient id="dash-wx-fill" x1="0" x2="0" y1="0" y2="1">
           <stop offset="0%" stopColor="currentColor" stopOpacity="0.28" />
@@ -57,7 +58,7 @@ function HourCurve({ hours, locale, degree }) {
         </linearGradient>
       </defs>
       {hours.map((hour, index) =>
-        hour.rain >= 5 ? <rect key={`r${index}`} className="dash-wx-curve__rain" x={x(index) - 3} width="6" y={height - pad.bottom - (hour.rain / 100) * 40} height={(hour.rain / 100) * 40} rx="2" /> : null,
+        hour.rain >= 5 ? <rect key={`r${index}`} className="dash-wx-curve__rain" x={x(index) - Math.min(6, width / 96) / 2} width={Math.min(6, width / 96)} y={height - pad.bottom - (hour.rain / 100) * 40} height={(hour.rain / 100) * 40} rx="2" /> : null,
       )}
       <path d={area} fill="url(#dash-wx-fill)" className="dash-wx-curve__area" />
       <path d={path} className="dash-wx-curve__line" fill="none" />
@@ -129,19 +130,19 @@ export default function WeatherPanel({ lat, lon, place, unit = 'c', wind = 'kmh'
     ['wb_twilight', t('widgets.weather.daylight'), daylight ? `${time(today.sunrise)} – ${time(today.sunset)} · ${Math.floor(daylight)} h ${Math.round((daylight % 1) * 60)} min` : '–'],
   ]
   return (
-    <div className="dash-wx" data-sky={current.word} data-day={now.is_day !== 0 ? 'day' : 'night'}>
-      <header className="dash-wx__hero">
-        <span className="material-symbols-outlined dash-wx__icon" aria-hidden="true">
+    <div className="dash-dt dash-wx" data-sky={current.word} data-day={now.is_day !== 0 ? 'day' : 'night'}>
+      <header className="dash-dt__hero">
+        <span className="material-symbols-outlined dash-dt__icon" aria-hidden="true">
           {current.icon}
         </span>
-        <div className="dash-wx__now">
+        <div className="dash-dt__now">
           <strong>
             {Math.round(now.temperature_2m)}
             <small>{degree}</small>
           </strong>
           <span>{t(`widgets.weather.codes.${current.word}`)}</span>
         </div>
-        <div className="dash-wx__place">
+        <div className="dash-dt__place">
           {place && <strong>{place}</strong>}
           {today && (
             <span>
@@ -150,12 +151,12 @@ export default function WeatherPanel({ lat, lon, place, unit = 'c', wind = 'kmh'
           )}
         </div>
       </header>
-      <section className="dash-wx__section">
+      <section className="dash-dt__section">
         <h3>{t('widgets.weather.next48')}</h3>
         <HourCurve hours={hours} locale={locale} degree={degree} />
       </section>
-      <div className="dash-wx__columns">
-        <section className="dash-wx__section">
+      <div className="dash-dt__columns">
+        <section className="dash-dt__section">
           <h3>{t('widgets.weather.tenDays')}</h3>
           <ol className="dash-wx__days">
             {days.map((entry, index) => (
@@ -176,10 +177,10 @@ export default function WeatherPanel({ lat, lon, place, unit = 'c', wind = 'kmh'
             ))}
           </ol>
         </section>
-        <section className="dash-wx__section">
+        <section className="dash-dt__section">
           <h3>{day === 0 ? t('widgets.weather.rightNow') : new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(`${chosen.date}T12:00`))}</h3>
           {day === 0 ? (
-            <dl className="dash-wx__facts">
+            <dl className="dash-dt__facts">
               {facts.map(([icon, label, value]) => (
                 <div key={label}>
                   <dt>
@@ -193,7 +194,7 @@ export default function WeatherPanel({ lat, lon, place, unit = 'c', wind = 'kmh'
               ))}
             </dl>
           ) : (
-            <dl className="dash-wx__facts">
+            <dl className="dash-dt__facts">
               {[
                 [sky(chosen.code).icon, t('widgets.weather.sky'), t(`widgets.weather.codes.${sky(chosen.code).word}`)],
                 ['device_thermostat', t('widgets.weather.temps'), `${Math.round(chosen.min)}° – ${Math.round(chosen.max)}${degree}`],
@@ -216,7 +217,7 @@ export default function WeatherPanel({ lat, lon, place, unit = 'c', wind = 'kmh'
           )}
         </section>
       </div>
-      <p className="dash-wx__source">
+      <p className="dash-dt__source">
         <a href="https://open-meteo.com/" target="_blank" rel="noreferrer noopener">
           Open-Meteo
         </a>

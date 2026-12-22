@@ -137,7 +137,9 @@ export default function CultPrivacy() {
               minutes in memory (shared by everyone reading the same feed) and never writes down who asked. Weather, prices, Hacker News, releases
               and favicons are loaded by your browser straight from those services (searching for a coin sends what you type to CoinGecko). A Discord status widget showing your own status reads it from our bot, like your profile page does; nothing new is stored. Your recent searches in the dash's search bar stay in your
               browser only (never sent to us; turn them off or clear them there). If you speak a search, your browser's speech recognition hears it (Chrome and Edge send the audio to Google or Microsoft for that; we never get it). Looking up a Minecraft player sends the name you typed to playerdb.co and loads the face from crafthead.net (or mc-heads.net / minotar.net). A picture you add to the search stays in your browser: its text is read there (the reading models load once from jsDelivr), and it only goes to Google Lens, Bing or TinEye if you click one of them. Translations go to the translation service on our own server and are not kept. The calculator works in your browser too; if you divide by zero,
-              it opens the Wikipedia page about that kind of mistake (only which kind, never what you typed).
+              it opens the Wikipedia page about that kind of mistake (only which kind, never what you typed). Running timers and the scientific
+              calculator's memory and history stay in your browser. The random cat's pictures and facts come straight from thecatapi.com, cataas.com
+              and catfact.ninja; what you write under a picture stays with your dash.
             </li>
             <li>
               <strong>What your dash keeps is only used to show your dash.</strong> It isn't read, analysed or shared for anything else. Wallpapers,
@@ -162,7 +164,9 @@ export default function CultPrivacy() {
               Home Assistant), a name, a user name if it needs one, and its password, token or key. Those secrets are encrypted on our server and never
               sent back to any browser, not even yours; our server uses them to ask your service for what your widgets show, and keeps the answers a
               few seconds in memory. Files you open or upload in a files widget (WebDAV, Nextcloud, copyparty) pass through our server on their way
-              and are never kept there. Removing an integration deletes it right away.
+              and are never kept there. Food Tracker and MasterVault are connected on their own page instead: we never see your password there, only get
+              an access key (encrypted like the others). Meals, notes and files you read or write that way pass through our server and aren't saved on
+              it; your browser keeps what a widget last showed until you close the tab. Removing an integration deletes it right away.
             </li>
             <li>
               <strong>Your calendars</strong> (the calendar widget on /dash), only if you use them: the calendars you make or import and their events (title,

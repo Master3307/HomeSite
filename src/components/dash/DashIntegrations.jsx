@@ -1,15 +1,18 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useLocation, useNavigate } from 'react-router'
 
+import { CopyButton } from './detailParts.jsx'
 import { LinkIcon } from './kit.jsx'
-import { INTEGRATION_KINDS, addIntegration, changeIntegration, loadIntegrations, removeIntegration, testIntegration, useIntegrations } from '../../lib/dashIntegrations.js'
+import { INTEGRATION_KINDS, addIntegration, changeIntegration, connectIntegration, finishConnecting, loadIntegrations, removeIntegration, testIntegration, useIntegrations } from '../../lib/dashIntegrations.js'
 
 /*
  * Customize → Integrations: your connections to services (Homarr style).
  * Add one once, then pick it in any widget that shows that kind of thing.
  * Saving tests the connection first. Passwords, tokens and keys go to the
  * account API, are sealed there and never come back to the browser: when
- * editing, an empty secret field keeps the saved one.
+ * editing, an empty secret field keeps the saved one. Kinds with `oauth` have
+ * no password at all: they're allowed on the service's own page.
  */
 
 function KindIcon({ kind, size = 28 }) {
@@ -17,7 +20,7 @@ function KindIcon({ kind, size = 28 }) {
   if (!spec.icon)
     return (
       <span className="material-symbols-outlined dash-kind-icon" style={{ fontSize: size }} aria-hidden="true">
-        api
+        {spec.symbol ?? 'api'}
       </span>
     )
   return <LinkIcon url="" icon={spec.icon} size={size} label={spec.name} />
@@ -32,12 +35,30 @@ function IntegrationForm({ kind, item = null, onDone, onCancel }) {
   const [secrets, setSecrets] = useState({})
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
+  const [manual, setManual] = useState(null) // { address, callback }: the service's page, when the way back is pasted by hand
+  const [address, setAddress] = useState('')
+  const connects = spec.oauth && !item
 
-  async function save(event) {
-    event.preventDefault()
+  async function connect(input) {
     setBusy(true)
     setError(null)
     try {
+      const started = await connectIntegration(input)
+      if (!started.manual) return window.location.assign(started.address)
+      setManual(started)
+    } catch (problem) {
+      setError(problem.message)
+    }
+    setBusy(false)
+  }
+
+  async function save(event) {
+    event.preventDefault()
+    if (connects && !manual) return connect({ kind, name: name.trim(), url: url.trim(), config })
+    setBusy(true)
+    setError(null)
+    try {
+      if (manual) return onDone(await finishConnecting(address.trim()))
       // Only typed-in secrets are sent; empty ones keep what's saved.
       const typed = Object.fromEntries(Object.entries(secrets).filter(([, value]) => value))
       const input = { kind, name: name.trim(), url: url.trim(), config, secrets: typed }
@@ -49,6 +70,49 @@ function IntegrationForm({ kind, item = null, onDone, onCancel }) {
       setBusy(false)
     }
   }
+
+  if (manual)
+    return (
+      <form className="dash-int-form" onSubmit={save} autoComplete="off">
+        <header>
+          <KindIcon kind={kind} size={32} />
+          <span>
+            <strong>{spec.name}</strong>
+            <small>{t('integrations.manual')}</small>
+          </span>
+        </header>
+        <a className="dash-button" href={manual.address} target="_blank" rel="noopener noreferrer">
+          <span className="material-symbols-outlined" aria-hidden="true">
+            open_in_new
+          </span>
+          {t('integrations.openToAllow', { name: spec.name })}
+        </a>
+        <label className="dash-field">
+          <span className="dash-field__label">{t('integrations.manualAddress')}</span>
+          <input type="url" required value={address} placeholder="http://127.0.0.1/…?code=…" autoComplete="off" data-1p-ignore data-lpignore="true" onChange={(event) => setAddress(event.target.value)} />
+        </label>
+        {manual.callback && (
+          <div className="dash-int-form__callback">
+            <p className="dash-hint">{t('integrations.manualCallback')}</p>
+            <code>{manual.callback}</code>
+            <CopyButton text={manual.callback} />
+          </div>
+        )}
+        {error && (
+          <p className="dash-error" role="alert">
+            {error}
+          </p>
+        )}
+        <div className="dash-row">
+          <button type="button" className="dash-button dash-button--quiet" onClick={onCancel}>
+            {t('settings.cancel')}
+          </button>
+          <button type="submit" className="dash-button" disabled={busy}>
+            {t('integrations.connect')}
+          </button>
+        </div>
+      </form>
+    )
 
   return (
     <form className="dash-int-form" onSubmit={save} autoComplete="off">
@@ -68,7 +132,7 @@ function IntegrationForm({ kind, item = null, onDone, onCancel }) {
           {t('integrations.url')}
           {!spec.url.required && <small> {t('integrations.optional')}</small>}
         </span>
-        <input type="url" value={url} required={spec.url.required} placeholder={spec.url.placeholder} onChange={(event) => setUrl(event.target.value)} />
+        <input type="url" value={url} readOnly={spec.oauth && Boolean(item)} required={spec.url.required} placeholder={spec.url.placeholder} onChange={(event) => setUrl(event.target.value)} />
       </label>
       {spec.fields.map((field) => {
         const saved = item?.saved?.includes(field.key)
@@ -138,8 +202,13 @@ function IntegrationForm({ kind, item = null, onDone, onCancel }) {
           <span className="material-symbols-outlined" aria-hidden="true">
             {busy ? 'progress_activity' : 'check'}
           </span>
-          {busy ? t('integrations.testing') : t('integrations.saveTest')}
+          {t(busy ? 'integrations.testing' : connects ? 'integrations.connect' : 'integrations.saveTest')}
         </button>
+        {spec.oauth && item && (
+          <button type="button" className="dash-button dash-button--quiet" disabled={busy} onClick={() => connect({ id: item.id })}>
+            {t('integrations.connectAgain')}
+          </button>
+        )}
       </div>
     </form>
   )
@@ -167,7 +236,7 @@ function IntegrationRow({ item, onEdit }) {
         <small>
           {spec.name} · {item.url.replace(/^https?:\/\//, '')}
         </small>
-        {item.broken && <small className="dash-error">{t('integrations.broken')}</small>}
+        {item.broken && <small className="dash-error">{t(spec.oauth ? 'integrations.brokenConnection' : 'integrations.broken')}</small>}
         {state && <small className={state.ok === false ? 'dash-error' : state.ok ? 'dash-ok' : 'dash-muted'}>{state.text}</small>}
         <small className="dash-muted">{t('integrations.usedBy', { widgets: spec.provides.map((use) => t(`integrations.uses.${use}`)).join(', ') })}</small>
       </span>
@@ -198,6 +267,15 @@ export default function DashIntegrations({ loggedIn }) {
   useEffect(() => {
     if (loggedIn) loadIntegrations()
   }, [loggedIn])
+  // Back from a service's page (?connected=<id> | denied | failed): said once, then out of the address.
+  const location = useLocation()
+  const navigate = useNavigate()
+  const [connected] = useState(() => new URLSearchParams(location.search).get('connected'))
+  useEffect(() => {
+    if (connected) navigate(`${location.pathname}?section=integrations`, { replace: true })
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once
+  }, [])
+  const fresh = items.find((item) => item.id === connected)
 
   if (!loggedIn)
     return (
@@ -221,6 +299,16 @@ export default function DashIntegrations({ loggedIn }) {
         {t('integrations.safety')} {privateAllowed ? t('integrations.privateOn') : t('integrations.privateOff')}
       </p>
 
+      {fresh && !mode && (
+        <p className="dash-hint dash-ok" role="status">
+          {t('integrations.connected', { name: fresh.name, widgets: INTEGRATION_KINDS[fresh.kind].provides.map((use) => t(`integrations.uses.${use}`)).join(', ') })}
+        </p>
+      )}
+      {['denied', 'failed'].includes(connected) && !mode && (
+        <p className="dash-error" role="alert">
+          {t(`integrations.${connected}`)}
+        </p>
+      )}
       {status === 'error' && <p className="dash-error">{error}</p>}
       {status === 'loading' && !items.length && <p className="dash-hint">{t('widgets.loading')}</p>}
 

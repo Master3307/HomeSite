@@ -4,7 +4,7 @@
   width: min(1040px, 100%);
 }
 /* The dash dialog styles every field; these are drawn by their own wrappers. */
-.dash-dialog label.music-search input,
+:is(.dash-dialog, .dash-embedded) label.music-search input,
 .music-search input {
   width: auto;
   padding: 7px 0;
@@ -12,12 +12,12 @@
   border-radius: 0;
   background: transparent;
 }
-.dash-dialog div.music-library__bar select {
+:is(.dash-dialog, .dash-embedded) div.music-library__bar select {
   width: auto;
   flex: none;
 }
-.dash-dialog form.music-add__form :is(input, select),
-.dash-dialog form.music-playlists__new input {
+:is(.dash-dialog, .dash-embedded) form.music-add__form :is(input, select),
+:is(.dash-dialog, .dash-embedded) form.music-playlists__new input {
   width: auto;
 }
 
@@ -69,7 +69,7 @@
   height: 4px;
   border-radius: 999px;
   appearance: none;
-  background: linear-gradient(90deg, var(--dash-a) var(--progress, 0%), color-mix(in srgb, var(--text-primary) 16%, transparent) var(--progress, 0%));
+  background: linear-gradient(90deg, var(--dash-ink) var(--progress, 0%), color-mix(in srgb, var(--text-primary) 16%, transparent) var(--progress, 0%));
   cursor: pointer;
 }
 .music-seek input:disabled {
@@ -111,7 +111,7 @@
   gap: 6px;
 }
 .music-controls .dash-tool.is-active {
-  color: var(--dash-a);
+  color: var(--dash-ink);
 }
 .music-controls .dash-tool.is-active::after {
   content: '';
@@ -360,12 +360,12 @@
 }
 
 /* ---------- the widget ---------- */
-.dash-widget--music .dash-widget__body {
+/* The blur fills the whole card (it's placed in .dash-widget, not in the body, whose edges would show). */
+.dash-widget--music .dash-widget__title {
   position: relative;
-  overflow: hidden;
+  z-index: 1;
 }
 .music-widget {
-  position: relative;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -374,13 +374,22 @@
 }
 .music-widget__backdrop {
   position: absolute;
-  inset: -40px;
+  inset: 0;
   z-index: 0;
+  overflow: hidden;
+  border-radius: var(--dash-radius);
   background-position: center;
-  background-size: cover;
-  filter: blur(42px) saturate(1.3);
+  background-size: 0;
   opacity: 0.35;
   pointer-events: none;
+}
+.music-widget__backdrop::before {
+  content: '';
+  position: absolute;
+  inset: -60px;
+  background: inherit;
+  background-size: cover;
+  filter: blur(42px) saturate(1.3);
 }
 .music-widget > :not(.music-widget__backdrop) {
   position: relative;
@@ -438,15 +447,12 @@
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
 }
 .music-widget__next h4 {
   margin: 4px 0 4px 6px;
   color: var(--dash-muted);
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
 }
 .music-widget__actions {
   display: flex;
@@ -1039,4 +1045,62 @@
 }
 .dash-now-chip:hover .dash-top__label {
   max-width: 16em;
+}
+
+/* ---------- the widget opened (music/MusicDetail.jsx) ---------- */
+.music-detail {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  align-items: start;
+  gap: 32px;
+}
+.music-detail__player {
+  position: sticky;
+  top: 0;
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.music-detail__cover {
+  width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 1;
+  border-radius: 18px;
+}
+.music-detail__text {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+}
+.music-detail__text strong {
+  font-size: 1.25rem;
+  overflow-wrap: anywhere;
+}
+.music-detail__text span {
+  color: var(--dash-muted);
+}
+.music-detail__lists {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.music-detail__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+@media (max-width: 760px) {
+  .music-detail {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+  .music-detail__player {
+    position: static;
+  }
+  .music-detail__cover {
+    justify-self: center;
+    width: min(100%, 220px) !important;
+  }
 }
