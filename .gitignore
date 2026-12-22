@@ -203,3 +203,8 @@ typings/
 # The former Android app: whatever is left of it locally (signing keys!) never goes into git
 /app/
 /capacitor.config.json
+
+# Tools on this machine only (Claude Code, editor hooks) and throwaway pages
+/.claude/
+/.github/hooks/
+/__*.html
