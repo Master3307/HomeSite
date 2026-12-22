@@ -1,0 +1,231 @@
+/* The timer widget and its details (widgetsTimer.jsx); the keypad, ring and laps are in dash.css. */
+.dash-w-timer__modes .has-run::after {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: var(--dash-ink);
+  content: "";
+  vertical-align: middle;
+}
+/* No room for both: the time that runs matters more. */
+@container (max-height: 210px) {
+  .dash-w-timer.is-running:not(.is-detail) .dash-w-timer__modes {
+    display: none;
+  }
+}
+.dash-timer-ring.is-rest .dash-timer-ring__fill {
+  stroke: var(--dash-ok);
+}
+.dash-timer-ring__inner small {
+  max-width: 11em;
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* several at once */
+.dash-timer-list {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.dash-timer-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px 11px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--dash-well);
+}
+.dash-timer-row .dash-row {
+  flex: none;
+  flex-wrap: nowrap;
+  gap: 4px;
+}
+.dash-timer-row__text {
+  display: grid;
+  min-width: 0;
+}
+.dash-timer-row__text strong {
+  font-size: 1.25em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+.dash-timer-row__text > span {
+  overflow: hidden;
+  color: var(--dash-muted);
+  font-size: 0.8em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dash-timer-row.is-paused strong {
+  color: var(--dash-muted);
+}
+.dash-timer-row.is-done strong {
+  color: var(--dash-bad);
+}
+.dash-timer-row__bar {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: linear-gradient(to right, var(--dash-a) var(--at), transparent 0);
+}
+.dash-timer-row.is-done .dash-timer-row__bar {
+  background: var(--dash-bad);
+}
+
+/* focus rounds */
+.dash-timer-rounds {
+  display: flex;
+  gap: 7px;
+}
+.dash-timer-rounds i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--dash-line);
+}
+.dash-timer-rounds .is-done {
+  background: var(--dash-ink);
+}
+.dash-timer-rounds .is-now {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--dash-ink);
+}
+.dash-timer-today {
+  margin: 0;
+  font-size: 0.82em;
+}
+@container (max-height: 300px) {
+  .dash-w-timer:not(.is-detail) :is(.dash-timer-today, .dash-timer-rounds) {
+    display: none;
+  }
+}
+
+/* details */
+.dash-w-timer.is-detail {
+  align-items: stretch;
+  gap: 20px;
+}
+.is-detail > .dash-w-timer__modes {
+  align-self: flex-start;
+}
+.dash-timer-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 24px 36px;
+}
+.dash-timer-cols > div:last-child {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+}
+.is-detail .dash-timer-set {
+  gap: 14px;
+}
+.is-detail .dash-timer-set__display {
+  font-size: 3.2rem;
+}
+.is-detail .dash-timer-set__keys {
+  width: min(100%, 280px);
+}
+.is-detail .dash-timer-set__keys button {
+  height: 44px;
+}
+.dash-timer-set .dash-timer-set__until {
+  align-items: end;
+  width: min(100%, 280px);
+}
+.is-detail .dash-timer-set__until > label {
+  flex: 1;
+}
+.is-detail .dash-timer-set__until > .dash-button {
+  min-height: 40px;
+}
+.dash-timer-set__more {
+  display: grid;
+  gap: 10px;
+  width: min(100%, 280px);
+}
+.is-detail :is(.dash-timer-set__more, .dash-timer-set__until, .dash-timer-alarm__sound, .dash-timer-plan) label:not(.dash-check) {
+  display: grid;
+  gap: 5px;
+  color: var(--dash-muted);
+  font-size: 0.84rem;
+}
+.is-detail :is(.dash-timer-ring, .dash-timer-run) {
+  --size: 240px;
+}
+.is-detail .dash-timer-ring {
+  width: min(100%, var(--size));
+}
+.is-detail .dash-timer-run__time {
+  font-size: 2.8rem;
+}
+.is-detail .dash-stopwatch {
+  justify-content: center;
+  min-height: 220px;
+}
+.is-detail .dash-stopwatch__time {
+  margin: 0;
+  font-size: clamp(2.4rem, 7vw, 3.6rem);
+}
+.is-detail .dash-stopwatch__laps {
+  max-height: 360px;
+  margin-top: 14px;
+}
+.dash-timer-alarm__sound,
+.dash-timer-plan {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.dash-timer-alarm__volume {
+  grid-column: 1 / -1;
+}
+.dash-timer-alarm .dash-check small {
+  display: block;
+  margin-top: 2px;
+  color: var(--dash-muted);
+  font-size: 0.82rem;
+}
+.dash-timer-alarm > .dash-muted {
+  margin: 12px 0 0;
+  font-size: 0.82rem;
+}
+@media (max-width: 760px) {
+  .dash-timer-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* A finger has no hover, and needs more to hit. */
+@media (hover: none) {
+  .dash-timer-preset__remove {
+    top: -9px;
+    right: -9px;
+    width: 24px;
+    height: 24px;
+    opacity: 1;
+  }
+}
+/* Narrow rows: the name before the extra minute. */
+@container (max-width: 330px) {
+  .dash-timer-row .dash-button:nth-child(2):not(:last-child) {
+    display: none;
+  }
+}

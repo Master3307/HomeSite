@@ -1,6 +1,7 @@
 /*
  * Push notifications in the browser (src/lib/push.js registers this worker
- * only once someone turns push on in Settings → Notifications).
+ * only once someone turns push on in Settings → Notifications; src/lib/timerAlarm.js
+ * also does on phones, where a page can't show a notification without one).
  * It does nothing else: no caching, no offline copies, every page still
  * comes straight from the server.
  */
