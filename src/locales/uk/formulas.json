@@ -1,7 +1,7 @@
 {
     "title": "Formulas",
     "search": "Search formulas: Pythagoras, Ohm, cutting speed…",
-    "all": "All",
+    "all": "Усе",
     "areas": {
         "math": "Maths",
         "physics": "Physics",
@@ -349,7 +349,7 @@
             "vars": {
                 "A": "area",
                 "g": "base",
-                "h": "height"
+                "h": "Вага"
             }
         },
         "trapezoid": {
@@ -359,7 +359,7 @@
                 "A": "area",
                 "a": "parallel side",
                 "c": "parallel side",
-                "h": "height"
+                "h": "Вага"
             }
         },
         "kite": {
@@ -403,7 +403,7 @@
                 "V": "volume",
                 "a": "length",
                 "b": "width",
-                "c": "height"
+                "c": "Вага"
             }
         },
         "prism": {
@@ -412,7 +412,7 @@
             "vars": {
                 "V": "volume",
                 "G": "base area (Grundfläche)",
-                "h": "height"
+                "h": "Вага"
             }
         },
         "cylinder": {
@@ -421,7 +421,7 @@
             "vars": {
                 "V": "volume",
                 "r": "radius",
-                "h": "height"
+                "h": "Вага"
             }
         },
         "pyramid": {
@@ -430,7 +430,7 @@
             "vars": {
                 "V": "volume",
                 "G": "base area",
-                "h": "height"
+                "h": "Вага"
             }
         },
         "cone": {
@@ -439,7 +439,7 @@
             "vars": {
                 "V": "volume",
                 "r": "radius",
-                "h": "height"
+                "h": "Вага"
             }
         },
         "sphere": {
@@ -675,7 +675,7 @@
                 "W": "work",
                 "m": "mass",
                 "g": "Ortsfaktor",
-                "h": "height"
+                "h": "Вага"
             }
         },
         "kinetic": {
@@ -694,7 +694,7 @@
                 "E_pot": "potential energy",
                 "m": "mass",
                 "g": "Ortsfaktor",
-                "h": "height"
+                "h": "Вага"
             }
         },
         "springEnergy": {
@@ -774,7 +774,7 @@
             "name": "Electric energy",
             "note": "1 kWh = 3.6 MJ.",
             "vars": {
-                "W": "energy",
+                "W": "Енергія",
                 "U": "voltage",
                 "I": "current",
                 "t": "time"
@@ -1088,7 +1088,7 @@
             "name": "Tolerance (Toleranz)",
             "note": "Upper limit (Höchstmaß) minus lower limit (Mindestmaß).",
             "vars": {
-                "T": "tolerance",
+                "T": "Непереносимість",
                 "G_o": "upper limit of size",
                 "G_u": "lower limit of size"
             }
