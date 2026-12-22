@@ -7,7 +7,7 @@ import { latexAliases } from './mathSymbols.js'
 /*
  * Gives the calculator the words of English and the visitor's language
  * (src/locales/<lang>/calc.json: unit names, "plus", "in" / "to", answer
- * labels, symbol names, which also name LaTeX commands: \\squareroot). Returns { lang, wordsOf(id) }; use `lang` as a
+ * labels, symbol names, which also name LaTeX commands: \\squareroot). Returns { lang, wordsOf(id), unitWordsOf(dimension, id) }; use `lang` as a
  * dependency of anything that calls analyze().
  */
 export function useMathLanguage() {
@@ -19,6 +19,7 @@ export function useMathLanguage() {
     setMathLanguage(english, own)
     const wordsOf = (id) => [english?.symbols?.[id], own?.symbols?.[id]].filter(Boolean).join(', ')
     setLatexAliases(latexAliases(wordsOf))
-    return { lang, wordsOf }
+    const unitWordsOf = (dimension, id) => [english?.units?.[dimension]?.[id], own?.units?.[dimension]?.[id], own?.dimensions?.[dimension] ?? english?.dimensions?.[dimension]].filter(Boolean).join(', ')
+    return { lang, wordsOf, unitWordsOf }
   }, [i18n, lang])
 }

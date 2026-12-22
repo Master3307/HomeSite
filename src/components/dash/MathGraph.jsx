@@ -32,12 +32,8 @@ const tickLabel = (value, step) => {
   return value.toFixed(decimals).replace('-', '−')
 }
 
-const withAlpha = (color, alpha) => {
-  const match = /rgba?\(([^)]+)\)/.exec(color)
-  if (!match) return color
-  const [r, g, b] = match[1].split(/[ ,/]+/).map(Number)
-  return `rgba(${r}, ${g}, ${b}, ${alpha})`
-}
+/* The theme's colours are mixed in oklab: only the browser can read them all. */
+const withAlpha = (color, alpha) => `color-mix(in srgb, ${color} ${alpha * 100}%, transparent)`
 
 /*
  * The first view, like a graphing calculator: x from −10 to 10 (wider when
@@ -283,7 +279,7 @@ function draw(ctx, width, height, view, lines, points, theme, { legend = false, 
 function themeOf(element) {
   const style = getComputedStyle(element)
   const root = getComputedStyle(document.documentElement)
-  const bg = root.getPropertyValue('--bg-secondary').trim() || root.getPropertyValue('--bg-primary').trim() || '#1c1230'
+  const bg = root.getPropertyValue('--bg-primary').trim() || '#1c1230'
   // Canvas wants a computed colour: let the browser resolve the custom property.
   const probe = document.createElement('span')
   probe.style.color = bg

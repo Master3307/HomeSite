@@ -115,5 +115,6 @@
         "more": "More",
         "tabsPref": "Tabs",
         "tabsHint": "The first five shown are tabs, the rest are under More. All always stays."
-    }
+    },
+    "symbols": "Symbols and units"
 }

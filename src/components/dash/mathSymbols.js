@@ -67,13 +67,37 @@ export const MATH_SYMBOLS = [
   { id: 'gcd', group: 'functions', show: 'gcd', plain: 'gcd(§, )', latex: '\\gcd(§, )', unicode: 'gcd(§, )' },
   { id: 'lcm', group: 'functions', show: 'lcm', plain: 'lcm(§, )', latex: '\\operatorname{lcm}(§, )', unicode: 'lcm(§, )' },
   { id: 'ncr', group: 'functions', show: 'nCr', plain: 'nCr(§, )', latex: '\\operatorname{nCr}(§, )', unicode: 'nCr(§, )' },
+  fn('sec'),
+  fn('csc'),
+  fn('cot'),
+  fn('coth'),
+  fn('sech', '\\operatorname{sech}'),
+  fn('csch', '\\operatorname{csch}'),
+  fn('acot', '\\operatorname{acot}'),
+  { id: 'asinh', group: 'functions', show: 'arsinh', plain: 'asinh(§)', latex: '\\operatorname{asinh}(§)', unicode: 'asinh(§)' },
+  { id: 'acosh', group: 'functions', show: 'arcosh', plain: 'acosh(§)', latex: '\\operatorname{acosh}(§)', unicode: 'acosh(§)' },
+  { id: 'atanh', group: 'functions', show: 'artanh', plain: 'atanh(§)', latex: '\\operatorname{atanh}(§)', unicode: 'atanh(§)' },
+  { id: 'trunc', group: 'functions', show: 'trunc', plain: 'trunc(§)', latex: '\\operatorname{trunc}(§)', unicode: 'trunc(§)' },
+  { id: 'sign', group: 'functions', show: 'sign', plain: 'sign(§)', latex: '\\operatorname{sign}(§)', unicode: 'sign(§)' },
+  { id: 'npr', group: 'functions', show: 'nPr', plain: 'npr(§, )', latex: '\\operatorname{npr}(§, )', unicode: 'npr(§, )' },
+  { id: 'hypot', group: 'functions', show: 'hypot', plain: 'hypot(§, )', latex: '\\operatorname{hypot}(§, )', unicode: 'hypot(§, )' },
+  { id: 'atan2', group: 'functions', show: 'atan2', plain: 'atan2(§, )', latex: '\\operatorname{atan2}(§, )', unicode: 'atan2(§, )' },
   { id: 'avg', group: 'functions', show: 'avg', plain: 'avg(§, )', latex: '\\operatorname{avg}(§, )', unicode: 'avg(§, )' },
 ]
 
 /* The keys always on the keypad. */
 export const KEYPAD = ['frac', 'pow', 'sq', 'sqrt', 'paren', 'pi', 'times', 'div', 'eq', 'x']
 
-export const SYMBOL_GROUPS = ['structure', 'operators', 'constants', 'functions']
+/* The symbol browser's tabs and the groups under each (the building blocks', then symbolCatalog.js'). */
+export const SYMBOL_TABS = {
+  basics: ['structure', 'operators', 'constants', 'functions'],
+  units: ['units'],
+  relations: ['relations', 'sets', 'logic'],
+  operators: ['calculus', 'signs', 'brackets'],
+  letters: ['greek', 'letters', 'fonts'],
+  arrows: ['arrows'],
+  notation: ['scripts', 'accents', 'marks', 'shapes', 'misc'],
+}
 
 /** `wordsOf(id)`: the names of a symbol in the visitor's languages (calc.json). */
 export function findSymbols(query, wordsOf = () => '') {
@@ -100,9 +124,10 @@ const aliasesOf = (symbol, wordsOf) =>
 /**
  * LaTeX commands for what's typed after a backslash ("\fr"): by the command
  * itself, or by any name of the symbol in the visitor's languages ("\root",
- * "\fraction"), so nobody has to know the real command.
+ * "\fraction"), so nobody has to know the real command. `catalog`: the other
+ * symbols (symbolCatalog.js, once loaded), listed after these.
  */
-export function latexCommands(partial, wordsOf = () => '') {
+export function latexCommands(partial, wordsOf = () => '', catalog = []) {
   const typed = String(partial ?? '').replace(/^\\/, '').toLocaleLowerCase()
   const found = new Map()
   for (const symbol of MATH_SYMBOLS) {
@@ -114,10 +139,17 @@ export function latexCommands(partial, wordsOf = () => '') {
     if (!command.startsWith(typed) && !alias) continue
     found.set(symbol.latex, { rank: alias ? 1 : 0, symbol, alias })
   }
+  if (typed)
+    for (const symbol of catalog) {
+      const command = /^\\([a-zA-Z]+)/.exec(symbol.latex)?.[1].toLowerCase()
+      if (!command || found.has(symbol.latex.trim())) continue
+      const alias = command.startsWith(typed) ? null : aliasesOf(symbol, () => symbol.names).find((word) => word.startsWith(typed))
+      if (command.startsWith(typed) || alias) found.set(symbol.latex.trim(), { rank: alias ? 3 : command === typed ? 0 : 2, symbol, alias })
+    }
   return [...found.values()]
     .sort((a, b) => a.rank - b.rank || a.symbol.latex.length - b.symbol.latex.length)
-    .slice(0, 6)
-    .map(({ symbol, alias }) => ({ id: symbol.id, show: symbol.show, template: symbol.latex, command: /^\\[a-zA-Z]+/.exec(symbol.latex)[0], alias, words: wordsOf(symbol.id) }))
+    .slice(0, 8)
+    .map(({ symbol, alias }) => ({ id: symbol.id, show: symbol.show, template: symbol.latex, command: /^\\[a-zA-Z]+/.exec(symbol.latex)[0], alias: symbol.names ? null : alias, words: symbol.names ?? wordsOf(symbol.id) }))
 }
 
 /** Every name a command may be written as ("squareroot" -> "\sqrt"), for lib/dashMath.js to understand them. */
@@ -162,3 +194,5 @@ export function nextSlot(text, from) {
   if (!match) return null
   return match[0] === ', )' ? match.index + 2 : match.index + 1
 }
+
+export const SYMBOL_GROUPS = ['structure', 'operators', 'constants', 'functions']

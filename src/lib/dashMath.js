@@ -25,7 +25,7 @@ import { analyzeTime } from './dashTime.js'
 
 /* CSS colour names (red, rebeccapurple), resolved by the browser. */
 let colorCanvas = null
-function namedColor(name) {
+export function namedColor(name) {
   if (typeof document === 'undefined' || !globalThis.CSS?.supports?.('color', name)) return null
   colorCanvas ??= document.createElement('canvas').getContext('2d')
   colorCanvas.fillStyle = '#000'
@@ -92,6 +92,7 @@ function latexGroups(text) {
   const commands = (value) =>
     value
     .replace(/\\[dt]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, '(($1)/($2))')
+    .replace(/\\[dt]?binom\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, 'ncr(($1),($2))')
     .replace(/\\sqrt\s*\[([^[\]]*)\]\s*\{([^{}]*)\}/g, 'root(($2),($1))')
     .replace(/\\sqrt\s*\{([^{}]*)\}/g, 'sqrt($1)')
     .replace(/\\log_\{?([^{}\s]+?)\}?\s*\{([^{}]*)\}/g, 'log(($2),($1))')
@@ -241,9 +242,12 @@ export function normalizeMath(input, { decimalComma = false } = {}) {
   text = text.replace(/\^\s*\{?\s*\\circ\s*\}?/g, '°').replace(/\\[bp]mod\b/g, ' mod ').replace(/\\(?:to|rightarrow|Rightarrow|mapsto)\b/g, ' to ')
   text = text.replace(/\\cdot|\\times|\\ast/g, '*').replace(/\\div/g, '/').replace(/\\pm/g, '+').replace(/\\infty/g, 'Infinity')
   text = text.replace(/\\(pi|tau|phi|varphi|theta|alpha|beta|lambda|mu|sigma|omega)\b/g, (_, name) => (name === 'varphi' ? 'phi' : name))
-  text = text.replace(/\\(arcsin|arccos|arctan|sinh|cosh|tanh|sin|cos|tan|cot|sec|csc|ln|log|exp|min|max|abs)\b/g, '$1')
+  text = text.replace(/\\(arcsin|arccos|arctan|sinh|cosh|tanh|coth|sin|cos|tan|cot|sec|csc|ln|lg|log|exp|min|max|abs|gcd)\b/g, '$1')
+  text = text.replace(/\\l(floor|ceil)\b/g, ' $1(').replace(/\\r(?:floor|ceil)\b/g, ')').replace(/⌊/g, ' floor(').replace(/⌈/g, ' ceil(').replace(/[⌋⌉]/g, ')')
   text = text.replace(/\\(?:lvert|rvert|vert)/g, '|').replace(/\\%/g, '%').replace(/\\circ/g, '°')
   if (text.includes('{')) text = latexGroups(text)
+  // \log_2(8): a base without braces (they are gone by now), with brackets inside the brackets one level deep.
+  text = text.replace(/\\log_(\w+)\s*\(((?:[^()]|\([^()]*\))*)\)/g, 'log(($2),($1))')
   // Unicode.
   text = text.replace(/[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞⅐⅑⅒]/g, (char) => UNICODE_FRACTIONS[char])
   text = text.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺⁽⁾ˣⁿ]+/g, (run) => `^(${[...run].map((char) => SUPER_IN[char]).join('')})`)
@@ -268,7 +272,7 @@ export function normalizeMath(input, { decimalComma = false } = {}) {
 /* ---------- tokens and the parser ---------- */
 
 const FUNCTIONS = {
-  sin: 1, cos: 1, tan: 1, cot: 1, sec: 1, csc: 1, asin: 1, acos: 1, atan: 1, arcsin: 1, arccos: 1, arctan: 1, sinh: 1, cosh: 1, tanh: 1, asinh: 1, acosh: 1, atanh: 1,
+  sin: 1, cos: 1, tan: 1, cot: 1, sec: 1, csc: 1, asin: 1, acos: 1, atan: 1, arcsin: 1, arccos: 1, arctan: 1, sinh: 1, cosh: 1, tanh: 1, coth: 1, sech: 1, csch: 1, acot: 1, asinh: 1, acosh: 1, atanh: 1,
   sqrt: 1, cbrt: 1, root4: 1, abs: 1, ln: 1, log: 2, lg: 1, log2: 1, log10: 1, exp: 1, floor: 1, ceil: 1, round: 2, trunc: 1, sign: 1, sgn: 1, fact: 1,
   min: 9, max: 9, root: 2, nthroot: 2, gcd: 9, lcm: 9, ncr: 2, npr: 2, hypot: 9, atan2: 2, mod: 2, avg: 9, mean: 9, sum: 9,
 }
@@ -277,7 +281,7 @@ const GREEK_VARIABLES = ['theta', 'alpha', 'beta', 'gamma', 'delta', 'epsilon', 
 const FUNCTION_NAMES = Object.keys(FUNCTIONS).sort((a, b) => b.length - a.length)
 const CONSTANTS = { pi: Math.PI, e: Math.E, tau: 2 * Math.PI, phi: (1 + Math.sqrt(5)) / 2, infinity: Infinity }
 const ANGLE_FUNCTIONS = new Set(['sin', 'cos', 'tan', 'cot', 'sec', 'csc'])
-const INVERSE_ANGLE = new Set(['asin', 'acos', 'atan', 'arcsin', 'arccos', 'arctan', 'atan2'])
+const INVERSE_ANGLE = new Set(['asin', 'acos', 'atan', 'acot', 'arcsin', 'arccos', 'arctan', 'atan2'])
 
 function tokenize(text) {
   const tokens = []
@@ -647,7 +651,7 @@ function compile(node, options) {
       const table = {
         sin: Math.sin, cos: Math.cos, tan: Math.tan, cot: (v) => 1 / Math.tan(v), sec: (v) => 1 / Math.cos(v), csc: (v) => 1 / Math.sin(v),
         asin: Math.asin, acos: Math.acos, atan: Math.atan, arcsin: Math.asin, arccos: Math.acos, arctan: Math.atan,
-        sinh: Math.sinh, cosh: Math.cosh, tanh: Math.tanh, asinh: Math.asinh, acosh: Math.acosh, atanh: Math.atanh,
+        sinh: Math.sinh, cosh: Math.cosh, tanh: Math.tanh, coth: (v) => 1 / Math.tanh(v), sech: (v) => 1 / Math.cosh(v), csch: (v) => 1 / Math.sinh(v), acot: (v) => Math.PI / 2 - Math.atan(v), asinh: Math.asinh, acosh: Math.acosh, atanh: Math.atanh,
         sqrt: Math.sqrt, cbrt: Math.cbrt, root4: (v) => v ** 0.25, abs: Math.abs, ln: Math.log, lg: Math.log10, log2: Math.log2, log10: Math.log10, exp: Math.exp,
         floor: Math.floor, ceil: Math.ceil, trunc: Math.trunc, sign: Math.sign, sgn: Math.sign, fact: factorial,
       }
@@ -775,6 +779,7 @@ function diagnose(node, options, env) {
     if (['ln', 'log', 'log2', 'log10', 'lg'].includes(node.name) && (a <= 0 || (b !== null && (b <= 0 || b === 1)))) return b === 1 ? 'divide-by-zero' : 'log-domain'
     if (['asin', 'acos', 'arcsin', 'arccos'].includes(node.name) && Math.abs(options.angle === 'deg' ? a : a) > 1) return 'arc-domain'
     if ((node.name === 'acosh' && a < 1) || (node.name === 'atanh' && Math.abs(a) >= 1)) return 'hyperbolic-domain'
+    if (['coth', 'csch'].includes(node.name) && a === 0) return 'divide-by-zero'
     if (node.name === 'fact' && a < 0 && Number.isInteger(a)) return 'factorial-negative'
     if (['cot', 'csc'].includes(node.name) && Math.abs(Math.sin(options.angle === 'deg' ? (a * Math.PI) / 180 : a)) < 1e-300) return 'divide-by-zero'
   }
@@ -1094,6 +1099,19 @@ function convert(value, from, to) {
     return to.symbol === '°c' ? kelvin - 273.15 : to.symbol === '°f' ? ((kelvin - 273.15) * 9) / 5 + 32 : kelvin
   }
   return (value * from.factor) / to.factor
+}
+
+/** Every unit of the calculator by dimension, for the converter widget: { length: [{ id, symbol }], … }. */
+export function unitTable() {
+  const table = {}
+  for (const unit of UNITS) (table[unit.dimension] ??= []).push({ id: unit.id, symbol: symbolOf(unit) })
+  return table
+}
+/** `value` of one unit in another of the same dimension (ids from unitTable), NaN when there's no such unit. */
+export function convertUnit(value, dimension, from, to) {
+  const find = (id) => UNITS.find((unit) => unit.dimension === dimension && unit.id === id)
+  const [a, b] = [find(from), find(to)]
+  return a && b ? convert(value, a, b) : NaN
 }
 
 /* What a dimension is shown in when no target was given (the ones that fit best first). */

@@ -13,7 +13,8 @@ import CalcVisual from './CalcVisual.jsx'
 import ImageTools from './ImageTools.jsx'
 import { analyzeAll } from '../../lib/dashMath.js'
 import { faultSpot, useExplosion } from './Explosion.jsx'
-import { latexCommands, nextSlot } from './mathSymbols.js'
+import { insertSymbol, latexCommands, nextSlot } from './mathSymbols.js'
+import SymbolPanel, { loadCatalog } from './SymbolPanel.jsx'
 import { catalogEntry } from '../../data/searchProviders.js'
 import { languageName, languageNames, languageOf, translateText, translationQuery } from '../../lib/translate.js'
 import { useMathLanguage } from './useMathLanguage.js'
@@ -231,6 +232,12 @@ export default function DashSearch({ owner, loggedIn = false }) {
   )
   const explode = useExplosion()
   const math = useMathLanguage()
+  // Every other LaTeX command, once one is being typed.
+  const [catalog, setCatalog] = useState(null)
+  const typesLatex = typed.includes('\\')
+  useEffect(() => {
+    if (typesLatex && !catalog) loadCatalog().then((module) => setCatalog(module.SYMBOL_CATALOG))
+  }, [typesLatex, catalog])
   const calc = useMemo(
     () =>
       settings.calculator === false
@@ -243,10 +250,12 @@ export default function DashSearch({ owner, loggedIn = false }) {
             autoGraph: settings.calcGraph === 'show',
             explode,
             faultSpot,
-            latex: (partial) => latexCommands(partial, math.wordsOf),
+            latex: (partial) => latexCommands(partial, math.wordsOf, catalog ?? []),
             nextSlot,
+            Symbols: SymbolPanel,
+            insertSymbol,
           },
-    [settings.calculator, settings.calcAngle, settings.calcGraph, i18n.language, explode, math],
+    [settings.calculator, settings.calcAngle, settings.calcGraph, i18n.language, explode, math, catalog],
   )
 
   return (

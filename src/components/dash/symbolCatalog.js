@@ -1,10 +1,15 @@
+import EVERY from '../../data/mathSymbols.json' with { type: 'json' }
+import { unitTable } from '../../lib/dashMath.js'
+
 /*
  * Every symbol the calculator's symbol search offers beyond its own
  * building blocks (mathSymbols.js): letters, relations, arrows, sets and
  * logic, big operators, accents, fonts, super- and subscripts, fractions …
  * Each with its LaTeX command, its Unicode character and the names it's
  * found by (English here; calc.json `symbols.<id>` adds every language for
- * the building blocks). Loaded the first time the search opens.
+ * the building blocks). Loaded the first time the search opens. After the
+ * hand-picked ones here comes every other mathematical character of Unicode
+ * (data/mathSymbols.json, made by scripts/math-symbols.py) and every unit.
  *
  * Entry: [latex, unicode, names, group]; latex may be '' (no command) and
  * unicode '' (no single character). A `§` in latex is where the cursor goes.
@@ -95,7 +100,7 @@ const RAW = [
   ['\\amalg', '⨿', 'amalgamation, coproduct', 'signs'],
   ['!', '!', 'factorial', 'signs'],
   ['\\%', '%', 'percent', 'signs'],
-  ['\\permil', '‰', 'per mille, per thousand', 'signs'],
+  ['', '‰', 'per mille, per thousand', 'signs'],
   ['^{\\circ}', '°', 'degree, degrees', 'signs'],
   ["'", '′', 'prime, minutes, derivative', 'signs'],
   ["''", '″', 'double prime, seconds, second derivative', 'signs'],
@@ -263,7 +268,7 @@ const RAW = [
   ['\\P', '¶', 'pilcrow, paragraph mark', 'misc'],
   ['\\copyright', '©', 'copyright', 'misc'],
   ['\\pounds', '£', 'pound sign', 'misc'],
-  ['\\euro', '€', 'euro sign', 'misc'],
+  ['', '€', 'euro sign', 'misc'],
   ['\\$', '$', 'dollar sign', 'misc'],
   ['\\yen', '¥', 'yen sign', 'misc'],
   ['\\quad', ' ', 'space, quad', 'misc'],
@@ -279,15 +284,31 @@ for (const [key, char] of Object.entries(SUPERS)) RAW.push([`^{${key}}`, char, `
 for (const [key, char] of Object.entries(SUBS)) RAW.push([`_{${key}}`, char, `subscript ${SUPER_NAMES[key] ?? key}, index ${key}, sub ${key}`, 'scripts'])
 for (const [top, bottom, char] of FRACTIONS) RAW.push([`\\frac{${top}}{${bottom}}`, char, `${top}/${bottom}, fraction ${top} over ${bottom}`, 'scripts'])
 
-export const CATALOG_GROUPS = ['greek', 'relations', 'signs', 'arrows', 'sets', 'logic', 'calculus', 'brackets', 'accents', 'fonts', 'letters', 'scripts', 'misc']
+const PICKED = new Map(RAW.filter(([, unicode]) => unicode).map((entry) => [entry[1], entry]))
+// The picked accents (x̂) stand for the bare marks with the same command.
+const ACCENTED = new Set(RAW.filter(([, , , group]) => group === 'accents').map(([latex]) => latex))
+const REST = Object.entries(EVERY).flatMap(([group, rows]) =>
+  rows.flatMap(([char, latex, names]) => {
+    const picked = PICKED.get(char)
+    if (!picked) return ACCENTED.has(latex) ? [] : [[latex, char, names, group]]
+    // Already there: found by its Unicode name too.
+    picked[2] += `, ${names}`
+    return []
+  }),
+)
 
-/* As the symbol panel uses them: { id, group, show, plain, latex, unicode, names }. */
-export const SYMBOL_CATALOG = RAW.map(([latex, unicode, names, group], index) => {
+// Shown before the rest of their group is opened, next to every picked one.
+const COMMON = new Set('■□▲△▼▽◆◇●○★☆①②③④⑤⑥⑦⑧⑨✓✗♯♭⚠')
+
+/* As the symbol panel uses them: { id, group, common, show, plain, latex, unicode, names }. */
+export const SYMBOL_CATALOG = [...RAW, ...REST].map(([latex, unicode, names, group], index) => {
   const command = latex.includes('§') ? latex : latex && /^\\[a-zA-Z]+$/.test(latex) ? `${latex} ` : latex
   return {
-    id: `c${index}`,
+    // The character for the generated ones: their place in the list changes with KaTeX and Unicode.
+    id: index < RAW.length ? `c${index}` : unicode,
     group,
-    show: unicode || latex.replace(/§/g, '').replace(/\\(begin|end)\{(\w+)\}/g, '$2'),
+    common: index < RAW.length || COMMON.has(unicode),
+    show: /^\p{M}/u.test(unicode) ? `◌${unicode}` : unicode || latex.replace(/§/g, '').replace(/\\(begin|end)\{(\w+)\}/g, '$2'),
     latex: command || unicode,
     unicode: unicode || latex,
     // What the calculator reads: the character where it knows it, else the LaTeX.
@@ -296,11 +317,17 @@ export const SYMBOL_CATALOG = RAW.map(([latex, unicode, names, group], index) =>
   }
 })
 
-/** Catalog entries for a query (every word must match a name, the command or the character). */
-export function searchCatalog(query) {
+/** Every unit the calculator knows, as symbols; `wordsOf(dimension, id)`: its names in the visitor's languages. */
+export const unitSymbols = (wordsOf) =>
+  Object.entries(unitTable()).flatMap(([dimension, units]) =>
+    units.map(({ id, symbol }) => ({ id: `unit:${dimension}:${id}`, group: 'units', dimension, common: true, show: symbol, plain: ` ${symbol}`, latex: `\\,\\mathrm{${symbol}}`, unicode: ` ${symbol}`, names: wordsOf(dimension, id) || symbol })),
+  )
+
+/** Entries of `list` for a query (every word must match a name, the command or the character). */
+export function searchCatalog(query, list = SYMBOL_CATALOG) {
   const words = String(query ?? '').toLocaleLowerCase().trim().split(/\s+/).filter(Boolean)
-  if (!words.length) return SYMBOL_CATALOG
-  return SYMBOL_CATALOG.filter((symbol) => {
+  if (!words.length) return list
+  return list.filter((symbol) => {
     const haystack = `${symbol.names} ${symbol.latex} ${symbol.unicode}`.toLocaleLowerCase()
     return words.every((word) => haystack.includes(word))
   })

@@ -10,7 +10,7 @@ import { normalizeMath, parseMath } from '../../lib/dashMath.js'
 
 const GREEK = { theta: 'ϑ', alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', epsilon: 'ε', eta: 'η', kappa: 'κ', lambda: 'λ', mu: 'μ', nu: 'ν', rho: 'ρ', sigma: 'σ', omega: 'ω', phi: 'φ', tau: 'τ' }
 const CONST = { pi: 'π', e: 'e', tau: 'τ', phi: 'φ', infinity: '∞' }
-const FUNCTION_NAMES = { asin: 'arcsin', acos: 'arccos', atan: 'arctan', lg: 'lg', ncr: 'nCr', npr: 'nPr', sgn: 'sgn' }
+const FUNCTION_NAMES = { asin: 'arcsin', acos: 'arccos', atan: 'arctan', acot: 'arccot', lg: 'lg', ncr: 'nCr', npr: 'nPr', sgn: 'sgn' }
 
 const PREC = { pm: 1, chain: 0, eq: 0, unit: 8, ucall: 7, add: 1, sub: 1, mul: 2, mod: 2, div: 4, neg: 3, pow: 5, pct: 6, deg: 6, call: 7, num: 8, const: 8, var: 8 }
 const precOf = (node) => (node.type === 'num' && node.value < 0 ? 3 : PREC[node.type] ?? 8)

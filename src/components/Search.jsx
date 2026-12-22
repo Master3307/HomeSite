@@ -63,6 +63,7 @@ function Highlighted({ text, tokens }) {
  *              conversions and graphs on top. Enter / click copies a result;
  *              on a graph Enter draws it, Enter again copies it as a picture;
  *              impossible maths (÷ 0) calls `explode(spot, { url, onStart })`
+ *              `Symbols` is the symbol browser, `insertSymbol` puts one in;
  *              `latex(partial)` suggests LaTeX commands while one is typed ("\\fr")
  *   `extras`   (query) => [{ key, group: 'top' | 'after', icon | visual, title,
  *              subtitle, hint, math, open() | copy }]: more suggestions (the
@@ -93,6 +94,7 @@ export default function Search({ className = '', autoFocus = false, web = null, 
   const [query, setQuery] = useState('')
   const [dragging, setDragging] = useState(false)
   const [open, setOpen] = useState(false)
+  const [symbols, setSymbols] = useState(false)
   const [activeIndex, setActiveIndex] = useState(0)
   const [index, setIndex] = useState(null)
   const [status, setStatus] = useState('idle') // idle | loading | ready | error
@@ -350,7 +352,7 @@ export default function Search({ className = '', autoFocus = false, web = null, 
 
   const clampedActive = Math.min(activeIndex, Math.max(options.length - 1, 0))
   const showHistory = open && !query.trim() && historyArmed && recentShown.length > 0
-  const showPanel = open && (query.trim().length > 0 || showHistory)
+  const showPanel = open && (query.trim().length > 0 || showHistory || symbols)
 
   // Ctrl/Cmd + K focuses the search from anywhere.
   useEffect(() => {
@@ -369,7 +371,9 @@ export default function Search({ className = '', autoFocus = false, web = null, 
   useEffect(() => {
     if (!open) return
     const onPointerDown = (event) => {
-      if (!rootRef.current?.contains(event.target)) setOpen(false)
+      if (rootRef.current?.contains(event.target)) return
+      setOpen(false)
+      setSymbols(false)
     }
     document.addEventListener('pointerdown', onPointerDown)
     return () => document.removeEventListener('pointerdown', onPointerDown)
@@ -393,6 +397,13 @@ export default function Search({ className = '', autoFocus = false, web = null, 
     pendingCaret.current = start + (at === -1 ? piece.length : at)
     setActiveIndex(0)
     inputRef.current?.focus()
+  }
+  const putSymbol = (symbol) => {
+    const input = inputRef.current
+    const { text, cursor } = calc.insertSymbol(query, input?.selectionStart ?? query.length, input?.selectionEnd ?? query.length, symbol, query.includes('\\') ? 'latex' : 'plain')
+    setQuery(text)
+    pendingCaret.current = cursor
+    setActiveIndex(0)
   }
   const openOption = (option) => {
     if (!option) return
@@ -637,6 +648,21 @@ export default function Search({ className = '', autoFocus = false, web = null, 
             </span>
           </button>
         )}
+        {calc?.Symbols && (calcResult || latexPartial || symbols) && (
+          <button
+            type="button"
+            className={`site-search__clear${symbols ? ' is-active' : ''}`}
+            aria-label={t('symbols')}
+            title={t('symbols')}
+            aria-pressed={symbols}
+            onClick={() => {
+              setSymbols(!symbols)
+              setOpen(true)
+            }}
+          >
+            <span className="material-symbols-outlined" aria-hidden="true">function</span>
+          </button>
+        )}
         {query ? (
           <button
             type="button"
@@ -658,6 +684,16 @@ export default function Search({ className = '', autoFocus = false, web = null, 
 
       {showPanel && (
         <div className="site-search__panel">
+          {symbols && calc?.Symbols && (
+            <calc.Symbols
+              style={query.includes('\\') ? 'latex' : 'plain'}
+              onPick={putSymbol}
+              onClose={() => {
+                setSymbols(false)
+                inputRef.current?.focus()
+              }}
+            />
+          )}
           {status === 'loading' && <p className="site-search__status">{t('loading')}</p>}
           {status === 'error' && <p className="site-search__status site-search__status--error">{t('loadError')}</p>}
 

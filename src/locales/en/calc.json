@@ -159,7 +159,7 @@
             "pt": "pint, pints",
             "cup": "cups",
             "fl_oz": "fluid ounce, fluid ounces",
-            "tbsp": "tbsp, tablespoon, tablespoons",
+            "tbsp": "tablespoon, tablespoons",
             "tsp": "teaspoon, teaspoons",
             "in3": "cubic inch, cubic inches",
             "ft3": "cubic foot, cubic feet"
@@ -333,7 +333,22 @@
         "gcd": "greatest common divisor, gcd, gcf, hcf",
         "lcm": "least common multiple, lcm",
         "ncr": "choose, binomial coefficient, combinations, ncr",
-        "avg": "average, mean, avg"
+        "avg": "average, mean, avg",
+        "sec": "secant, sec",
+        "csc": "cosecant, csc, cosec",
+        "cot": "cotangent, cot",
+        "asinh": "inverse hyperbolic sine, area sine, arsinh",
+        "acosh": "inverse hyperbolic cosine, area cosine, arcosh",
+        "atanh": "inverse hyperbolic tangent, area tangent, artanh",
+        "trunc": "truncate, cut off decimals",
+        "sign": "sign of a number, signum",
+        "npr": "permutations, ordered selection",
+        "hypot": "hypotenuse, length of a vector",
+        "atan2": "angle of a point, two argument arctangent",
+        "coth": "hyperbolic cotangent, coth",
+        "sech": "hyperbolic secant, sech",
+        "csch": "hyperbolic cosecant, csch",
+        "acot": "arccotangent, inverse cotangent, arccot"
     },
     "phrases": {
         "ask": "what is, what's, how much is, calculate, compute, solve, show me",

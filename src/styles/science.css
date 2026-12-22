@@ -132,6 +132,7 @@
   align-items: center;
   gap: 8px;
   font-size: 0.86rem;
+  white-space: nowrap;
 }
 .sci-table__mode select {
   padding: 7px 10px;
@@ -148,7 +149,6 @@
 .sci-table__scroll {
   overflow-x: auto;
   padding-bottom: 6px;
-  scrollbar-width: thin;
 }
 .sci-table__grid {
   display: grid;
@@ -434,10 +434,8 @@
 .sci-card__facts h3 {
   margin: 10px 0 4px;
   color: var(--dash-muted);
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 .sci-card__facts dl {
   margin: 0;
@@ -534,11 +532,13 @@
 }
 .sci-formulas__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
   gap: 12px;
 }
 .sci-formula {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   align-content: start;
   gap: 8px;
   padding: 14px;
@@ -569,7 +569,6 @@
   overflow-x: auto;
   padding: 6px 2px 16px;
   font-size: 1.45rem;
-  scrollbar-width: thin;
 }
 .sci-formula__note {
   margin: 0;
@@ -652,10 +651,8 @@
 }
 .sci-formula__label {
   color: var(--dash-muted);
-  font-size: 0.7rem;
+  font-size: 0.78rem;
   font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
 }
 .sci-formula__forms .dash-math {
   font-size: 1.1rem;
@@ -677,6 +674,7 @@
 .sci-constants li {
   display: grid;
   grid-template-columns: 64px 1fr;
+  align-content: center;
   gap: 2px 10px;
   padding: 10px 12px;
   border: 1px solid var(--dash-line, rgba(255, 255, 255, 0.1));

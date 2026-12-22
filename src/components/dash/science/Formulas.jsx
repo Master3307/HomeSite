@@ -124,9 +124,11 @@ function FormulaCard({ formula, highlighted }) {
               )
             })}
           </ul>
-          <button type="button" className="dash-button dash-button--quiet dash-button--small" onClick={() => setValues(startValues(formula))}>
-            {t('calc.clear')}
-          </button>
+          {names.some((name) => values[name] !== startValues(formula)[name]) && (
+            <button type="button" className="dash-button dash-button--quiet dash-button--small" onClick={() => setValues(startValues(formula))}>
+              {t('calc.clear')}
+            </button>
+          )}
         </>
       ) : (
         <p className="sci-formula__rule">{t('rule')}</p>

@@ -3,7 +3,7 @@
 .site-search {
   --search-glass: color-mix(in srgb, var(--bg-secondary) 22%, transparent);
   --search-line: color-mix(in srgb, var(--border) 45%, transparent);
-  --search-muted: color-mix(in srgb, var(--text-secondary) 85%, transparent);
+  --search-muted: color-mix(in srgb, var(--text-secondary) calc(85% + var(--quiet-lift, 0%)), transparent);
   --search-active: color-mix(in srgb, var(--accent) 28%, transparent);
   --search-mark: color-mix(in srgb, var(--link, var(--accent)) 30%, transparent);
 
@@ -73,7 +73,7 @@
 }
 
 .site-search__input::placeholder {
-  color: color-mix(in srgb, var(--text-secondary) 75%, transparent);
+  color: color-mix(in srgb, var(--text-secondary) calc(75% + var(--quiet-lift, 0%)), transparent);
 }
 
 .site-search__input::-webkit-search-cancel-button {
@@ -125,6 +125,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--text-primary) 26%, transparent) transparent;
 }
 
 .site-search__results:empty {
@@ -151,10 +152,8 @@
   align-items: center;
   gap: 8px;
   margin: 0 4px;
-  font-size: 0.75rem;
+  font-size: 0.83rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--search-muted);
 }
 
@@ -456,6 +455,7 @@ textarea.site-search__input {
   line-height: 1.4;
   resize: none;
   scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--text-primary) 26%, transparent) transparent;
 }
 textarea.site-search__input:not(.is-lines) {
   overflow: hidden;
@@ -476,6 +476,10 @@ textarea.site-search__input:not(.is-lines) {
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
 }
 
+.site-search__clear[aria-pressed='true']:not(.site-search__voice) {
+  background: color-mix(in srgb, var(--text-primary) 12%, transparent);
+  color: var(--text-primary);
+}
 .site-search__voice.is-listening {
   color: #e5484d;
   animation: search-listening 1.2s ease-in-out infinite;
