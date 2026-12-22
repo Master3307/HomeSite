@@ -8,7 +8,7 @@
 .me-card,
 .site-about {
   --line: color-mix(in srgb, var(--text-primary) 10%, transparent);
-  --muted: color-mix(in srgb, var(--text-primary) 66%, transparent);
+  --muted: color-mix(in srgb, var(--text-primary) calc(66% + var(--quiet-lift, 0%)), transparent);
   --well: color-mix(in srgb, var(--text-primary) 6%, transparent);
   text-align: left;
   padding: 34px clamp(20px, 5vw, 44px) 38px;
@@ -84,14 +84,14 @@
 .home-hello h2 {
   margin: 0;
   font-size: clamp(2.2rem, 7vw, 3.4rem);
-  font-weight: 800;
-  line-height: 1.02;
-  letter-spacing: -0.03em;
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
 }
 .home-hello__lead {
   max-width: 52ch;
   margin: 12px 0 0;
-  color: color-mix(in srgb, var(--text-primary) 78%, transparent);
+  color: color-mix(in srgb, var(--text-primary) calc(78% + var(--quiet-lift, 0%)), transparent);
   font-size: 1.12rem;
   line-height: 1.55;
 }
@@ -112,16 +112,10 @@
   transition: background-color 0.2s ease;
 }
 .home-place__icon {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 13px;
-  background: color-mix(in srgb, var(--text-primary) 7%, transparent);
-  font-size: 1.4rem !important;
-  transition:
-    background-color 0.2s ease,
-    color 0.2s ease;
+  justify-self: center;
+  color: color-mix(in srgb, var(--text-primary) calc(72% + var(--quiet-lift, 0%)), transparent);
+  font-size: 1.7rem !important;
+  transition: color 0.2s ease;
 }
 .home-place__text {
   display: grid;
@@ -133,7 +127,7 @@
   font-weight: 700;
 }
 .home-place__text span {
-  color: color-mix(in srgb, var(--text-primary) 66%, transparent);
+  color: color-mix(in srgb, var(--text-primary) calc(66% + var(--quiet-lift, 0%)), transparent);
   font-size: 0.95rem;
 }
 .home-place__go {
@@ -144,12 +138,11 @@
 }
 .home-place:focus-visible,
 .home-place:active {
-  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 14%, transparent), transparent 80%);
+  background: color-mix(in srgb, var(--text-primary) 5%, transparent);
 }
 .home-place:focus-visible .home-place__icon,
 .home-place:active .home-place__icon {
-  background: var(--accent);
-  color: #fff;
+  color: var(--text-primary);
 }
 .home-place:focus-visible .home-place__go {
   opacity: 1;
@@ -158,11 +151,10 @@
 /* Hover effects only where there is a real hover (phones would keep them stuck after a tap). */
 @media (hover: hover) {
   .home-place:hover {
-    background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 14%, transparent), transparent 80%);
+    background: color-mix(in srgb, var(--text-primary) 5%, transparent);
   }
   .home-place:hover .home-place__icon {
-    background: var(--accent);
-    color: #fff;
+    color: var(--text-primary);
   }
   .home-place:hover .home-place__go {
     opacity: 1;
@@ -190,7 +182,7 @@
   max-width: 777px;
   margin: auto auto 32px;
   padding-top: 26px;
-  color: color-mix(in srgb, var(--text-primary) 62%, transparent);
+  color: color-mix(in srgb, var(--text-primary) calc(62% + var(--quiet-lift, 0%)), transparent);
   font-size: 0.95rem;
   text-align: left;
 }
@@ -534,7 +526,7 @@
 .site-about__lead {
   max-width: 58ch;
   margin-top: 10px !important;
-  color: color-mix(in srgb, var(--text-primary) 80%, transparent);
+  color: color-mix(in srgb, var(--text-primary) calc(80% + var(--quiet-lift, 0%)), transparent);
   font-size: 1.1rem;
 }
 
@@ -748,7 +740,7 @@
   .me-social__label {
     min-width: 0;
     max-width: none;
-    color: color-mix(in srgb, var(--text-primary) 66%, transparent);
+    color: color-mix(in srgb, var(--text-primary) calc(66% + var(--quiet-lift, 0%)), transparent);
     opacity: 1;
   }
   .me-social__label strong {
@@ -898,7 +890,7 @@
   display: inline-block;
   margin-right: 10px;
   font-size: 1.05em;
-  color: color-mix(in srgb, var(--text-primary) 55%, transparent);
+  color: color-mix(in srgb, var(--text-primary) calc(55% + var(--quiet-lift, 0%)), transparent);
   font-family: "JetBrainsMono Nerd Font Mono", ui-monospace, monospace;
   font-weight: 400;
 }
@@ -1069,10 +1061,6 @@
 .me-hero .discord-presence-card {
   width: 100%;
   margin: 0;
-  border-color: var(--line);
-  border-radius: 18px;
-  background: color-mix(in srgb, var(--text-primary) 6%, transparent);
-  box-shadow: none;
 }
 
 /* The toolbelt chips are buttons now: open a card on click (padding stays the chip's own). */
@@ -1253,7 +1241,7 @@
   }
   .me-facts .me-glyph {
     width: 1.2em;
-    color: color-mix(in srgb, var(--text-primary) 55%, transparent);
+    color: color-mix(in srgb, var(--text-primary) calc(55% + var(--quiet-lift, 0%)), transparent);
     text-align: center;
   }
   .me-block--links {

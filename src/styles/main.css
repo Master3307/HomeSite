@@ -40,7 +40,9 @@
    * push the text next to it around).
    */
   width: 1em;
-  overflow: hidden;
+  /* A little room past the box: some glyphs (hub) fill it to the edge and would be cut. */
+  overflow: clip;
+  overflow-clip-margin: 0.1em;
   flex-shrink: 0;
   letter-spacing: normal;
   text-transform: none;
@@ -87,10 +89,10 @@
 }
 
 :root[data-theme="light"] {
-  --bg-primary: #b28ee1;
-  --bg-secondary: #8452c5;
-  --text-primary: #eee;
-  --text-secondary: #c1bdce;
+  --bg-primary: #754bb2;
+  --bg-secondary: #683da6;
+  --text-primary: #fff;
+  --text-secondary: #e6dcf7;
   --text-thirdary: #000000;
   --vier: #eee;
   --accent: #5f4ee6;
@@ -98,12 +100,18 @@
   --border: #e6e0f6;
 }
 
+/* The browser's own grey is unreadable on purple. */
+::placeholder {
+  color: color-mix(in srgb, currentColor calc(62% + var(--quiet-lift, 0%)), transparent);
+  opacity: 1;
+}
+
 @media (prefers-color-scheme: light) {
   :root:not([data-theme]) {
-    --bg-primary: #b28ee1;
-    --bg-secondary: #8859c6;
-    --text-primary: #eee;
-    --text-secondary: #c1bdce;
+    --bg-primary: #754bb2;
+    --bg-secondary: #683da6;
+    --text-primary: #fff;
+    --text-secondary: #e6dcf7;
     --text-thirdary: #000000;
     --vier: #eee;
     --accent: #5f4ee6;
@@ -124,6 +132,25 @@ html,
 body,
 #root {
   min-height: 100vh;
+}
+
+/*
+ * The scrollbar's track stays on every page, so nothing (nor the lobby cat)
+ * moves sideways between a short and a long one. Not scrollbar-gutter: the
+ * page's gradient isn't painted in the strip it keeps free.
+ */
+html {
+  overflow-y: scroll;
+  /* In the page's own colours: the browser's light one stood out on the dark pages. */
+  scrollbar-color: color-mix(in srgb, var(--text-primary) 30%, transparent) transparent;
+}
+/* The map fills the window. */
+html:has(.maps) {
+  overflow-y: auto;
+}
+/* Editors lock the page through the body, which only counts for the window when passed on. */
+html:has(> body[style*="overflow: hidden"]) {
+  overflow: hidden;
 }
 
 body {
@@ -190,8 +217,8 @@ a:hover {
   color: var(--accent-hover);
 }
 
-a:focus,
-button:focus {
+a:focus-visible,
+button:focus-visible {
   outline: 2px solid color-mix(in srgb, var(--accent) 30%, transparent);
   outline-offset: 2px;
 }
@@ -219,8 +246,15 @@ button {
     transform 0.2s ease;
 }
 
-button:hover {
+/* No more weight than `button` itself, so a button with a look of its own (a swatch, a row, a picture) never turns accent-coloured. */
+button:where(:hover) {
   background-color: var(--accent-hover);
+}
+:is(.bk-button, .fdc-button, .hub-button, .maps-btn, .sw-chip--suggest):where(:hover:not(:disabled)) {
+  filter: brightness(1.12);
+}
+:is(.hub-rail__item, .hub-userrow__main, .maps-route-option, .bpr-list__toggle, .accountMenu__logout):where(:hover) {
+  background-color: color-mix(in srgb, var(--text-primary) 9%, transparent);
 }
 
 /* Utilities */
@@ -798,7 +832,7 @@ button:hover {
   }
 
   .discord-card__tag {
-    font-size: 0.24rem;
+    font-size: 0.72rem;
   }
 
   .redirect-info {
@@ -976,9 +1010,7 @@ button.loginButton {
   align-items: center;
   gap: 10px;
   color: var(--text-secondary);
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-size: 0.83rem;
 }
 
 .login-panel__divider::before,
@@ -1391,6 +1423,17 @@ img.discord-emoji {
 .discord-presence__music-link:hover,
 .discord-presence__music-link:focus-visible {
   text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+/* An underline doesn't reach into the inline-block a long title pans in. */
+.discord-presence__music-link:is(:hover, :focus-visible) .overflow-pan__inner {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  animation-play-state: paused;
+}
+.discord-presence-card .discord-presence__music-link:is(:hover, :focus-visible),
+.discord-presence-card .discord-presence__music-link:is(:hover, :focus-visible) .overflow-pan__inner {
+  color: var(--text-primary);
 }
 
 .discord-presence__music-link:focus-visible {
@@ -1620,121 +1663,122 @@ legend,
   transition-duration: 0.01ms !important;
 }
 
-/* Rolling numbers (components/cult/RollingNumber.jsx): plain text at rest, odometer digits while changing. */
-.rolling-number {
-  position: relative;
+/* Rolling numbers (components/RollingText.jsx): the plain digit; while it changes, the old one leaves on the other side. */
+.roll {
   display: inline-block;
-  white-space: nowrap;
-  /* Same digit widths for the plain number and the rolling one: no jump when they swap. */
+  white-space: pre;
   font-variant-numeric: tabular-nums;
 }
-/* At rest: the plain number. While changing: the rolling digits over it. */
-.rolling-number.is-rolling .rolling-number__ghost {
+.roll__digit {
+  position: relative;
+  display: inline-block;
+  height: 1lh;
+  overflow: hidden;
+  text-align: center;
+  vertical-align: top;
+}
+/* As wide as the widest digit, also in fonts without tabular ones. */
+.roll__digit::after {
+  content: "0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9";
+  display: block;
+  height: 0;
   visibility: hidden;
 }
-.rolling-number__roll {
+.roll__digit > span {
+  position: relative;
+  display: block;
+  height: 1lh;
+}
+.roll__digit > [data-old]::before {
+  content: attr(data-old);
   position: absolute;
-  inset: 0;
-  display: flex;
-  will-change: transform;
-  overflow: hidden;
-  visibility: hidden;
+  inset: -100% 0 auto;
 }
-.rolling-number.is-rolling .rolling-number__roll {
-  visibility: visible;
-}
-.rolling-number__digit,
-.rolling-number__separator {
-  display: block;
-  height: 1lh;
-  overflow: hidden;
-}
-/* The digits fade in and out at the top and bottom of their window while they roll. */
-.rolling-number.is-rolling .rolling-number__digit {
-  -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent);
-  mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent);
-}
-.rolling-number__strip {
-  display: block;
-  transform: translateY(calc(var(--digit) * -1lh));
-  transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.rolling-number__strip > span {
-  display: block;
-  height: 1lh;
-}
-@media (prefers-reduced-motion: reduce) {
-  .rolling-number__strip {
-    transition: none;
-  }
-}
-:root.motion-reduce .rolling-number__strip {
-  transition: none;
+.roll__digit > [data-old][data-step="-1"]::before {
+  inset: 100% 0 auto;
 }
 
 /*
- * Activity cards (DiscordCard.jsx, /card and member profiles): the artwork
- * blurred behind the card, the cover on the left, a clear title, and a
- * thin progress bar for music. Overrides the older card styles above.
+ * Activity cards (DiscordCard.jsx, the dash, /card and member profiles): one
+ * flat surface, a square cover (music: filling its left end), a clear title, and for music
+ * the running time in one line. Overrides the older card styles above.
  */
 .discord-presence-card {
+  /* As tall as the text beside it, so the cover is square. */
+  --cover: 6.2rem;
   position: relative;
-  isolation: isolate;
   display: grid;
-  grid-template-columns: 76px minmax(0, 1fr);
+  grid-template-columns: var(--cover) minmax(0, 1fr);
   align-items: center;
   justify-content: stretch;
-  gap: 14px;
+  gap: 0;
   width: min(100%, 34rem);
   min-height: 0;
   margin: 0.9rem auto 0;
-  padding: 12px 14px 12px 12px;
+  padding: 0;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--text-primary) 12%, transparent);
-  border-radius: 16px;
-  background: color-mix(in srgb, var(--bg-secondary) 78%, transparent);
-  box-shadow: 0 10px 28px rgb(0 0 0 / 0.18);
+  border: 0;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--text-primary) 7%, transparent);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   text-align: left;
-}
-.discord-presence-card::before {
-  position: absolute;
-  inset: -30%;
-  z-index: -1;
-  background: var(--presence-art, none) center / cover no-repeat;
-  content: "";
-  filter: blur(28px) saturate(1.4);
-  opacity: 0.32;
-  transform: scale(1.1);
-}
-.discord-presence-card::after {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(110deg, color-mix(in srgb, var(--bg-secondary) 55%, transparent), transparent 70%);
-  content: "";
 }
 .discord-presence-card .discord-presence__image {
   position: static;
-  width: 76px;
-  height: 76px;
+  justify-self: center;
+  width: calc(var(--cover) - 24px);
+  height: calc(var(--cover) - 24px);
   margin: 0;
-  border-radius: 12px;
+  border-radius: 10px;
   object-fit: cover;
   transform: none;
-  box-shadow: 0 6px 16px rgb(0 0 0 / 0.3);
+  box-shadow: none;
+}
+/* As tall as with an album, so nothing below it jumps when the next song has none. */
+.discord-presence-card--music {
+  --cover: 8rem;
+}
+.discord-presence-card--music .discord-presence__image {
+  width: var(--cover);
+  height: var(--cover);
+  border-radius: 0;
+}
+/* The cover opens large. */
+.discord-presence-card .discord-presence__cover {
+  display: block;
+  justify-self: center;
+  width: auto;
+  min-width: 0;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  cursor: zoom-in;
+}
+.discord-presence__cover .discord-presence__image {
+  transition: filter 0.18s ease;
+}
+.discord-presence__cover:hover .discord-presence__image {
+  filter: brightness(1.12);
+}
+.discord-presence-card .discord-presence__cover:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
 }
 /* No cover: the text takes the whole card. */
-.discord-presence-card:not(:has(> .discord-presence__image)) {
+.discord-presence-card:not(:has(.discord-presence__image)) {
   grid-template-columns: minmax(0, 1fr);
 }
 .discord-presence-card .discord-presence__line-wrap {
   justify-content: flex-start;
   max-width: 100%;
   text-align: left;
-}
-.discord-presence-card--game .discord-presence__image {
-  height: 76px;
-  border-radius: 10px;
 }
 .discord-presence-card .discord-presence__content {
   display: grid;
@@ -1743,13 +1787,14 @@ legend,
   align-items: start;
   justify-content: stretch;
   justify-items: start;
+  align-content: center;
   gap: 2px;
   min-width: 0;
+  min-height: var(--cover);
   width: 100%;
-  text-align: left;
-}
-.discord-presence-card .discord-presence__content {
   max-width: none;
+  padding: 12px 16px;
+  text-align: left;
 }
 .discord-presence-card .discord-presence__content > * {
   max-width: 100%;
@@ -1760,6 +1805,10 @@ legend,
   justify-content: flex-start;
   margin-inline: 0;
   text-align: left;
+}
+/* No baseline gap under the title and album: the card stays exactly as tall as its cover. */
+.discord-presence-card :is(.discord-presence__track-link, .discord-presence__album-link) {
+  display: grid;
 }
 .discord-presence-card .discord-presence__progress-wrap {
   width: 100%;
@@ -1774,7 +1823,7 @@ legend,
   align-items: center;
   gap: 5px;
   margin: 0 0 2px;
-  color: color-mix(in srgb, var(--text-primary) 62%, transparent);
+  color: color-mix(in srgb, var(--text-primary) calc(62% + var(--quiet-lift, 0%)), transparent);
   font-size: 0.74rem;
   font-weight: 650;
   letter-spacing: 0.02em;
@@ -1783,8 +1832,12 @@ legend,
 .discord-presence-card .discord-presence__eyebrow .material-symbols-outlined {
   font-size: 15px;
 }
+/* The cover and the running time say it already; screen readers still hear it. */
 .discord-presence-card--music .discord-presence__eyebrow {
-  color: color-mix(in oklab, #1db954, var(--text-primary) 30%);
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
 }
 .discord-presence-card .discord-presence__title {
   color: var(--text-primary);
@@ -1796,20 +1849,25 @@ legend,
 .discord-presence-card .discord-presence__album,
 .discord-presence-card .discord-presence__artist,
 .discord-presence-card .discord-presence__artists {
-  color: color-mix(in srgb, var(--text-primary) 72%, transparent);
+  color: color-mix(in srgb, var(--text-primary) calc(72% + var(--quiet-lift, 0%)), transparent);
   font-size: 0.85rem;
   line-height: 1.35;
 }
 .discord-presence-card .discord-presence__album {
-  color: color-mix(in srgb, var(--text-primary) 55%, transparent);
+  color: color-mix(in srgb, var(--text-primary) calc(55% + var(--quiet-lift, 0%)), transparent);
   font-size: 0.8rem;
 }
+/* 0:59 ━━━━──── 2:16 */
 .discord-presence-card .discord-presence__progress-wrap {
-  display: grid;
-  gap: 4px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
   margin-top: 8px;
 }
 .discord-presence-card .discord-presence__progress {
+  flex: 1;
+  order: 1;
   height: 4px;
   overflow: hidden;
   border-radius: 999px;
@@ -1818,17 +1876,23 @@ legend,
 .discord-presence-card .discord-presence__progress-bar {
   height: 100%;
   border-radius: inherit;
-  background: color-mix(in oklab, #1db954, var(--text-primary) 15%);
+  background: color-mix(in srgb, var(--text-primary) 85%, transparent);
+  box-shadow: none;
   transition: width 1s linear;
 }
 .discord-presence-card .discord-presence__times {
-  display: flex;
-  justify-content: space-between;
-  color: color-mix(in srgb, var(--text-primary) 55%, transparent);
-  font-size: 0.72rem;
+  display: contents;
+}
+.discord-presence-card .discord-presence__times > span {
+  color: color-mix(in srgb, var(--text-primary) calc(65% + var(--quiet-lift, 0%)), transparent);
+  font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
 }
+.discord-presence-card .discord-presence__times > span:last-child {
+  order: 2;
+}
 .discord-presence-card .discord-presence__meta-row {
+  justify-content: flex-start;
   margin-top: 6px;
 }
 .discord-presence-card .discord-presence__meta-pill {
@@ -1838,7 +1902,7 @@ legend,
   padding: 3px 10px 3px 7px;
   border-radius: 999px;
   background: color-mix(in srgb, var(--text-primary) 10%, transparent);
-  color: color-mix(in srgb, var(--text-primary) 80%, transparent);
+  color: color-mix(in srgb, var(--text-primary) calc(80% + var(--quiet-lift, 0%)), transparent);
   font-size: 0.76rem;
   font-variant-numeric: tabular-nums;
 }
@@ -1846,12 +1910,8 @@ legend,
   font-size: 14px;
 }
 @media (max-width: 420px) {
-  .discord-presence-card {
-    grid-template-columns: 60px minmax(0, 1fr);
-  }
-  .discord-presence-card .discord-presence__image {
-    width: 60px;
-    height: 60px;
+  .discord-presence-card .discord-presence__content {
+    padding: 10px 12px;
   }
 }
 
@@ -1983,6 +2043,7 @@ legend,
 .image-viewer {
   max-width: min(1100px, calc(100vw - 32px));
   max-height: calc(100dvh - 32px);
+  margin: auto;
   padding: 0;
   overflow: visible;
   color: var(--text-primary);

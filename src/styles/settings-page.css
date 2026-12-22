@@ -4,7 +4,7 @@
   --m-line: color-mix(in srgb, var(--text-primary) 12%, transparent);
   --m-raised: color-mix(in srgb, var(--text-primary) 5%, transparent);
   --m-raised-2: color-mix(in srgb, var(--text-primary) 10%, transparent);
-  --m-muted: color-mix(in srgb, var(--text-primary) 62%, transparent);
+  --m-muted: color-mix(in srgb, var(--text-primary) calc(62% + var(--quiet-lift, 0%)), transparent);
   --m-card: color-mix(in srgb, var(--bg-secondary) 70%, transparent);
   --m-danger: #e5484d;
   box-sizing: border-box;
@@ -118,7 +118,7 @@ body.settings-from-dash .settings-main {
   color: var(--m-muted);
 }
 .settings-tabs button.is-active .material-symbols-outlined {
-  color: color-mix(in srgb, var(--accent) 55%, var(--text-primary));
+  color: color-mix(in srgb, var(--accent) calc(55% - 1.8 * var(--quiet-lift, 0%)), var(--text-primary));
 }
 .settings-tabs button > span:last-child {
   display: grid;
@@ -141,9 +141,7 @@ body.settings-from-dash .settings-main {
 }
 .settings-panel__title {
   margin: 0 0 10px;
-  font-size: 0.8rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 0.88rem;
   color: var(--m-muted);
 }
 .settings-panel:has(.settings-grid:empty),

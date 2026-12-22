@@ -15,7 +15,7 @@
   --maps-success: #30a46c;
   --maps-warning: #f5a524;
   --maps-on-accent: var(--text-primary);
-  --maps-route: var(--link, #00d5ff);
+  --maps-route: #00d5ff;
   --maps-shadow:
     0 10px 30px rgba(0, 0, 0, 0.22),
     inset 0 1px 0 rgba(255, 255, 255, 0.047);
@@ -450,7 +450,7 @@
 }
 
 .maps-search__input::placeholder {
-  color: color-mix(in srgb, var(--text-secondary) 80%, transparent);
+  color: color-mix(in srgb, var(--text-secondary) calc(80% + var(--quiet-lift, 0%)), transparent);
 }
 
 .maps-search__input::-webkit-search-cancel-button {
@@ -690,10 +690,8 @@ a.maps-btn--danger {
 .maps-popover h4 {
   margin: 14px 0 6px;
   color: var(--maps-muted);
-  font-size: 0.8rem;
+  font-size: 0.88rem;
   font-weight: 650;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 .maps-layers-wrap {
@@ -1314,10 +1312,6 @@ a.maps-btn--danger {
   transition: border-color 0.2s ease;
 }
 
-.maps-field select option {
-  color: var(--text-primary);
-  background: var(--bg-primary);
-}
 
 .maps-field input:focus,
 .maps-field select:focus,

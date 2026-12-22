@@ -996,6 +996,6 @@
 
 .sw-search input::placeholder,
 .bk-key input::placeholder {
-  color: color-mix(in srgb, var(--text-primary) 58%, transparent);
+  color: color-mix(in srgb, var(--text-primary) calc(58% + var(--quiet-lift, 0%)), transparent);
   opacity: 1;
 }

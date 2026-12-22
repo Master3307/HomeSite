@@ -1,6 +1,7 @@
-import { memo, useEffect, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useRef, useState } from 'react'
 import ProfilePicture from './ProfilePicture.jsx'
 import OverflowPan from './OverflowPan.jsx'
+import ImageViewer from './ImageViewer.jsx'
 import { useTranslation } from 'react-i18next'
 import { siteConfig } from '../lib/siteConfig'
 
@@ -13,19 +14,31 @@ const AlbumArt = memo(function AlbumArt({
   alt,
   className = 'discord-presence__image',
 }) {
-  if (!src) return null
+  const { t } = useTranslation('common')
+  const [open, setOpen] = useState(false)
+  const [failed, setFailed] = useState('')
+  const close = useCallback(() => setOpen(false), [])
+
+  // A cover its own server doesn't have: the card's look without one, not a broken picture.
+  if (!src || failed === src) return null
 
   return (
-    <img
-      className={className}
-      src={src}
-      alt={alt}
-      width={64}
-      height={64}
-      loading="eager"
-      decoding="async"
-      draggable={false}
-    />
+    <>
+      <button type="button" className="discord-presence__cover" onClick={() => setOpen(true)} title={t('image.open')} aria-label={`${t('image.open')}: ${alt}`}>
+        <img
+          className={className}
+          src={src}
+          alt=""
+          width={64}
+          height={64}
+          loading="eager"
+          decoding="async"
+          draggable={false}
+          onError={() => setFailed(src)}
+        />
+      </button>
+      {open && <ImageViewer src={src} alt={alt} caption={alt} fileName={`${alt}.jpg`} onClose={close} />}
+    </>
   )
 })
 
@@ -472,9 +485,6 @@ function ArtistLinks({ artistLine, t }) {
   )
 }
 
-/* The artwork as a CSS variable: the card shows it blurred behind its content. */
-const artStyle = (src) => (src ? { '--presence-art': `url("${String(src).replace(/["\\]/g, '')}")` } : undefined)
-
 function PresenceCard({ activity, t }) {
   const resolvedImage = getBestActivityImage(activity)
   const isSpotify = isSpotifyActivity(activity)
@@ -519,11 +529,13 @@ function PresenceCard({ activity, t }) {
     const songTitle = activity?.details || 'Unknown song'
     const artistLine = activity?.state || 'Unknown artist'
     const albumLabel = activity?.assets?.large_text || ''
+    // A single: its album has the song's name, once is enough.
+    const isSingle = albumLabel === songTitle
     const trackUrl = getSpotifyActivityUrl(activity)
     const albumUrl = getLastFmAlbumUrl(activity)
 
     return (
-      <div className="discord-presence-card discord-presence-card--music" style={artStyle(displayedArt)}>
+      <div className="discord-presence-card discord-presence-card--music">
         <AlbumArt
           src={displayedArt}
           alt={albumLabel || songTitle || 'Album art'}
@@ -562,7 +574,7 @@ function PresenceCard({ activity, t }) {
             t={t}
           />
 
-          {albumLabel ? (
+          {albumLabel && !isSingle ? (
             <SpotifyLink
               href={albumUrl}
               className="discord-presence__music-link discord-presence__album-link"
@@ -621,7 +633,7 @@ function PresenceCard({ activity, t }) {
     const gameSubtitleText = gameDetails || 'In game'
 
     return (
-      <div className="discord-presence-card discord-presence-card--game" style={artStyle(displayedArt)}>
+      <div className="discord-presence-card discord-presence-card--game">
         <AlbumArt
           src={displayedArt}
           alt={`${gameTitle} cover`}
@@ -669,7 +681,7 @@ function PresenceCard({ activity, t }) {
   const genericState = activity?.state || ''
 
   return (
-    <div className="discord-presence-card discord-presence-card--generic" style={artStyle(displayedArt)}>
+    <div className="discord-presence-card discord-presence-card--generic">
       <AlbumArt
         src={displayedArt}
         alt={activity?.name || 'Activity image'}

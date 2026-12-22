@@ -56,9 +56,6 @@ export default function Cult() {
         height="128"
       />
 
-      <p className="cult-eyebrow">
-        {t('eyebrow')}
-      </p>
       <h2 className="cult-hero__title">
         <WelcomeLine text={t('header', { user: NAME_MARK })} name={user} />
       </h2>

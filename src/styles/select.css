@@ -1,0 +1,119 @@
+/*
+ * Every dropdown of the site. The closed field keeps the look of the page it
+ * is on; the list that opens looks like the site's menus (dash-menu.css) where
+ * browsers let it (Chrome, Safari 27; Firefox shows its own). Phones keep the
+ * system's picker: better for long lists.
+ */
+option,
+optgroup {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  @supports (appearance: base-select) {
+    select:not([multiple], [size]),
+    select:not([multiple], [size])::picker(select) {
+      appearance: base-select;
+    }
+    select:not([multiple], [size]) {
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    select:not([multiple], [size])::picker-icon {
+      flex: none;
+      width: 0.42em;
+      height: 0.42em;
+      margin: 0 2px 0.2em 0;
+      border: solid color-mix(in srgb, currentColor 65%, transparent);
+      border-width: 0 1.5px 1.5px 0;
+      content: "";
+      rotate: 45deg;
+      transition: rotate 0.18s ease;
+    }
+    select:open::picker-icon {
+      margin-bottom: -0.2em;
+      rotate: 225deg;
+    }
+    select::picker(select) {
+      min-width: anchor-size(self-inline);
+      max-width: min(26rem, calc(100vw - 16px));
+      max-height: min(24rem, 60vh);
+      margin-block: 5px;
+      padding: 0.3rem;
+      border: 1px solid color-mix(in srgb, var(--text-primary) 12%, transparent);
+      border-radius: 12px;
+      background: color-mix(in srgb, var(--bg-primary) 92%, var(--bg-secondary));
+      box-shadow: 0 16px 40px rgb(0 0 0 / 0.4);
+      color: var(--text-primary);
+      scrollbar-width: thin;
+      scrollbar-color: color-mix(in srgb, var(--text-primary) 28%, transparent) transparent;
+      opacity: 0;
+      transition:
+        opacity 0.12s ease-out,
+        overlay 0.12s allow-discrete,
+        display 0.12s allow-discrete;
+    }
+    select:open::picker(select) {
+      opacity: 1;
+    }
+    @starting-style {
+      select:open::picker(select) {
+        opacity: 0;
+      }
+    }
+    option,
+    optgroup {
+      background: none;
+    }
+    optgroup {
+      padding: 0;
+      color: color-mix(in srgb, var(--text-primary) calc(60% + var(--quiet-lift, 0%)), transparent);
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-indent: 0.65rem;
+    }
+    optgroup:not(:first-of-type) {
+      margin-top: 0.35rem;
+    }
+    option {
+      gap: 0.6rem;
+      min-height: 2.1rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 8px;
+      text-indent: 0;
+      color: var(--text-primary);
+      font-size: 0.87rem;
+      font-weight: 400;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    option:is(:hover, :focus-visible) {
+      outline: 0;
+      background: color-mix(in srgb, var(--text-primary) 10%, transparent);
+    }
+    option:checked {
+      background: color-mix(in srgb, var(--text-primary) 7%, transparent);
+      font-weight: 600;
+    }
+    option:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    /* The chosen one is marked by its row, like in the site's switches. */
+    option::checkmark {
+      display: none;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  select::picker-icon {
+    transition: none;
+  }
+}

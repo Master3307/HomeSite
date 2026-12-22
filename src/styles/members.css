@@ -8,7 +8,7 @@
   --m-line: color-mix(in srgb, var(--text-primary) 12%, transparent);
   --m-raised: color-mix(in srgb, var(--text-primary) 5%, transparent);
   --m-raised-2: color-mix(in srgb, var(--text-primary) 10%, transparent);
-  --m-muted: color-mix(in srgb, var(--text-primary) 62%, transparent);
+  --m-muted: color-mix(in srgb, var(--text-primary) calc(62% + var(--quiet-lift, 0%)), transparent);
   --m-card: color-mix(in srgb, var(--bg-secondary) 70%, transparent);
   --m-danger: #e5484d;
 
@@ -116,10 +116,6 @@
   outline: 2px solid var(--accent);
   outline-offset: -1px;
 }
-select.members-input option {
-  background: var(--bg-secondary);
-  color: var(--text-primary);
-}
 .members-label {
   display: block;
   margin: 12px 0 6px;
@@ -174,7 +170,7 @@ select.members-input option {
   gap: 2px;
 }
 .members-switch small {
-  color: var(--m-muted, color-mix(in srgb, var(--text-primary) 62%, transparent));
+  color: var(--m-muted, color-mix(in srgb, var(--text-primary) calc(62% + var(--quiet-lift, 0%)), transparent));
   font-size: 0.82rem;
   line-height: 1.4;
 }
@@ -195,7 +191,7 @@ select.members-input option {
   border: 0;
   border-radius: 8px;
   background: none;
-  color: color-mix(in srgb, var(--text-primary) 65%, transparent);
+  color: color-mix(in srgb, var(--text-primary) calc(65% + var(--quiet-lift, 0%)), transparent);
   font: inherit;
   font-size: 0.86rem;
   cursor: pointer;
@@ -226,7 +222,7 @@ select.members-input option {
 }
 .members-hint,
 .members-status {
-  color: var(--m-muted, color-mix(in srgb, var(--text-primary) 62%, transparent));
+  color: var(--m-muted, color-mix(in srgb, var(--text-primary) calc(62% + var(--quiet-lift, 0%)), transparent));
   font-size: 0.88rem;
 }
 .members-status {
@@ -342,7 +338,7 @@ select.members-input option {
   background: rgb(0 0 0 / 0.6);
 }
 .members-dialog {
-  --m-muted: color-mix(in srgb, var(--text-primary) 62%, transparent);
+  --m-muted: color-mix(in srgb, var(--text-primary) calc(62% + var(--quiet-lift, 0%)), transparent);
   width: min(520px, 100%);
   max-height: calc(100dvh - 32px);
   overflow-y: auto;
@@ -1134,7 +1130,7 @@ select.members-input option {
   gap: 4px 18px;
   grid-column: 1 / -1;
   margin: 4px 0 0;
-  color: color-mix(in srgb, var(--text-primary) 62%, transparent);
+  color: color-mix(in srgb, var(--text-primary) calc(62% + var(--quiet-lift, 0%)), transparent);
   font-size: 0.85rem;
 }
 .tap-counter p {
@@ -1541,10 +1537,8 @@ select.members-input option {
 }
 .push-settings__list h3 {
   margin: 4px 0 6px;
-  font-size: 0.8rem;
+  font-size: 0.88rem;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: var(--m-muted);
 }
 .push-settings__list ul {
@@ -1859,7 +1853,7 @@ select.members-input option {
   color: color-mix(in srgb, var(--accent) 55%, var(--text-primary));
 }
 .visibility-choice small {
-  color: color-mix(in srgb, var(--text-primary) 62%, transparent);
+  color: color-mix(in srgb, var(--text-primary) calc(62% + var(--quiet-lift, 0%)), transparent);
   font-size: 0.78rem;
   line-height: 1.35;
 }

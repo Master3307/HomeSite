@@ -147,41 +147,6 @@
   }
 }
 
-/* ---------- lobby cat ---------- */
-
-.lobby-cat-dress {
-  position: absolute;
-  padding: 0;
-  border: 1px solid var(--b-line);
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--b-surface) 88%, transparent);
-  top: -4px;
-  right: -10px;
-  z-index: 3;
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  color: var(--b-ink);
-  opacity: 0;
-  transition: opacity 0.15s ease;
-}
-.lobby-cat-dress:hover {
-  background: var(--b-surface);
-}
-.lobby-cat-dress .material-symbols-outlined {
-  font-size: 18px;
-}
-.lobby-cat-wrap:hover .lobby-cat-dress,
-.lobby-cat-dress:focus-visible {
-  opacity: 1;
-}
-@media (hover: none) {
-  .lobby-cat-dress {
-    opacity: 0.9;
-  }
-}
-
 /* ---------- shared controls ---------- */
 
 .bongo-button {
@@ -1743,8 +1708,7 @@ label.bp-tool:hover {
   .bongo-spinner {
     animation-duration: 2s;
   }
-  :is(.bongo-ui, .bp, .bp-menu, .bongo-modal) button,
-  .lobby-cat-dress {
+  :is(.bongo-ui, .bp, .bp-menu, .bongo-modal) button {
     transition: none;
   }
 }
@@ -1998,8 +1962,7 @@ label.bp-tool:hover {
  * theme, or the site's light theme without one) they are drawn dark.
  */
 .bongo-themed--light .bp-rail__tab img,
-:root[data-theme="light"] .bp:not(.bongo-themed) .bp-rail__tab img,
-:root[data-theme="light"] .lobby-cat-dress .bongo-game-icon {
+:root[data-theme="light"] .bp:not(.bongo-themed) .bp-rail__tab img {
   filter: brightness(0) saturate(100%);
   opacity: 0.72;
 }

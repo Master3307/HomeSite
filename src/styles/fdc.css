@@ -95,19 +95,15 @@
 .fdc .fdc-eyebrow {
   margin-bottom: 0.2rem;
   color: var(--fdc-muted);
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .fdc .fdc-subheading {
   margin: 1.2rem 0 0.7rem;
   color: var(--fdc-muted);
-  font-size: 0.8rem;
+  font-size: 0.88rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 /* ---------- buttons ---------- */
@@ -145,6 +141,7 @@
   font-size: 0.9rem;
   font-weight: 650;
   text-decoration: none;
+  color: #fff;
 }
 
 .fdc .fdc-button:disabled {
@@ -927,6 +924,7 @@
 }
 
 .fdc .fdc-segmented button.is-active {
+  color: #fff;
   background: var(--fdc-accent);
 }
 
@@ -1818,10 +1816,8 @@
   padding: 0.45rem 0.2rem 0.3rem;
   background: color-mix(in srgb, var(--bg-secondary) 94%, black);
   color: var(--fdc-muted);
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 .emoji-picker__grid {
@@ -2854,10 +2850,8 @@
   padding: 0.45rem 0.2rem 0.35rem;
   background: color-mix(in srgb, var(--bg-secondary) 92%, black);
   color: var(--fdc-muted);
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 .fdc .recycle-row {

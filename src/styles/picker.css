@@ -59,7 +59,7 @@
   .picker .theme-toggle {
     --theme-thumb-size: 30px;
     --theme-thumb-travel: 36px;
-    --toggle-muted: color-mix(in srgb, var(--text-primary) 55%, transparent);
+    --toggle-muted: color-mix(in srgb, var(--text-primary) calc(55% + var(--quiet-lift, 0%)), transparent);
 
     position: relative;
     isolation: isolate;
@@ -75,7 +75,7 @@
     margin: 0;
     padding: 0 4px;
 
-    color: color-mix(in srgb, var(--text-primary) 60%, transparent);
+    color: color-mix(in srgb, var(--text-primary) calc(60% + var(--quiet-lift, 0%)), transparent);
     background-color: color-mix(in srgb, var(--bg-secondary) 40%, transparent);
 
     border: 0;
@@ -182,7 +182,7 @@
     --lang-surface: color-mix(in srgb, var(--bg-secondary) 40%, transparent);
     --lang-menu: color-mix(in srgb, var(--bg-secondary) 94%, transparent);
     --lang-ink: var(--text-primary);
-    --lang-muted: color-mix(in srgb, var(--text-primary) 60%, transparent);
+    --lang-muted: color-mix(in srgb, var(--text-primary) calc(60% + var(--quiet-lift, 0%)), transparent);
     --lang-hover: color-mix(in srgb, var(--text-primary) 9%, transparent);
     --lang-active: var(--accent);
     --lang-active-ink: #fff;

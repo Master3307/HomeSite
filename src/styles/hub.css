@@ -12,7 +12,7 @@
 .hub-login {
   --hub-text: var(--text-primary);
   --hub-soft: var(--text-secondary);
-  --hub-faint: color-mix(in srgb, var(--text-primary) 55%, transparent);
+  --hub-faint: color-mix(in srgb, var(--text-primary) calc(55% + var(--quiet-lift, 0%)), transparent);
   --hub-line: color-mix(in srgb, var(--text-primary) 9%, transparent);
   --hub-hover: color-mix(in srgb, var(--text-primary) 6%, transparent);
   --hub-press: color-mix(in srgb, var(--text-primary) 10%, transparent);
@@ -132,9 +132,6 @@
   margin: 0;
 }
 
-.hub select option {
-  background: var(--bg-primary);
-}
 
 .hub-button {
   display: inline-flex;

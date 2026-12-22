@@ -142,10 +142,8 @@ export default function DiscordWidget() {
         </span>
 
         <div className="dw-title">
-          <p className="dw-kicker">
-            {t('widget.label', { defaultValue: 'Discord server' })}
-          </p>
           <h2>{data?.name || t('widget.fallbackName', { defaultValue: 'Cult of Black Cats' })}</h2>
+          <p className="dw-kind">{t('widget.label', { defaultValue: 'Discord server' })}</p>
         </div>
       </header>
 

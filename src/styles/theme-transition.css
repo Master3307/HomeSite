@@ -32,23 +32,28 @@
 
     --bg-primary: color-mix(
       in oklab,
-      #b28ee1,
+      #754bb2,
       #150a24 var(--theme-dark-weight)
     );
 
     --bg-secondary: color-mix(
       in oklab,
-      #8452c5,
+      #683da6,
       #63369e var(--theme-dark-weight)
     );
 
-    --text-primary: #eee;
+    /* White text needs a purple this deep: every colour here keeps 4.5:1 (light) with --text-primary. */
+    --text-primary: color-mix(in oklab, #fff, #eee var(--theme-dark-weight));
+    /* Added to the share of quiet text (color-mix(… --text-primary N%)): on the lighter purple it has to be stronger. */
+    --quiet-lift: calc((1 - var(--theme-progress)) * 26%);
 
     --text-secondary: color-mix(
       in oklab,
-      #c1bdce,
+      #e6dcf7,
       #c0bfe6 var(--theme-dark-weight)
     );
+
+    --link: color-mix(in oklab, #a5efff, #00d5ff var(--theme-dark-weight));
 
     --text-thirdary: color-mix(
       in oklab,

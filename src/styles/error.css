@@ -82,7 +82,7 @@
 .error-hero p {
   max-width: 46ch;
   margin: 12px 0 0;
-  color: color-mix(in srgb, var(--text-primary) 80%, transparent);
+  color: color-mix(in srgb, var(--text-primary) calc(80% + var(--quiet-lift, 0%)), transparent);
   font-size: 1.12rem;
   line-height: 1.5;
 }

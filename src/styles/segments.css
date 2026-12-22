@@ -1,0 +1,97 @@
+/*
+ * The site's switches (one choice out of a few, side by side): the chosen
+ * one's pill slides over to the next choice. It hangs on the active button
+ * with CSS anchors, so no script measures anything; browsers without them
+ * keep each switch's own look (the active button has the colour itself).
+ *
+ * A new switch: add it to the lists here with its colour and radius.
+ */
+@supports (anchor-scope: all) and (left: anchor(left)) {
+  .dash-segment {
+    --seg: var(--dash-a);
+    --seg-radius: 9px;
+  }
+  .members-segment {
+    --seg: var(--bg-secondary);
+    --seg-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+  }
+  .hub-segment {
+    --seg: var(--hub-select);
+  }
+  .bongo-segment {
+    --seg: var(--b-surface);
+    --seg-radius: 7px;
+    --seg-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+  }
+  .maps-segmented,
+  .maps-profiles,
+  .activity-views,
+  .setup__parts {
+    --seg: var(--accent);
+    --seg-radius: 10px;
+  }
+  .fdc-segmented {
+    --seg: var(--fdc-accent);
+    --seg-radius: 9px;
+  }
+  .recycle-layout {
+    --seg: var(--fdc-accent);
+  }
+  .bk-segmented {
+    --seg: var(--accent);
+    --seg-radius: 9px;
+  }
+  .ms-segment {
+    --seg: var(--accent);
+    --seg-radius: 7px;
+  }
+  .quick-segment {
+    --seg: var(--quick-raised);
+    --seg-radius: 7px;
+    --seg-shadow: 0 1px 2px rgb(0 0 0 / 0.18);
+  }
+
+  :where(.dash-segment, .members-segment, .hub-segment, .bongo-segment, .maps-segmented, .maps-profiles, .activity-views, .setup__parts, .fdc-segmented, .recycle-layout, .bk-segmented, .ms-segment, .quick-segment) {
+    position: relative;
+    anchor-scope: --segment;
+  }
+  :is(.dash-segment, .members-segment, .hub-segment, .bongo-segment, .maps-segmented, .maps-profiles, .activity-views, .setup__parts, .fdc-segmented, .recycle-layout, .bk-segmented, .ms-segment, .quick-segment):has(> button:is(.is-active, .maps-segmented--active, .maps-profile--active, [aria-pressed='true']))::before {
+    content: '';
+    position: absolute;
+    position-anchor: --segment;
+    top: anchor(top);
+    left: anchor(left);
+    width: anchor-size(width);
+    height: anchor-size(height);
+    border-radius: var(--seg-radius, 8px);
+    background: var(--seg);
+    box-shadow: var(--seg-shadow, none);
+    pointer-events: none;
+    /* A touch past its goal, then back. */
+    transition:
+      top 0.28s cubic-bezier(0.3, 1.25, 0.5, 1),
+      left 0.28s cubic-bezier(0.3, 1.25, 0.5, 1),
+      width 0.28s ease-out,
+      height 0.28s ease-out;
+  }
+  /* The names above the pill, which has the colour now (:root twice: stronger than each switch's own rules, loaded later). */
+  :root:root :is(.dash-segment, .members-segment, .hub-segment, .bongo-segment, .maps-segmented, .maps-profiles, .activity-views, .setup__parts, .fdc-segmented, .recycle-layout, .bk-segmented, .ms-segment, .quick-segment) > button {
+    position: relative;
+    z-index: 1;
+    transition: color 0.2s ease-out;
+  }
+  :root:root :is(.dash-segment, .members-segment, .hub-segment, .bongo-segment, .maps-segmented, .maps-profiles, .activity-views, .setup__parts, .fdc-segmented, .recycle-layout, .bk-segmented, .ms-segment, .quick-segment) > button:is(.is-active, .maps-segmented--active, .maps-profile--active, [aria-pressed='true']) {
+    anchor-name: --segment;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  :root:is(.motion-reduce, .motion-none) :is(.dash-segment, .members-segment, .hub-segment, .bongo-segment, .maps-segmented, .maps-profiles, .activity-views, .setup__parts, .fdc-segmented, .recycle-layout, .bk-segmented, .ms-segment, .quick-segment)::before {
+    transition: none !important;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :is(.dash-segment, .members-segment, .hub-segment, .bongo-segment, .maps-segmented, .maps-profiles, .activity-views, .setup__parts, .fdc-segmented, .recycle-layout, .bk-segmented, .ms-segment, .quick-segment)::before {
+      transition: none !important;
+    }
+  }
+}

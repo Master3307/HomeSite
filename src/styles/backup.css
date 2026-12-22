@@ -437,10 +437,9 @@
 
 .bk-table th {
   color: var(--text-secondary);
-  font-size: 0.74rem;
+  font-size: 0.82rem;
   font-weight: 600;
   text-align: left;
-  text-transform: uppercase;
 }
 
 .bk-table th,
