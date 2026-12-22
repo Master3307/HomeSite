@@ -38,10 +38,8 @@
 
 .lobby-panel .lobby-label {
   color: var(--text-secondary);
-  font-size: 0.74rem;
+  font-size: 0.82rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .lobby-live {

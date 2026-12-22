@@ -8,6 +8,7 @@
  *   pet        - the cat was clicked (first match wins, may stay silent)
  *   progress   - trust points were applied (all run)
  *   idle       - nothing happened for a while (first match wins)
+ *   entrance   - it came in with a show (lib/catEntrance.js)
  *   notice     - something happened on the page (lobby code copied, FDC vote,
  *                hovering over the cat, coming back to the tab, …)
  *
@@ -22,6 +23,8 @@
  * out), line(key, vars), seq(key, vars), has(id), hit(id), daily(key),
  * ask(…), levelName(level).
  */
+
+import { adventCandles, favoriteRoom, holidayOf, isUsualHour, noteRoom } from "./habits";
 
 const FRIEND_TRUST = 3;
 const HOUR = 60 * 60 * 1000;
@@ -55,6 +58,10 @@ const DAYS_KNOWN_MILESTONES = [7, 30, 100, 200, 365];
  */
 const EVERYONE = ["guest", "user", "owner", "leader", "admin"];
 
+const SITE_REMARK_GAP_MS = 90_000;
+const SITE_REMARK_CHANCE = 0.5;
+const MOVED_REMARK_GAP_MS = 45_000;
+
 const QUESTIONS = [
   { id: "treat", choices: [["fish", "🐟"], ["milk", "🥛"], ["cookies", "🍪"], ["catnip", "🌿"]] },
   { id: "owl", choices: [["night", "🦉"], ["early", "🐦"], ["sleepy", "😴"]] },
@@ -73,6 +80,8 @@ const QUESTIONS = [
   { id: "spot", choices: [["ears", "👂"], ["chin", "🙂"], ["back", "🐈"], ["belly", "⚠️"]] },
   { id: "game", choices: [["yarn", "🧶"], ["laser", "🔴"], ["box", "📦"], ["hide", "🫣"]] },
   { id: "bongo", kinds: ["guest", "user"], choices: [["daily", "🥁"], ["sometimes", "🐾"], ["notYet", "🤔"]] },
+  { id: "nap", choices: [["keyboard", "⌨️"], ["window", "☀️"], ["lap", "🧶"], ["laundry", "🧺"]] },
+  { id: "cutest", when: (ctx) => ctx.session.pets >= 5, choices: [["yes", "😻"], ["obviously", "👑"], ["other", "🙀"]] },
   { id: "ownerPlans", kinds: ["owner"], choices: [["working", "🛠️"], ["secret", "🤫"], ["later", "😅"]] },
   { id: "cultbotVotes", kinds: ["admin"], choices: [["all", "🤖"], ["counting", "📊"], ["lost", "🙈"]] },
   { id: "leaderFavorite", kinds: ["leader"], choices: [["yes", "💖"], ["maybe", "🤔"], ["earn", "😼"]] },
@@ -110,16 +119,20 @@ function askQuestion(ctx, question) {
   ctx.memory.lastQuestionAt = ctx.now;
   ctx.hit(`q:${question.id}`);
 
+  putQuestion(ctx, question, ctx.line(`questions.${question.id}.ask`, { name: ctx.name }));
+}
+
+function putQuestion(ctx, question, text) {
   const vars = { name: ctx.name };
   ctx.ask({
-    text: ctx.line(`questions.${question.id}.ask`, vars),
+    id: question.id,
+    text,
     choices: question.choices.map(([id, emoji]) => ({
       id,
       emoji,
       label: ctx.t(`questions.${question.id}.options.${id}`),
     })),
     onAnswer(answer) {
-      if (!answer) return;
       ctx.say([ctx.line(`questions.${question.id}.answers.${answer}`, vars)]);
       ctx.hit(`q:${question.id}:${answer}`);
       if (!ctx.has("answered:first")) {
@@ -134,7 +147,7 @@ function askQuestion(ctx, question) {
  * Answers the cat brings up again later (milestone "q:<id>:<choice>").
  * Lines: remember.<id>.<choice>.
  */
-const REMEMBERED = ["treat", "owl", "bongo", "spot", "game"];
+const REMEMBERED = ["treat", "owl", "bongo", "spot", "game", "nap", "cutest"];
 const REMEMBER_GAP_DAYS = 5;
 
 const MOODS = [
@@ -143,6 +156,32 @@ const MOODS = [
   { id: "down", emoji: "😿" },
   { id: "tired", emoji: "😴" },
 ];
+
+function putMoodQuestion(ctx, text) {
+  ctx.ask({
+    id: "mood",
+    text,
+    choices: MOODS.map((mood) => ({
+      id: mood.id,
+      emoji: mood.emoji,
+      label: ctx.t(`mood.options.${mood.id}`),
+    })),
+    onAnswer(answer) {
+      // Reply first; the mood points (and a possible level-up) follow.
+      ctx.say([ctx.line(`mood.${answer}`)]);
+      ctx.hit(`mood:${answer}`);
+      ctx.recordMood(answer);
+    },
+  });
+}
+
+/** A question left open earlier, in the same words. */
+export function reopenQuestion(ctx, { id, text }) {
+  ctx.session.askedQuestion = true;
+  if (id === "mood") return putMoodQuestion(ctx, text);
+  const question = QUESTIONS.find((item) => item.id === id && (item.kinds ?? EVERYONE).includes(ctx.kind));
+  if (question) putQuestion(ctx, question, text);
+}
 
 /** The intro, said once per person (milestone "intro"). */
 function introLines(ctx) {
@@ -390,11 +429,34 @@ export const MODULES = {
       },
     },
     {
+      // Christmas, New Year, Halloween; in Advent once per candle.
+      id: "holiday",
+      run(ctx) {
+        const holiday = holidayOf(ctx.date);
+        const count = adventCandles(ctx.date);
+        if (!holiday || (holiday === "advent" ? ctx.memory.candles === `${ctx.date.getFullYear()}-${count}` : !ctx.daily(`holiday-${holiday}`))) return false;
+        if (holiday === "advent") ctx.memory.candles = `${ctx.date.getFullYear()}-${count}`;
+        ctx.later([holiday === "advent" ? ctx.line(`context.advent${count}`) : ctx.line(`context.${holiday}`)]);
+        return true;
+      },
+    },
+    {
       id: "fdc-day",
       run(ctx) {
         const key = ctx.weekday === 4 ? "thursday" : ctx.weekday === 5 ? "friday" : null;
         if (!key || !ctx.daily(`fdc-${key}`)) return false;
         ctx.later([ctx.line(`context.${key}`)]);
+        return true;
+      },
+    },
+    {
+      // They nearly always come around this time. Once a week is enough to say so.
+      id: "usual-time",
+      run(ctx) {
+        const last = ctx.memory.daily["usual-time"];
+        if (!isUsualHour(ctx.memory, ctx.hour) || (last && last > ctx.shiftDay(ctx.today, -7))) return false;
+        ctx.memory.daily["usual-time"] = ctx.today;
+        ctx.later([ctx.line("context.usualTime")]);
         return true;
       },
     },
@@ -500,24 +562,7 @@ export const MODULES = {
         memory.lastQuestionAt = ctx.now;
         ctx.hit("mood:asked");
 
-        ctx.ask({
-          text: ctx.line("mood.ask"),
-          choices: MOODS.map((mood) => ({
-            id: mood.id,
-            emoji: mood.emoji,
-            label: ctx.t(`mood.options.${mood.id}`),
-          })),
-          onAnswer(answer) {
-            if (!answer) {
-              ctx.say([ctx.line("mood.noAnswer")], { priority: "low" });
-              return;
-            }
-            // Reply first; the mood points (and a possible level-up) follow.
-            ctx.say([ctx.line(`mood.${answer}`)]);
-            ctx.hit(`mood:${answer}`);
-            ctx.recordMood(answer);
-          },
-        });
+        putMoodQuestion(ctx, ctx.line("mood.ask"));
         return true;
       },
     },
@@ -606,6 +651,17 @@ export const MODULES = {
     },
   ],
 
+  entrance: [
+    {
+      id: "entrance",
+      run(ctx, kind) {
+        if (!["vine", "zombie", "helicopter", "jetpack"].includes(kind)) return false;
+        ctx.say([ctx.line(`entrance.${kind}`)]);
+        return true;
+      },
+    },
+  ],
+
   // ctx.event = { type, detail } from catNotice() in lib/lobbyCat.js (or the brain).
   notice: [
     {
@@ -656,6 +712,55 @@ export const MODULES = {
         if (ctx.now - ctx.session.lastPetAt < 20_000) return false;
         ctx.session.noticed.add("hover");
         ctx.say([ctx.line("notice.hover")], { priority: "low" });
+        return true;
+      },
+    },
+    {
+      // Dragged somewhere (SiteCat.jsx) or sent home: the first time always, then now and then.
+      id: "moved",
+      run(ctx) {
+        const { session, event } = ctx;
+        if (event.type !== "moved" || ctx.busy()) return false;
+        if (ctx.now - (session.movedAt ?? 0) < MOVED_REMARK_GAP_MS || (session.movedAt && Math.random() > 0.5)) return false;
+        session.movedAt = ctx.now;
+        ctx.say([ctx.line(`notice.moved.${event.detail?.where}`)], { priority: "low" });
+        return true;
+      },
+    },
+    {
+      // Shaken while it's dragged (SiteCat.jsx, lib/catShake.js): the rougher, the louder; `over` = let go again.
+      id: "shaken",
+      run(ctx) {
+        const { type, detail } = ctx.event;
+        if (type !== "shaken") return false;
+        ctx.session.movedAt = ctx.now;
+        ctx.say([ctx.line(`notice.${detail.over ? "dizzy" : "shaken"}.${detail.level}`)], { priority: "now" });
+        return true;
+      },
+    },
+    {
+      id: "renamed",
+      run(ctx) {
+        if (ctx.event.type !== "renamed") return false;
+        ctx.say([ctx.line(ctx.event.detail?.own ? "notice.renamed" : "notice.unnamed")]);
+        return true;
+      },
+    },
+    {
+      // Something done on the site (SiteCat.jsx): a remark now and then, about each thing once a visit.
+      // A room of its home (`room`) it shows someone for the first time always gets one.
+      id: "site",
+      run(ctx) {
+        const what = ctx.event.detail?.what;
+        const { session } = ctx;
+        if (ctx.event.type !== "site") return false;
+        const first = Boolean(ctx.event.detail.room) && noteRoom(ctx.memory, what) === 1;
+        if (session.noticed.has(`site:${what}`) || ctx.busy()) return false;
+        if (ctx.now - Math.max(session.siteAt ?? 0, session.lastSpokeAt) < SITE_REMARK_GAP_MS || (!first && Math.random() > SITE_REMARK_CHANCE)) return false;
+        session.siteAt = ctx.now;
+        session.noticed.add(`site:${what}`);
+        const favorite = ctx.event.detail.room && favoriteRoom(ctx.memory) === what && ctx.daily("favorite-room");
+        ctx.say([favorite ? ctx.line("notice.favoriteRoom", { count: ctx.memory.rooms[what] }) : ctx.line(`notice.site.${what}`)], { priority: "low" });
         return true;
       },
     },
@@ -722,6 +827,22 @@ export const MODULES = {
         if (!text) return false;
 
         ctx.say([text], { priority: "low" });
+        return true;
+      },
+    },
+    {
+      // Where it is right now, what it lives in, the season, and who it's with.
+      id: "surroundings",
+      run(ctx) {
+        if (Math.random() > 0.45) return false;
+        const { where, home } = ctx.self;
+        const holiday = holidayOf(ctx.date);
+        const keys = [`idle.at.${where}`];
+        if (where === "home" && home) keys.push(`idle.home.${home.look}`, home.bowl && "idle.home.bowl");
+        if (holiday) keys.push(`idle.holiday.${holiday}`);
+        if (ctx.name && ctx.trust >= FRIEND_TRUST) keys.push("idle.friend");
+        const options = keys.filter(Boolean);
+        ctx.say([ctx.line(options[Math.floor(Math.random() * options.length)], { name: ctx.name })], { priority: "low" });
         return true;
       },
     },

@@ -10,13 +10,15 @@ import {
   shiftDay,
 } from "./memory";
 import { createProgressSync, fetchServerProgress, levelFor } from "./progress";
-import { MODULES } from "./modules";
+import { noteHour } from "./habits";
+import { MODULES, reopenQuestion } from "./modules";
 
 /*
  * LobbyCat's brain: keeps memory and trust progress, and runs the modules
  * in modules.js for each event. The component (components/cult/LobbyCat.jsx)
  * provides speech: `speak(texts, { priority })`, `ask(question)` and
- * `isBusy()`; this file never draws anything.
+ * `isBusy()`, and `getSelf()`: { name, where, home } (what the cat is called,
+ * lib/catPlace.js catWhere); this file never draws anything.
  *
  * Activation: the cat stays quiet until someone pets it for the first time
  * (milestone "activated", stored in this browser and, when logged in, on
@@ -61,7 +63,7 @@ function accountKind(account) {
 
 const between = ([min, max]) => min + Math.random() * (max - min);
 
-export function createLobbyCatBrain({ getT, speak, ask, isBusy }) {
+export function createLobbyCatBrain({ getT, getSelf, speak, ask, isBusy }) {
   const memory = loadMemory();
   const session = {
     pets: 0,
@@ -130,9 +132,11 @@ export function createLobbyCatBrain({ getT, speak, ask, isBusy }) {
     const date = new Date(now);
     const today = localDay(date);
     const level = levelFor(progress.points ?? 0);
+    const self = getSelf();
 
     const ctx = {
       t,
+      self,
       kind,
       account,
       name:
@@ -148,6 +152,7 @@ export function createLobbyCatBrain({ getT, speak, ask, isBusy }) {
       session,
       visit,
       now,
+      date,
       hour: date.getHours(),
       weekday: date.getDay(),
       today,
@@ -173,7 +178,8 @@ export function createLobbyCatBrain({ getT, speak, ask, isBusy }) {
       },
 
       /** One variant of a line; variants are shuffled and never repeat back to back. */
-      line(key, vars = {}) {
+      line(key, extra = {}) {
+        const vars = { cat: self.name, ...extra };
         const variants = t(key, { ...vars, returnObjects: true });
         if (!Array.isArray(variants)) return t(key, vars);
 
@@ -185,7 +191,8 @@ export function createLobbyCatBrain({ getT, speak, ask, isBusy }) {
        * A sequence of lines. `key` holds either one sequence (strings) or
        * several variants of it (arrays of strings), from which one is picked.
        */
-      seq(key, vars = {}) {
+      seq(key, extra = {}) {
+        const vars = { cat: self.name, ...extra };
         const value = t(key, { ...vars, returnObjects: true });
         if (!Array.isArray(value)) return [t(key, vars)];
 
@@ -208,8 +215,20 @@ export function createLobbyCatBrain({ getT, speak, ask, isBusy }) {
         for (const text of texts.filter(Boolean)) drip.push({ text, options });
       },
       ask(question) {
+        const { id, text } = question;
+        const asked = ask({
+          ...question,
+          onAnswer(answer) {
+            memory.openQuestion = null;
+            saveMemory(memory);
+            question.onAnswer(answer);
+          },
+        });
+        if (!asked) return;
         session.lastSpokeAt = Date.now();
-        ask(question);
+        // Still open after a reload (or on another page): asked again, until it's answered.
+        memory.openQuestion = { id, text };
+        saveMemory(memory);
       },
       recordMood: (mood) => sync?.recordMood(mood),
     };
@@ -319,7 +338,10 @@ export function createLobbyCatBrain({ getT, speak, ask, isBusy }) {
         };
 
         memory.firstSeenAt ??= now;
-        if (isNewVisit) memory.visits += 1;
+        if (isNewVisit) {
+          memory.visits += 1;
+          noteHour(memory, new Date(now).getHours());
+        }
         memory.lastSeenAt = now;
         if (account) memory.lastAccountId = account.id;
         memory.lastLoggedIn = Boolean(account);
@@ -358,6 +380,7 @@ export function createLobbyCatBrain({ getT, speak, ask, isBusy }) {
       arrived = true;
       session.nextIdleAt = Date.now() + IDLE_FIRST_MS;
       nextDripAt = Date.now() + ARRIVE_DELAY_MS;
+      if (memory.openQuestion && !isBusy()) reopenQuestion(context(), memory.openQuestion);
       later(greet, ARRIVE_DELAY_MS);
     },
 
@@ -396,6 +419,11 @@ export function createLobbyCatBrain({ getT, speak, ask, isBusy }) {
         hoverTimer = null;
         if (!disposed) run("notice", { type: "hover", detail: {} });
       }, HOVER_TEASE_MS);
+    },
+
+    /** It came in a special way (lib/catEntrance.js), and has something to say about it. */
+    entrance(kind) {
+      if (isActive()) run("entrance", kind);
     },
 
     /** Something happened on the page (see catNotice in lib/lobbyCat.js). */

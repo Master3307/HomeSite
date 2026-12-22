@@ -6,7 +6,7 @@
     "unknownUser": "Unknown user",
     "updatedByLabel": "Updated by",
     "updatedAtLabel": "Updated",
-    "petCatLabel": "Pet the cat",
+    "petCatLabel": "Pet {{name}}",
     "copyButton": {
         "copy": "Copy",
         "copying": "Copying…",

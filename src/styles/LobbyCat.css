@@ -10,6 +10,10 @@
     --lobby-cat-width: 130px;
     --lobby-cat-height: 61.83783784px;
     --lobby-cat-right: 26px;
+    /* Past the round buttons, which stick out 14px (.cat-button). */
+    --cat-speech-gap: 22px;
+    /* Cat and speech bubble. */
+    --cat-shadow: drop-shadow(0 1px 4px rgb(12 4 24 / 0.16));
 
     position: relative;
     display: block;
@@ -130,6 +134,9 @@
     pointer-events: none;
     user-select: none;
     -webkit-user-drag: none;
+
+    /* A soft shadow along the drawn outline; inside the squishing wrappers, so it is only redrawn when a paw moves. */
+    filter: var(--cat-shadow);
   }
 
   @keyframes cat-idle-squish {
@@ -331,7 +338,7 @@
 
 .cat-speech {
   position: absolute;
-  right: calc(100% + 10px);
+  right: calc(100% + var(--cat-speech-gap));
   bottom: 38%;
   z-index: 5;
 
@@ -343,7 +350,8 @@
   color: #1a0b0b;
   background: #fff;
   border-radius: 14px 14px 4px 14px;
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+  /* Not box-shadow: the tail gets it too. */
+  filter: var(--cat-shadow);
 
   font-size: 0.85rem;
   font-weight: 650;
@@ -353,20 +361,22 @@
 
   pointer-events: none;
   transform-origin: right bottom;
+  /* Along with the cat's animations (useBubbleFollow.js). */
+  translate: var(--cat-dx, 0) var(--cat-dy, 0);
+  scale: var(--cat-size, 1);
   animation: cat-speech-in 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
-/* Tail pointing right, towards the cat. */
+/* The tail: a slanted, curved tip, down towards the cat on the right. */
 .cat-speech::after {
   content: "";
   position: absolute;
-  right: -6px;
-  bottom: 6px;
-  width: 12px;
-  height: 12px;
+  right: -13px;
+  bottom: 0;
+  width: 20px;
+  height: 18px;
   background: inherit;
-  border-radius: 0 0 3px 0;
-  transform: rotate(-45deg);
+  clip-path: path("M0 0H7C7.5 7 11.5 12.5 19 16.2C20.2 16.8 20 18 18.6 18H0Z");
 }
 
 
@@ -500,28 +510,521 @@
 /* Options of LobbyCatView (the dash's lobby cat): the bubble on the right or above, no idle bobbing. */
 .cat-speech--right {
   right: auto;
-  left: calc(100% + 10px);
+  left: calc(100% + var(--cat-speech-gap));
   border-radius: 14px 14px 14px 4px;
   transform-origin: left bottom;
 }
 .cat-speech--right::after {
   right: auto;
-  left: -6px;
-  border-radius: 0 0 0 3px;
-  transform: rotate(45deg);
+  left: -13px;
+  transform: scaleX(-1);
 }
 .cat-speech--above {
   right: 50%;
-  bottom: calc(100% + 10px);
+  bottom: calc(100% + var(--cat-speech-gap));
   border-radius: 14px;
-  translate: 50% 0;
+  translate: calc(50% + var(--cat-dx, 0px)) var(--cat-dy, 0);
   transform-origin: center bottom;
 }
+/* Straight down, at the middle of the cat. */
 .cat-speech--above::after {
-  right: calc(50% - 6px);
-  bottom: -5px;
-  transform: rotate(45deg);
+  right: auto;
+  bottom: -12px;
+  left: calc(50% - 10px);
+  width: 20px;
+  height: 13px;
+  clip-path: path("M0 0H20V1C14.5 2.5 12.5 7 11.2 11.8C10.8 13.2 9.2 13.2 8.8 11.8C7.5 7 5.5 2.5 0 1Z");
 }
 .lobby-cat-wrap--still .cat-idle-animation {
   animation: none;
+}
+
+/* =========================================================
+   The site's one cat (SiteCat.jsx): in a page's CatHome, or at
+   its own spot in the window, where it can be dragged to
+   ========================================================= */
+
+.cat-host .lobby-cat-wrap {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+.cat-host .lobby-cat-wrap > .cat-hitbox {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+.cat-host--away {
+  position: fixed;
+  top: 0;
+  left: 0;
+  /* Above pages, below dialogs. */
+  z-index: 900;
+}
+/* On its way home or off: its counters and buttons don't fly along. */
+.cat-host.is-travelling .lobby-cat-wrap > :not(.cat-hitbox, .cat-speech) {
+  visibility: hidden;
+}
+/* On a card: part of the page, it scrolls along. */
+.cat-host--card:not(.is-dragged) {
+  position: absolute;
+}
+.cat-host.is-dragged,
+.cat-host.is-dragged * {
+  cursor: grabbing;
+}
+.cat-host .cat-idle-animation {
+  transition: scale 0.18s ease-out;
+}
+.cat-host.is-dragged .cat-idle-animation {
+  scale: 1.06;
+}
+/* Snapped to a card: it sits down. */
+.cat-host.is-snapped .cat-idle-animation {
+  scale: 1;
+}
+.lobby-cat-wrap--flip .bobbing-cat {
+  transform: scaleX(-1);
+}
+.cat-host .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.cat-button,
+.cat-home__call {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--bg-secondary) 45%, var(--bg-primary));
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+/* Small round buttons on the cat's corners: send home, dress. */
+.cat-button {
+  position: absolute;
+  top: -14px;
+  z-index: 5;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  opacity: 0;
+  transition:
+    opacity 0.15s ease,
+    background-color 0.15s ease;
+}
+.cat-button--home {
+  left: -14px;
+}
+.cat-button--dress {
+  right: -14px;
+}
+.cat-button:hover,
+.cat-home__call:hover {
+  background: color-mix(in srgb, var(--bg-secondary) 75%, var(--bg-primary));
+}
+.cat-button .material-symbols-outlined {
+  font-size: 18px;
+}
+.lobby-cat-wrap:hover .cat-button,
+.cat-hitbox:focus-visible ~ .cat-button,
+.cat-button:focus-visible {
+  opacity: 1;
+}
+@media (hover: none) {
+  .cat-button {
+    opacity: 0.9;
+  }
+}
+/* Its taps and pets, under the bongos; near the window's edge they move inwards. */
+.cat-counters.tap-counter {
+  --cat-middle: calc(var(--cat-x, 40vw) + var(--lobby-cat-width) / 2);
+  position: absolute;
+  top: calc(var(--lobby-cat-full) + 3px);
+  left: 50%;
+  translate: clamp(4px - var(--cat-middle), -50%, 100vw - 19px - var(--cat-middle) - 100%);
+  z-index: 2;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 9px;
+  margin: 0;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg-secondary) 45%, var(--bg-primary));
+  color: var(--text-primary);
+  font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.cat-counters > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.cat-counters.tap-counter .material-symbols-outlined {
+  font-size: 1.1em;
+  opacity: 0.75;
+}
+.cat-home__call {
+  min-height: 30px;
+  max-width: 100%;
+  margin-bottom: 6px;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+.cat-home__call > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cat-home__call .material-symbols-outlined {
+  font-size: 1.1em;
+}
+
+.cat-menu-area {
+  display: contents;
+}
+/* Only while pointing at the cat; without a pointer they stay. */
+@media (hover: hover) {
+  .cat-counters--hover {
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+  .lobby-cat-wrap:hover .cat-counters--hover,
+  .cat-hitbox:focus-visible ~ .cat-counters--hover {
+    opacity: 1;
+  }
+}
+
+/* =========================================================
+   A home to live in (CatHomeScene.jsx): it stands on the edge
+   below, the cat sits on its cushion
+   ========================================================= */
+
+.cat-home.cat-home--cozy {
+  --home-fabric: #8bbbe6;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  width: calc(268px * var(--home-scale));
+  max-width: none;
+  height: calc(166px * var(--home-scale));
+  /* The line its body rests on: in the cushion, its bongos (--cat-hang) standing on the front of it (very tall ones hang over). */
+  padding-bottom: calc(clamp(36px, 20px + 132px * var(--cat-hang, 0.33), 66px) * var(--home-scale));
+  box-sizing: border-box;
+  pointer-events: none;
+}
+.cat-home--cozy > :not(.cat-home__scene) {
+  position: relative;
+  pointer-events: auto;
+}
+/* Clear of the bed's upper rim. */
+.cat-home--cozy > .cat-home__call {
+  margin-bottom: calc(32px * var(--home-scale));
+}
+.cat-home__scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 1px 5px rgb(12 4 24 / 0.16));
+}
+.cat-home__scene .line {
+  fill: none;
+}
+.cat-home__scene :is(.line, .line-around) {
+  stroke: #594646;
+  stroke-width: 3.6;
+}
+.cat-home__scene .fabric {
+  fill: var(--home-fabric);
+}
+.cat-home__scene .print {
+  fill: color-mix(in oklab, var(--home-fabric), #fffaf2 62%);
+}
+.cat-home__scene .print--soft {
+  opacity: 0.5;
+}
+.cat-home__scene .shade {
+  fill: #35204a;
+  opacity: 0.17;
+}
+.cat-home__scene :is(.crease, .rope-turns, .print-ink, .shine) {
+  fill: none;
+  stroke-width: 2.4;
+}
+.cat-home__scene .crease {
+  stroke: #35204a;
+  stroke-opacity: 0.32;
+}
+.cat-home__scene .shine {
+  stroke: #fff;
+  stroke-opacity: 0.65;
+  stroke-width: 3;
+}
+.cat-home__scene .rope {
+  fill: #dcb184;
+}
+.cat-home__scene .rope--low {
+  fill: #b98a62;
+}
+.cat-home__scene .rope-turns {
+  stroke: #94694c;
+}
+.cat-home__scene .inside {
+  fill: #8a6250;
+}
+.cat-home__scene .card {
+  fill: #dba878;
+}
+.cat-home__scene .card--back {
+  fill: #c8935f;
+}
+.cat-home__scene .card--side {
+  fill: #b57f52;
+}
+.cat-home__scene .card--in {
+  fill: #8f6249;
+}
+.cat-home__scene .print-ink {
+  stroke: #7d5540;
+}
+.cat-home__scene .tape {
+  fill: #f1dcb4;
+}
+.cat-home__scene .bowl {
+  fill: #f6efe6;
+}
+.cat-home__scene .bowl-in {
+  fill: #cfc2ba;
+}
+.cat-home__scene .food {
+  fill: #a86f4c;
+}
+.cat-home__scene .bowl-fish {
+  fill: #594646;
+}
+.cat-home__scene .bowl-name {
+  fill: #594646;
+  font: 800 11px "Bongo Nunito", Nunito, var(--font-sans, sans-serif);
+}
+
+/* =========================================================
+   Coming in (lib/catEntrance.js)
+   ========================================================= */
+
+.lobby-cat-wrap .cat-entrance {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: center bottom;
+  pointer-events: none;
+}
+/* Its bongos come on their own, after it. */
+.cat-entrance[data-bare] [data-drum] {
+  /* Not `visibility`: they'd lose their decoded picture. */
+  opacity: 0 !important;
+}
+/* Whatever comes with it never makes the page wider: at the edge of a phone a cloud sticks out. */
+html:has(.cat-entrance[data-moving], .cat-cloud, .cat-balloon, .cat-jetpack, .cat-heli) {
+  overflow-x: hidden;
+}
+/* On the move it's caught where it's seen (with some room: it's quick), not where it belongs. */
+.cat-hitbox:has(> .cat-entrance[data-moving]) {
+  pointer-events: none;
+}
+.cat-entrance[data-moving] {
+  pointer-events: auto;
+}
+.cat-entrance[data-moving]::before {
+  content: "";
+  position: absolute;
+  inset: -14px -14px -46px;
+}
+/* Round puffs with one outline around all of them, like the game draws it. */
+.cat-cloud {
+  position: absolute;
+  top: 55%;
+  left: 50%;
+  z-index: 3;
+  filter: drop-shadow(1.5px 0 0 #3a2f2b) drop-shadow(-1.5px 0 0 #3a2f2b) drop-shadow(0 1.5px 0 #3a2f2b) drop-shadow(0 -1.5px 0 #3a2f2b);
+  pointer-events: none;
+}
+.cat-cloud--ground {
+  top: 100%;
+}
+.cat-cloud__puff {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff6ea;
+  /* Only there while it moves. */
+  opacity: 0;
+}
+/* Where the vine comes from: it ends softly at this height, however it swings. */
+.cat-sky {
+  position: absolute;
+  right: -30%;
+  bottom: 0;
+  left: -110%;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 22%);
+  mask-image: linear-gradient(to bottom, transparent, #000 22%);
+  pointer-events: none;
+}
+.cat-sky__hanger {
+  position: absolute;
+  right: 12.5%;
+  bottom: 0;
+}
+/* Hangs from the paw. */
+.cat-vine {
+  position: absolute;
+  bottom: 30%;
+  z-index: -1;
+  width: 30%;
+  margin-left: -15%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 220'%3E%3Cg fill='none'%3E%3Cpath stroke='%233a2f2b' stroke-width='10' d='M20-110C28-73 28-37 20 0S12 73 20 110 28 183 20 220 12 293 20 330'/%3E%3Cpath stroke='%236fae5b' stroke-width='5' d='M20-110C28-73 28-37 20 0S12 73 20 110 28 183 20 220 12 293 20 330'/%3E%3C/g%3E%3Cg fill='%238fcb74' stroke='%233a2f2b' stroke-width='2.5' stroke-linejoin='round'%3E%3Cpath d='M18 60c4-11 12-13 18-11-1 9-9 14-18 11z'/%3E%3Cpath d='M19 128C14 117 7 116 2 118c1 9 9 13 17 10z'/%3E%3Cpath d='M26 176c4-9 8-11 13-9-1 8-6 12-13 9z'/%3E%3C/g%3E%3C/svg%3E") bottom / 100% auto repeat-y;
+  transform-origin: center bottom;
+}
+.cat-vine::after {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 25%;
+  aspect-ratio: 1;
+  translate: -50% 40%;
+  box-sizing: border-box;
+  border: 0.15em solid #3a2f2b;
+  border-radius: 50%;
+  background: #6fae5b;
+  content: "";
+}
+/* On a string from behind its head; it stays behind the cat also once that stands still. */
+.cat-entrance:has(> :is(.cat-balloon, .cat-jetpack)) {
+  isolation: isolate;
+}
+.cat-balloon {
+  position: absolute;
+  bottom: 62%;
+  left: 50%;
+  z-index: -1;
+  width: 44%;
+  aspect-ratio: 60 / 150;
+  margin-left: -22%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 150'%3E%3Cpath d='M30 74c-5 16 5 28 0 44s2 22 0 30' fill='none' stroke='%233a2f2b' stroke-width='2'/%3E%3Cg stroke='%233a2f2b' stroke-width='2.5' stroke-linejoin='round' fill='%23e8685f'%3E%3Cpath d='M30 66l-5 8h10z'/%3E%3Cpath d='M30 3c15 0 26 12 26 28S42 67 30 67 4 47 4 31 15 3 30 3z'/%3E%3C/g%3E%3Cpath d='M15 27c1-7 5-11 10-13' fill='none' stroke='%23fff6ea' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  transform-origin: center bottom;
+  pointer-events: none;
+}
+/* On its back: the tanks show left and right of it. */
+.cat-jetpack {
+  position: absolute;
+  top: calc(var(--lobby-cat-full) * 0.16);
+  left: 50%;
+  z-index: -1;
+  width: 130%;
+  aspect-ratio: 180 / 82;
+  margin-left: -65%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 82'%3E%3Cg stroke='%233a2f2b' stroke-width='3' stroke-linejoin='round'%3E%3Cpath fill='%236b5a54' d='M28 34h124v14H28z'/%3E%3Cpath fill='%235f6b7a' d='M11 66h16l5 12h-26z'/%3E%3Cpath fill='%23b9c6d6' d='M4 28h30v32q0 8-8 8h-14q-8 0-8-8z'/%3E%3Cpath fill='%23e8685f' d='M4 28q1-19 15-25 14 6 15 25z'/%3E%3Cpath fill='none' stroke='%23eef4fb' stroke-linecap='round' d='M11 36v16'/%3E%3Cpath fill='%235f6b7a' d='M153 66h16l5 12h-26z'/%3E%3Cpath fill='%23b9c6d6' d='M146 28h30v32q0 8-8 8h-14q-8 0-8-8z'/%3E%3Cpath fill='%23e8685f' d='M146 28q1-19 15-25 14 6 15 25z'/%3E%3Cpath fill='none' stroke='%23eef4fb' stroke-linecap='round' d='M153 36v16'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+  pointer-events: none;
+}
+.cat-jetpack__flame {
+  position: absolute;
+  top: 93%;
+  width: 13%;
+  aspect-ratio: 26 / 40;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 40'%3E%3Cpath fill='%23f08a3c' stroke='%233a2f2b' stroke-width='2.5' stroke-linejoin='round' d='M4 2h18c4 13-4 22-9 35C8 24 0 15 4 2z'/%3E%3Cpath fill='%23ffe08a' d='M8.5 4h9c2 7-2 12-4.5 19C10.5 16 6.5 11 8.5 4z'/%3E%3C/svg%3E") center / contain no-repeat;
+  /* Only there while it burns. */
+  opacity: 0;
+  transform-origin: center top;
+}
+.cat-jetpack__flame--left {
+  left: 4.1%;
+}
+.cat-jetpack__flame--right {
+  right: 4.1%;
+}
+/* Two layers with the cat between them; the ground under the cat is their bottom edge. */
+.cat-heli {
+  position: absolute;
+  bottom: calc(100% - var(--lobby-cat-full));
+  left: -75%;
+  width: 200%;
+  aspect-ratio: 264 / 190;
+  transform-origin: 62.5% 100%;
+  pointer-events: none;
+}
+.cat-heli--back {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 264 190'%3E%3Cg stroke='%233a2f2b' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath fill='%236b5a54' d='M160 34h12v32h-12z'/%3E%3Cpath fill='%23cfe8f5' d='M92 126c0-44 26-68 74-68 46 0 78 28 82 68z'/%3E%3C/g%3E%3Cpath fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round' d='M212 78q12 9 17 22'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.cat-heli--front {
+  z-index: 2;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 264 190'%3E%3Cg stroke='%233a2f2b' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath fill='none' stroke-width='5' d='M124 166v16M208 166v16M96 184h138q10 0 14-8'/%3E%3Cpath fill='%23f2c14e' d='M16 84l-10 26 16 2 12-10z'/%3E%3Cpath fill='%235fa8d3' d='M14 100l78 16h156q8 22-8 38-14 14-40 14h-68q-36 0-54-32L14 112z'/%3E%3Cpath fill='%23f2c14e' d='M86 134h165q-2 10-11 20H100q-9-9-14-20z'/%3E%3Ccircle cx='16' cy='104' r='15' fill='%23fff6ea' fill-opacity='.55'/%3E%3C/g%3E%3Cg fill='%233a2f2b'%3E%3Cellipse cx='166' cy='148' rx='6' ry='4.5'/%3E%3Ccircle cx='158' cy='142' r='2.4'/%3E%3Ccircle cx='163' cy='138.5' r='2.4'/%3E%3Ccircle cx='169' cy='138.5' r='2.4'/%3E%3Ccircle cx='174' cy='142' r='2.4'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+}
+.cat-heli--front.is-behind {
+  z-index: 0;
+}
+.cat-hitbox:has(> .cat-heli) .cat-entrance {
+  z-index: 1;
+}
+.cat-heli__rotor {
+  position: absolute;
+  top: 14%;
+  left: 24%;
+  width: 78%;
+  height: 4.5%;
+  border: 1.5px solid #3a2f2b;
+  border-radius: 999px;
+  background: #b9c6d6;
+}
+/* The earth it climbs out of, in front of it. */
+.cat-grave {
+  position: absolute;
+  bottom: -9px;
+  left: 50%;
+  z-index: 2;
+  width: 136%;
+  height: calc(var(--lobby-cat-full) * 0.48);
+  margin-left: -68%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 46' preserveAspectRatio='none'%3E%3Cg stroke='%233a2f2b' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath fill='%237a5a3f' d='M4 44c10-10 18-9 26-18 10-11 20-6 30-14 12-9 24-10 38-8 16-4 26 2 38 8 12 4 20 4 28 14 8 8 20 8 32 18z'/%3E%3C/g%3E%3Cg fill='%23a07a57'%3E%3Cellipse cx='62' cy='28' rx='7' ry='4'/%3E%3Cellipse cx='108' cy='18' rx='6' ry='3.5'/%3E%3Cellipse cx='146' cy='32' rx='8' ry='4'/%3E%3C/g%3E%3Cg fill='%235b412c'%3E%3Cellipse cx='88' cy='34' rx='5' ry='3'/%3E%3Cellipse cx='128' cy='26' rx='4' ry='2.5'/%3E%3Cellipse cx='40' cy='36' rx='4' ry='2.5'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  transform-origin: center bottom;
+  pointer-events: none;
+}
+/* In front of the cat, over all of it. */
+.cat-box {
+  position: absolute;
+  bottom: calc(100% - var(--lobby-cat-full));
+  left: 50%;
+  z-index: 2;
+  width: 142%;
+  aspect-ratio: 188 / 104;
+  margin-left: -71%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 188 104'%3E%3Cg stroke='%233a2f2b' stroke-width='3' stroke-linejoin='round'%3E%3Cpath fill='%23d3a670' d='M24 18h140v84H24z'/%3E%3Cpath fill='%23e2bb86' d='M20 8h148v13H20z'/%3E%3Cpath fill='%23f0dcb0' d='M84 18h20v22H84z'/%3E%3C/g%3E%3Cg fill='%238a6238'%3E%3Cellipse cx='140' cy='84' rx='7' ry='5.5'/%3E%3Ccircle cx='131' cy='76' r='2.8'/%3E%3Ccircle cx='137' cy='72' r='2.8'/%3E%3Ccircle cx='144' cy='72' r='2.8'/%3E%3Ccircle cx='149.5' cy='76' r='2.8'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+  transform-origin: center bottom;
+  pointer-events: none;
+}
+.cat-box.is-open {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 188 104'%3E%3Cg stroke='%233a2f2b' stroke-width='3' stroke-linejoin='round'%3E%3Cpath fill='%23b98a55' d='M24 18L3 34l3 12 18-12zM164 18l21 16-3 12-18-12z'/%3E%3Cpath fill='%23d3a670' d='M24 18h140v84H24z'/%3E%3Cpath fill='%23f0dcb0' d='M84 18h20v14H84z'/%3E%3C/g%3E%3Cg fill='%238a6238'%3E%3Cellipse cx='140' cy='84' rx='7' ry='5.5'/%3E%3Ccircle cx='131' cy='76' r='2.8'/%3E%3Ccircle cx='137' cy='72' r='2.8'/%3E%3Ccircle cx='144' cy='72' r='2.8'/%3E%3Ccircle cx='149.5' cy='76' r='2.8'/%3E%3C/g%3E%3C/svg%3E");
+}
+/* The blurred page head would cut through whatever hangs from above. */
+:root:has(.cat-vine, .cat-balloon, .cat-jetpack, .cat-heli) .head {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }

@@ -10,21 +10,33 @@ import { Icon } from './common'
  * the entries, Enter picks one.
  *
  * items: { label, icon, hint?, onSelect, disabled?, danger? } or '-' (a line); falsy entries are skipped.
+ * With `items` an entry opens its own list in the same box (→ and ← work too).
+ * With `checked` (`radio` for one of several) it's a switch: onSelect(on), and the menu stays open.
  * tone: 'dark' over the terminal (its colours instead of the page's).
  */
 export default function ContextMenu({ x, y, items, label, onClose, tone }) {
   const ref = useRef(null)
+  const left = useRef(null) // the entry a list was just closed from: focus goes back to it
   const [place, setPlace] = useState(null)
+  const [path, setPath] = useState([]) // the entries opened, outermost first
+  const [changed, setChanged] = useState({}) // switches used since it opened: `items` is a snapshot
+  const level = path.map((entry) => entry.label).join('/')
+  const shown = (path.at(-1)?.items ?? items).filter(Boolean)
+  const isOn = (item, list = level) => changed[list]?.[item.label] ?? item.checked
+  // An entry that opens choices shows the one picked.
+  const hintOf = (item) => item.items?.find((entry) => entry?.radio && isOn(entry, [level, item.label].filter(Boolean).join('/')))?.label ?? item.hint
 
   useLayoutEffect(() => {
     const element = ref.current
     if (!element) return
     const box = element.getBoundingClientRect()
-    const left = Math.max(8, Math.min(x, window.innerWidth - box.width - 8))
+    const from = Math.max(8, Math.min(x, window.innerWidth - box.width - 8))
     const top = y + box.height > window.innerHeight - 8 ? Math.max(8, y - box.height) : y
-    setPlace({ left, top })
-    element.querySelector('[role="menuitem"]:not(:disabled)')?.focus({ preventScroll: true })
-  }, [x, y])
+    setPlace({ left: from, top })
+    const entries = element.querySelectorAll('.hub-menu__item:not(:disabled)')
+    ;([...entries].find((entry) => entry.dataset.label === left.current) ?? entries[path.length ? 1 : 0] ?? entries[0])?.focus({ preventScroll: true })
+    left.current = null
+  }, [x, y, path])
 
   useEffect(() => {
     const away = (event) => {
@@ -54,9 +66,33 @@ export default function ContextMenu({ x, y, items, label, onClose, tone }) {
     }
   }, [onClose])
 
+  const back = () => {
+    left.current = path.at(-1).label
+    setPath(path.slice(0, -1))
+  }
+  const choose = (item) => {
+    if (item.items) return setPath([...path, item])
+    if (item.checked === undefined) {
+      onClose()
+      return item.onSelect()
+    }
+    const on = item.radio ? true : !isOn(item)
+    const others = item.radio ? Object.fromEntries(shown.filter((entry) => entry.radio).map((entry) => [entry.label, false])) : {}
+    setChanged({ ...changed, [level]: { ...changed[level], ...others, [item.label]: on } })
+    item.onSelect(on)
+  }
+
   const onKeyDown = (event) => {
-    const entries = [...ref.current.querySelectorAll('[role="menuitem"]:not(:disabled)')]
+    const entries = [...ref.current.querySelectorAll('.hub-menu__item:not(:disabled)')]
     const index = entries.indexOf(document.activeElement)
+    if (event.key === 'ArrowLeft' && path.length) {
+      event.preventDefault()
+      return back()
+    }
+    if (event.key === 'ArrowRight' && document.activeElement?.ariaHasPopup) {
+      event.preventDefault()
+      return document.activeElement.click()
+    }
     const go = { ArrowDown: index + 1, ArrowUp: index - 1, Home: 0, End: entries.length - 1 }[event.key]
     if (go === undefined || !entries.length) return
     event.preventDefault()
@@ -73,24 +109,34 @@ export default function ContextMenu({ x, y, items, label, onClose, tone }) {
       onKeyDown={onKeyDown}
       onContextMenu={(event) => event.preventDefault()}
     >
-      {items.filter(Boolean).map((item, index) =>
+      {path.length > 0 && (
+        <>
+          <button type="button" role="menuitem" className="hub-menu__item hub-menu__back" onClick={back}>
+            <Icon name="chevron_left" />
+            <span>{path.at(-1).label}</span>
+          </button>
+          <div className="hub-menu__line" role="separator" />
+        </>
+      )}
+      {shown.map((item, index) =>
         item === '-' ? (
           <div key={`line-${index}`} className="hub-menu__line" role="separator" />
         ) : (
           <button
-            key={item.label}
+            key={`${level}/${item.label}`}
             type="button"
-            role="menuitem"
+            role={item.checked === undefined ? 'menuitem' : item.radio ? 'menuitemradio' : 'menuitemcheckbox'}
+            aria-checked={item.checked === undefined ? undefined : isOn(item)}
+            aria-haspopup={item.items ? 'menu' : undefined}
+            data-label={item.label}
             className={`hub-menu__item${item.danger ? ' is-danger' : ''}`}
             disabled={item.disabled}
-            onClick={() => {
-              onClose()
-              item.onSelect()
-            }}
+            onClick={() => choose(item)}
           >
-            <Icon name={item.icon} />
+            <Icon name={item.checked === undefined ? item.icon : item.radio ? (isOn(item) ? 'radio_button_checked' : 'radio_button_unchecked') : isOn(item) ? 'check_box' : 'check_box_outline_blank'} />
             <span>{item.label}</span>
-            {item.hint && <kbd>{item.hint}</kbd>}
+            {hintOf(item) && <kbd className={item.items ? 'is-value' : undefined}>{hintOf(item)}</kbd>}
+            {item.items && <Icon name="chevron_right" />}
           </button>
         ),
       )}

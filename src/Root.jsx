@@ -8,6 +8,7 @@ import './styles/select.css'
 import './styles/theme-transition.css'
 import App, { preloadPage } from './App.jsx'
 import ScrollManager from './components/ScrollManager.jsx'
+import SiteCat from './components/cult/SiteCat.jsx'
 import ThemeSwitch from './components/ThemeSwitch.jsx'
 import { useAccountSettings } from './lib/accountSettings.jsx'
 import Login from './components/Login'
@@ -125,6 +126,7 @@ export default function Root() {
           <Login />
         </div>
       )}
+      <SiteCat />
       {/* Desktop: together at the top left (picker.css); phones: bottom corners. */}
       <div className="site-pickers">
         {!hideThemeSwitch && <ThemeSwitch />}

@@ -14,13 +14,14 @@ body.cult-page {
   /* The cult's own accent, also when a member picked their colour (settings swatch). */
   --accent-default: #b60b0b;
   --accent-hover: #610000 !important;
+  --link: color-mix(in oklab, #7d0f1a, #00d5ff var(--cult-dark));
   --text-primary: color-mix(in oklab, #2c1618, #eeeeee var(--cult-dark)) !important;
-  --text-secondary: color-mix(in oklab, #73504f, #c0bfe6 var(--cult-dark)) !important;
+  --text-secondary: color-mix(in oklab, #452827, #c0bfe6 var(--cult-dark)) !important;
 }
 
 /* Greens ("Active", online, winners, "Saved"): deep on paper, bright at night. */
 body.cult-page {
-  --cult-green: color-mix(in oklab, #1f7a4d, #6be0a4 var(--cult-dark));
+  --cult-green: color-mix(in oklab, #145a37, #6be0a4 var(--cult-dark));
 }
 body.cult-page :is(.lobby-live, .members-ok, .lobby-submit__done > .material-symbols-outlined) {
   color: var(--cult-green);
@@ -38,10 +39,6 @@ body.cult-page .lobby-panel {
 
 :root[data-theme="light"] body.cult-page {
   color-scheme: light;
-}
-
-body.cult-page .cult-eyebrow {
-  color: color-mix(in oklab, var(--accent), color-mix(in srgb, var(--accent) 45%, white) var(--cult-dark));
 }
 
 /* =========================================================
@@ -65,15 +62,6 @@ body.cult-page .cult-eyebrow {
 .cult *::before,
 .cult *::after {
   box-sizing: border-box;
-}
-
-.cult-eyebrow {
-  margin: 0 0 6px;
-  color: color-mix(in srgb, var(--accent) 45%, white);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
 }
 
 /* ---------- hero ---------- */
@@ -135,10 +123,6 @@ body.cult-page .cult-eyebrow {
   flex-direction: column;
   gap: 12px;
   min-width: 0;
-}
-
-.cult-section__aside .cult-eyebrow {
-  margin: 0;
 }
 
 .cult-section__title {
@@ -259,47 +243,13 @@ body.cult-page .cult-eyebrow {
   min-width: 0;
 }
 
-.cult-page .cult-section--game > .lobby-cat-wrap {
+.cult-page .cult-section--game > .cat-home {
   position: absolute;
-  inset: auto;
   /* Bottom of the cat on the section's 1px top border. */
   top: -1px;
   right: 24px;
   z-index: 2;
-
-  display: block;
-  width: 130px;
-  height: 80px;
-  margin: 0;
-  padding: 0;
-
   transform: translateY(-100%);
-  overflow: visible;
-}
-
-.cult-page .cult-section--game > .lobby-cat-wrap .cat-hitbox {
-  position: relative;
-  inset: auto;
-  display: block;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  transform: none;
-  overflow: visible;
-}
-
-.cult-page .cult-section--game > .lobby-cat-wrap .cat-idle-animation,
-.cult-page .cult-section--game > .lobby-cat-wrap .cat-pet-animation {
-  width: 100%;
-  height: 100%;
-}
-
-.cult-page .cult-section--game > .lobby-cat-wrap .bobbing-cat {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  object-position: center bottom;
 }
 
 /* =========================================================
@@ -356,10 +306,8 @@ body.cult-page .cult-eyebrow {
     font-size: 1rem;
   }
 
-  .cult-page .cult-section--game > .lobby-cat-wrap {
+  .cult-page .cult-section--game > .cat-home {
     right: 16px;
-    width: 110px;
-    height: 68px;
   }
 }
 
@@ -405,7 +353,7 @@ body.cult-page .cult-eyebrow {
  * names and results, voters, the create form's labels and pickers).
  * The lobby code field and inputs stay selectable.
  */
-.cult :is(.dw-head, .dw-title, .dw-stats, .dw-faces, .dw-join, .dw-note, .cult-eyebrow, .lobby-panel__head, .lobby-label, .lobby-live, .lobby-meta, .lobby-updater-name, .fdc-poll__header, .fdc-poll__footer, .fdc-poll__date, .fdc-poll__remaining, .fdc-poll__total, .fdc-option, .fdc-voters, .fdc-create__label, .fdc-optional, .fdc-create__ends, .fdc-segmented, .emoji-picker, .fdc-button, .fdc-link, .fdc-section-header) {
+.cult :is(.dw-head, .dw-title, .dw-stats, .dw-faces, .dw-join, .dw-note, .lobby-panel__head, .lobby-label, .lobby-live, .lobby-meta, .lobby-updater-name, .fdc-poll__header, .fdc-poll__footer, .fdc-poll__date, .fdc-poll__remaining, .fdc-poll__total, .fdc-option, .fdc-voters, .fdc-create__label, .fdc-optional, .fdc-create__ends, .fdc-segmented, .emoji-picker, .fdc-button, .fdc-link, .fdc-section-header) {
   -webkit-user-select: none;
   user-select: none;
 }
@@ -448,7 +396,6 @@ body.cult-page .cult-eyebrow {
   background: color-mix(in srgb, var(--text-primary) 10%, transparent);
   color: var(--text-primary);
 }
-
 .cult-home-link {
   color: inherit;
   text-decoration: none;

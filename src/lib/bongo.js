@@ -301,7 +301,9 @@ export function installBongoTap() {
     if (event.isPrimary !== false && event.button <= 0) tap()
   }
   const onKey = (event) => {
-    if (!event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey) tap()
+    // AltGr (@, €, { on many keyboards) reports Ctrl + Alt, but is typing.
+    const shortcut = (event.ctrlKey || event.metaKey || event.altKey) && !event.getModifierState?.('AltGraph')
+    if (!event.repeat && !shortcut) tap()
   }
   window.addEventListener('pointerdown', onPointer, true)
   window.addEventListener('keydown', onKey, true)

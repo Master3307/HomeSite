@@ -1,20 +1,22 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
 /*
- * LobbyCat's speech queue. Each message stays up for a time based on its
- * length (clicks don't skip it), then the next one in the queue follows.
- * Questions with answer buttons stay until answered (or a timeout).
+ * LobbyCat's voice: one thing at a time, never a pile of leftovers.
  *
- *   say(["Hi!", "I'm LobbyCat."], { priority })  priority "low" is dropped
- *                                                 while the cat is talking
- *   ask({ text, choices: [{ id, label, emoji }], onAnswer(id | null) })
- *   busy()                                        talking or about to
+ *   say(["Hi!", "I'm LobbyCat."], { priority })
+ *     - a question is open: not said (petting still gives hearts)
+ *     - in the middle of several lines: they are finished, the new one is dropped
+ *     - during a single line: the new one takes over once that could be read
+ *     - priority "low" is only said when the cat is quiet
+ *     - priority "now" takes over at once (not from a question)
+ *   ask({ text, choices: [{ id, label, emoji }], onAnswer(id) })
+ *     waits until the cat is quiet, then stays until it's answered
+ *   busy()   talking, asking or about to
  */
 
 const LEAVE_MS = 220;
-const GAP_MS = 320;
-const ASK_TIMEOUT_MS = 20_000;
-const MAX_QUEUE = 6;
+const GAP_MS = 160;
+const MIN_READ_MS = 1400;
 
 function durationFor(text) {
   return Math.min(7000, Math.max(2600, 1800 + text.length * 55));
@@ -22,14 +24,16 @@ function durationFor(text) {
 
 export function useCatSpeech() {
   const [current, setCurrent] = useState(null);
-
-  const queueRef = useRef([]);
-  const currentRef = useRef(null);
-  const gapRef = useRef(false);
-  const idRef = useRef(0);
   const timersRef = useRef(new Set());
 
   const api = useMemo(() => {
+    let shown = null;
+    let shownAt = 0;
+    let gap = false;
+    let lines = [];
+    let question = null;
+    let lastId = 0;
+
     const later = (fn, ms) => {
       const timer = setTimeout(() => {
         timersRef.current.delete(timer);
@@ -38,62 +42,64 @@ export function useCatSpeech() {
       timersRef.current.add(timer);
     };
 
-    function setShown(item) {
-      currentRef.current = item;
+    function show(item) {
+      shown = item;
       setCurrent(item);
     }
 
     function next() {
-      gapRef.current = false;
-      const item = queueRef.current.shift();
-      if (!item) return setShown(null);
-
-      setShown(item);
-      if (item.choices) later(() => answer(item.id, null), ASK_TIMEOUT_MS);
-      else later(() => leave(item.id), durationFor(item.text));
+      gap = false;
+      let item = lines.shift();
+      if (!item && question) {
+        item = question;
+        question = null;
+      }
+      if (!item) return;
+      shownAt = Date.now();
+      show({ id: ++lastId, ...item });
+      const { id } = shown;
+      if (!item.choices) later(() => leave(id), durationFor(item.text));
     }
 
     function leave(id) {
-      const item = currentRef.current;
-      if (!item || item.id !== id || item.leaving) return;
-
-      setShown({ ...item, leaving: true });
+      if (shown?.id !== id || shown.leaving) return;
+      show({ ...shown, leaving: true });
       later(() => {
-        gapRef.current = true;
-        setShown(null);
+        gap = true;
+        show(null);
         later(next, GAP_MS);
       }, LEAVE_MS);
     }
 
-    function answer(id, choice) {
-      const item = currentRef.current;
-      if (!item || item.id !== id || item.leaving) return;
-
-      leave(id);
-      item.onAnswer?.(choice);
-    }
-
-    function busy() {
-      return Boolean(currentRef.current || gapRef.current || queueRef.current.length);
-    }
-
-    function enqueue(items, { priority = "high" } = {}) {
-      if (priority === "low" && busy()) return false;
-
-      for (const item of items) {
-        queueRef.current.push({ id: ++idRef.current, ...item });
-      }
-      queueRef.current.splice(MAX_QUEUE);
-
-      if (!currentRef.current && !gapRef.current) next();
-      return true;
-    }
+    const busy = () => Boolean(shown || gap || lines.length || question);
+    const start = () => !shown && !gap && next();
 
     return {
-      say: (texts, options) => enqueue(texts.map((text) => ({ text })), options),
-      ask: ({ text, choices, onAnswer }) => enqueue([{ text, choices, onAnswer }]),
-      answer,
       busy,
+      say(texts, { priority = "high" } = {}) {
+        const asking = question || (shown?.choices && !shown.leaving);
+        const now = priority === "now";
+        if (asking || (lines.length && !now) || (priority === "low" && busy())) return false;
+        lines = texts.map((text) => ({ text }));
+        if (shown && !shown.leaving) {
+          const { id } = shown;
+          later(() => leave(id), now ? 0 : Math.max(0, MIN_READ_MS - (Date.now() - shownAt)));
+        }
+        start();
+        return true;
+      },
+      ask(item) {
+        if (question || (shown?.choices && !shown.leaving)) return false;
+        question = item;
+        start();
+        return true;
+      },
+      answer(id, choice) {
+        if (shown?.id !== id || shown.leaving) return;
+        const { onAnswer } = shown;
+        leave(id);
+        onAnswer?.(choice);
+      },
     };
   }, []);
 

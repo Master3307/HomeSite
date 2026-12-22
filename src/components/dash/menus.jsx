@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 
 import ContextMenu from '../hub/ContextMenu.jsx'
+import '../../styles/dash-menu.css'
 
 /*
  * Right-click menus on the dash (widgets, page tabs, the top, the board):

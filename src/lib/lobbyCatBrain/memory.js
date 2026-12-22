@@ -11,6 +11,8 @@
  * - daily: once-per-day remarks (`{ key: "YYYY-MM-DD" }`), local only.
  * - rotation: which variant of each line was said last, so lines rotate
  *   instead of repeating.
+ * - rooms / hours: which pages someone looks at and when they come (habits.js).
+ * - openQuestion: { id, text } of a question not answered yet.
  * - progress: trust points/level/streak for guests (accounts use the server).
  */
 
@@ -42,6 +44,7 @@ function emptyMemory() {
     lastLoggedIn: false,
     interactions: 0,
     lastMoodAskAt: null,
+    openQuestion: null,
     milestones: {},
     daily: {},
     rotation: {},

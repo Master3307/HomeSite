@@ -605,7 +605,7 @@ function Field({ field, options, setOption, setOptions }) {
         <div className="dash-field dash-field--inline">
           <span className="dash-field__label">{label}</span>
           <span className="dash-row">
-            <input type="color" value={isColor(value) ? value : '#ffffff'} onChange={(event) => setOption(field.key, event.target.value)} aria-label={label} />
+            <input type="color" value={isColor(value) ? value : (field.shown ?? '#ffffff')} onChange={(event) => setOption(field.key, event.target.value)} aria-label={label} />
             {isColor(value) && (
               <button type="button" className="dash-link-button" onClick={() => setOption(field.key, '')}>
                 {t('fields.colorReset')}
@@ -664,7 +664,7 @@ function Field({ field, options, setOption, setOptions }) {
           <span className="dash-field__label">{label}</span>
           <input
             id={id}
-            type={field.type === 'number' ? 'number' : field.type === 'datetime' ? 'datetime-local' : field.type === 'secret' ? 'password' : field.type === 'url' ? 'url' : 'text'}
+            type={field.type === 'number' ? 'number' : field.type === 'datetime' ? 'datetime-local' : field.type === 'date' ? 'date' : field.type === 'secret' ? 'password' : field.type === 'url' ? 'url' : 'text'}
             min={field.min}
             max={field.max}
             value={value ?? ''}
@@ -684,11 +684,13 @@ function Field({ field, options, setOption, setOptions }) {
 
 /* ---------- the dialog ---------- */
 
-export default function DashWidgetEditor({ widget, onClose }) {
+/** `general`: only the fields that count away from the dash (cult/CatSettings.jsx), saved by `onSave`. */
+export default function DashWidgetEditor({ widget, onClose, general = false, onSave = (change) => updateWidget(widget.id, change) }) {
   const { t } = useTranslation('dash')
   const { pages } = useDashSettings()
   useIntegrations()
   const ref = useRef(null)
+  const pressedOutside = useRef(false)
   const [title, setTitle] = useState(widget.title ?? '')
   const [options, setOptionsState] = useState(() => ({ ...defaultOptions(widget.type), ...(widget.options ?? {}) }))
   const [look, setLook] = useState(widget.look ?? {})
@@ -700,7 +702,7 @@ export default function DashWidgetEditor({ widget, onClose }) {
   const setOption = (key, value) => setOptionsState((current) => ({ ...current, [key]: value }))
   const setOptions = (patch) => setOptionsState((current) => ({ ...current, ...patch }))
   const integration = options.integration ? integrationById(options.integration) : null
-  const fields = spec.fields.filter((field) => !field.when || field.when(options, integration))
+  const fields = spec.fields.filter((field) => (!general || field.general) && (!field.when || field.when(options, integration)))
 
   // Links: only valid ones (with https:// added when missing).
   const cleanOptions = () => {
@@ -716,35 +718,43 @@ export default function DashWidgetEditor({ widget, onClose }) {
 
   function save(event) {
     event.preventDefault()
-    updateWidget(widget.id, { title: title.trim().slice(0, 60), options: cleanOptions(), look: { ...widget.look, ...look } })
-    if (page !== widget.page) moveWidgetToPage(widget.id, page)
+    onSave({ title: title.trim().slice(0, 60), options: cleanOptions(), look: { ...widget.look, ...look } })
+    if (!general && page !== widget.page) moveWidgetToPage(widget.id, page)
     ref.current?.close()
   }
 
   return (
-    <dialog ref={ref} className="dash-dialog dash-dialog--editor" onClose={onClose} aria-labelledby="dash-edit-title">
+    <dialog
+      ref={ref}
+      className="dash-dialog dash-dialog--editor"
+      onClose={onClose}
+      aria-labelledby="dash-edit-title"
+      // Pressed outside too: selecting text in a field and letting go outside must not throw the changes away.
+      onPointerDown={(event) => (pressedOutside.current = event.target === ref.current)}
+      onClick={(event) => event.target === ref.current && pressedOutside.current && ref.current.close()}
+    >
       <form onSubmit={save}>
         <header className="dash-dialog__head">
           <span className="material-symbols-outlined" aria-hidden="true">
             {spec.icon}
           </span>
-          <h2 id="dash-edit-title">{t(`widgets.${widget.type}.name`)}</h2>
+          <h2 id="dash-edit-title">{(spec.nickname && title.trim()) || t(`widgets.${widget.type}.name`)}</h2>
           <button type="button" className="dash-tool" onClick={() => ref.current?.close()} aria-label={t('settings.close')}>
             <span className="material-symbols-outlined">close</span>
           </button>
         </header>
         <div className="dash-editor">
           <div className="dash-dialog__body dash-editor__form">
-            <p className="dash-hint">{t(`widgets.${widget.type}.text`)}</p>
+            <p className="dash-hint">{t(`widgets.${widget.type}.${general ? 'textGeneral' : 'text'}`)}</p>
             <label className="dash-field" htmlFor="dash-widget-title">
-              <span className="dash-field__label">{t('fields.title')}</span>
-              <input id="dash-widget-title" value={title} maxLength={60} onChange={(event) => setTitle(event.target.value)} placeholder={spec.titled ? t(`widgets.${widget.type}.name`) : t('fields.titlePlaceholder')} />
+              <span className="dash-field__label">{t(spec.nickname ? `widgets.${widget.type}.nickname` : 'fields.title')}</span>
+              <input id="dash-widget-title" value={title} maxLength={60} onChange={(event) => setTitle(event.target.value)} placeholder={spec.nickname ? t(`widgets.${widget.type}.nicknamePlaceholder`) : spec.titled ? t(`widgets.${widget.type}.name`) : t('fields.titlePlaceholder')} />
             </label>
             {fields.map((field) => (
               <Field key={field.key} field={field} options={options} setOption={setOption} setOptions={setOptions} />
             ))}
 
-            <details className="dash-editor__look">
+            {!general && <details className="dash-editor__look">
               <summary>
                 <span className="material-symbols-outlined" aria-hidden="true">
                   palette
@@ -811,20 +821,20 @@ export default function DashWidgetEditor({ widget, onClose }) {
                   </select>
                 </label>
               )}
-            </details>
+            </details>}
           </div>
           <aside className="dash-editor__preview" aria-label={t('editor.preview')}>
             <p className="dash-field__label">{t('editor.preview')}</p>
             {preview.look.css?.trim() && <style>{`.dash-widget.dash-widget[data-widget="preview-${widget.id}"] {\n${String(preview.look.css).replaceAll('</', '<\\/')}\n}`}</style>}
             <div data-widget={`preview-${widget.id}`} className={`dash-widget dash-widget--${widget.type} dash-widget--style-${preview.look.style ?? 'inherit'}${preview.look.padding === 'none' ? ' dash-widget--flush' : ''}${preview.look.font && preview.look.font !== 'inherit' ? ` dash-widget--font-${preview.look.font}` : ''}`} style={isColor(preview.look.accent) ? { '--dash-accent': preview.look.accent } : undefined}>
-              {(title || spec.titled) && (
+              {!spec.nickname && (title || spec.titled) && (
                 <h2 className="dash-widget__title">
                   {preview.look.titleIcon !== false && <Glyph icon={preview.look.icon} fallback={spec.icon} />}
                   {title || t(`widgets.${widget.type}.name`)}
                 </h2>
               )}
               <div className="dash-widget__body" inert>
-                <View widget={preview} editing={false} />
+                <View widget={preview} editing={false} preview />
               </div>
             </div>
           </aside>

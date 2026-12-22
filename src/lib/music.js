@@ -1,3 +1,4 @@
+import { catNotice } from './lobbyCat.js'
 import { useSyncExternalStore } from 'react'
 
 import { sendFile } from './chunkedUpload.js'
@@ -89,7 +90,8 @@ let state = {
   queue: Array.isArray(saved.queue) ? saved.queue.slice(0, 3000) : [],
   index: Number.isInteger(saved.index) ? saved.index : 0,
   position: Number(saved.position) || 0,
-  duration: 0,
+  // Known again at once: YouTube only tells it after playing.
+  duration: Number(saved.duration) || 0,
   volume: typeof saved.volume === 'number' ? Math.min(1, Math.max(0, saved.volume)) : 0.6,
   shuffle: Boolean(saved.shuffle),
   repeat: ['off', 'all', 'one'].includes(saved.repeat) ? saved.repeat : 'off',
@@ -106,7 +108,7 @@ const emit = () => listeners.forEach((listener) => listener())
 function set(patch) {
   state = { ...state, ...patch }
   if (['queue', 'index', 'volume', 'shuffle', 'repeat', 'intent'].some((key) => key in patch) || ('position' in patch && Math.floor(patch.position) % 5 === 0)) {
-    write(STATE_KEY, { queue: state.queue, index: state.index, position: state.position, volume: state.volume, shuffle: state.shuffle, repeat: state.repeat, intent: state.intent })
+    write(STATE_KEY, { queue: state.queue, index: state.index, position: state.position, duration: state.duration, volume: state.volume, shuffle: state.shuffle, repeat: state.repeat, intent: state.intent })
   }
   emit()
 }
@@ -364,6 +366,7 @@ function ended() {
 export async function play({ take = true } = {}) {
   if (!state.queue.length) return
   set({ blocked: false, intent: 'play' })
+  catNotice('site', { what: 'music' })
   const ok = await start(current?.id === state.queue[state.index] ? state.position : state.position)
   if (!ok) return
   set({ playing: true, elsewhere: null })

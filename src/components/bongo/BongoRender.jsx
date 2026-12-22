@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { textureUrl } from '/src/lib/bongo'
 import { useImagesReady } from '/src/lib/bongoImages'
-import { CANVAS, layerKey, layoutDesign, outfitLayers, RARITY_COLORS, unionBounds } from '/shared/bongo-design.mjs'
+import { CANVAS, itemById, layerKey, layoutDesign, outfitLayers, RARITY_COLORS, unionBounds } from '/shared/bongo-design.mjs'
 
 /*
  * Drawing Bongo Cat outfits and FDC designs with the game's own layers
@@ -43,6 +43,13 @@ export function BongoCat({ catalog, outfit, pose = 'up', width = 160, flip = fal
   const box = boxOverride ?? unionBounds(catalog, all)
   const scale = width / box.w
   const current = sets[pose] ?? sets.up
+  // Its bongos, to be moved on their own (lib/catEntrance.js), each around its lower edge.
+  const drums = itemById(catalog, outfit?.bongos)?.layers
+  const drumOf = ({ file }) => (drums ? ['left', 'right'].find((side) => file === drums[side] || file === drums[`${side}Punch`]) : undefined)
+  const footOf = ({ file }) => {
+    const [x, y, w, h] = catalog.bounds?.[file] ?? [0, 0, CANVAS, CANVAS]
+    return `${(x + w / 2) * scale}px ${(y + h) * scale}px`
+  }
   const order = new Map(current.map((entry, index) => [layerKey(entry), index + 1]))
 
   return (
@@ -56,13 +63,16 @@ export function BongoCat({ catalog, outfit, pose = 'up', width = 160, flip = fal
                 src={textureUrl(catalog, entry.file)}
                 alt=""
                 draggable={false}
+                data-drum={drumOf(entry)}
                 style={{
+                  transformOrigin: drumOf(entry) && footOf(entry),
                   left: (entry.x - box.x) * scale,
                   top: (entry.y - box.y) * scale,
                   width: CANVAS * scale,
                   height: CANVAS * scale,
                   zIndex: order.get(key) ?? 0,
-                  visibility: order.has(key) ? 'visible' : 'hidden',
+                  // Not `visibility`: hidden pictures lose their decoded copy, and the paw would come late.
+                  opacity: order.has(key) ? 1 : 0,
                 }}
               />
             )

@@ -1,18 +1,18 @@
 {
     "intro": [
         [
-            "I'm LobbyCat, by the way.",
-            "I keep watch over the lobby code, right below me.",
+            "I'm {{cat}}, by the way.",
+            "This whole site is my home. You can look around, but wipe your paws.",
             "And I really, really like pets. Just so you know."
         ],
         [
-            "Oh! I should introduce myself. I'm LobbyCat.",
-            "That lobby code under me? Mine to guard. Freshest one in the cult.",
-            "Payment for my services: pets. Many pets."
+            "Oh! I should introduce myself. I'm {{cat}}.",
+            "I live here. All of it, every page. I also guard the cult's lobby code, that's my day job.",
+            "Rent is paid in pets. You pay it, not me."
         ],
         [
-            "Hi, I'm LobbyCat. Official guardian of the lobby code.",
-            "Need the current code? It's always right below me.",
+            "Hi, I'm {{cat}}. Welcome to my home.",
+            "You can drag me anywhere, I'll sit where you put me. I might judge the spot.",
             "Need a cat to pet? Also right here. Convenient, huh?"
         ]
     ],
@@ -23,7 +23,9 @@
             "Hey, good to see you again.",
             "You came back! I knew you would.",
             "Oh hey, it's you again! Pull up a chair.",
-            "*ears perk up* Oh! Hi again!"
+            "*ears perk up* Oh! Hi again!",
+            "You know the way in by now. *moves over a little*",
+            "Back again? The house was too quiet anyway."
         ],
         "welcomeBackNamed": [
             "Welcome back, {{name}}!",
@@ -31,7 +33,9 @@
             "Hey {{name}}, good to see you again.",
             "{{name}}! I was just thinking about you. Mostly about pets, but also you.",
             "Look who's here! Hi, {{name}}!",
-            "*tail goes up* {{name}}!"
+            "*tail goes up* {{name}}!",
+            "{{name}}! I heard the door. Well, the page load.",
+            "Come in, {{name}}. Everything's where you left it. Almost everything."
         ],
         "welcomeBackFriend": [
             "There you are, {{name}}! I was hoping you'd come by.",
@@ -39,7 +43,10 @@
             "Purr… {{name}} is here. Today just got better.",
             "{{name}}! I saved you a spot next to the lobby code.",
             "*happy chirp* {{name}}! Hi hi hi!",
-            "Oh good, it's {{name}}. Now the lobby feels complete."
+            "Oh good, it's {{name}}. Now the lobby feels complete.",
+            "{{name}}! I told the furniture you'd be back.",
+            "It's {{name}}! You don't have to knock anymore.",
+            "{{name}}'s home. Okay, my home. You can borrow it."
         ],
         "longAbsence": [
             "It's been a while! I missed you.",
@@ -150,7 +157,7 @@
         "greet": [
             "Boss! You're back.",
             "There's my human!",
-            "Welcome home, boss. The lobby is all yours.",
+            "Welcome home, boss. The place is all yours. Except my spot.",
             "Oh, it's you! Best part of my day.",
             "Boss! I fixed nothing and broke nothing. Great day.",
             "*salutes with one paw* Boss on deck!"
@@ -176,13 +183,15 @@
             "Boss pets: the best patch notes."
         ],
         "idle": [
-            "All quiet in the lobby, boss.",
-            "Status report: lobby code guarded, pets needed.",
-            "No bugs today. I checked. Mostly.",
-            "Boss, have you thought about giving me a bigger part of the site?",
-            "Boss, quick idea: a bigger cat. On every page.",
+            "All quiet in the house, boss.",
+            "Status report: rooms checked, pets needed.",
+            "No bugs today. I checked. Mostly. I ate one.",
+            "Remember when I only had one page, boss? Look at me now.",
+            "Boss, quick idea: a bigger cat.",
             "I ran a full check on the lobby code. It's still a lobby code.",
-            "Boss, I think I could learn to commit code. git commit -m \"meow\"."
+            "Boss, I think I could learn to commit code. git commit -m \"meow\".",
+            "I walked over your keyboard once, boss. You shipped it.",
+            "Nice place you built me, boss. Needs more boxes."
         ],
         "levelUp": [
             "We're {{level}} now. As if that was ever in doubt, boss.",
@@ -195,17 +204,17 @@
         "meet": [
             [
                 "W-wait. {{name}}?! THE {{name}}? Our cult leader is here?!",
-                "I'm LobbyCat! I guard the lobby code for you. Faithfully. Every single day.",
+                "I'm {{cat}}! I guard the lobby code for you. Faithfully. Every single day.",
                 "Please notice me. Just a little. Okay, a lot."
             ],
             [
                 "Is that… is that {{name}}?! *straightens fur in a panic*",
-                "Hello, great leader! I'm LobbyCat, keeper of your lobby code!",
+                "Hello, great leader! I'm {{cat}}, keeper of your lobby code!",
                 "If you need anything, anything at all, I'm right here. Always."
             ],
             [
                 "{{name}}! The leader of the cult, right in front of me!",
-                "I'm LobbyCat. I've been practicing this moment for weeks.",
+                "I'm {{cat}}. I've been practicing this moment for weeks.",
                 "…I forgot the rest. Hi! I love you! Er, the cult! I love the cult!"
             ]
         ],
@@ -216,7 +225,7 @@
         ],
         "greet": [
             "{{name}}! Our glorious leader has returned!",
-            "Fox! Fox! Over here! Hi! It's me, LobbyCat!",
+            "Fox! Fox! Over here! Hi! It's me, {{cat}}!",
             "*sits up perfectly straight* Welcome back, {{name}}.",
             "All hail {{name}}! …Did you see me? I'm right here.",
             "The leader is back! Everybody look busy! …Everybody is me."
@@ -567,7 +576,8 @@
             "Good morning! Pets first, then coffee.",
             "Good morning! I've been awake for hours. Well, minutes.",
             "Morning! The lobby code is fresh. So am I.",
-            "*stretches* Mornin'. Did you sleep well?"
+            "*stretches* Mornin'. Did you sleep well?",
+            "Good morning! I've already done my round. Every page is still there."
         ],
         "lunch": [
             "Lunchtime! Did you bring any fish? No? Okay.",
@@ -578,7 +588,8 @@
             "Evening already? Perfect time for a Bongo Cat session.",
             "Cozy evening vibes. Pets would complete them.",
             "Good evening! The lobby gets so cozy around now.",
-            "Evening! I've guarded the code all day. Pets, please?"
+            "Evening! I've guarded the code all day. Pets, please?",
+            "The house gets so cozy in the evening. Somebody should sit down and pet a cat."
         ],
         "streakReminder": [
             "Psst. You haven't petted me today yet. Our {{count}}-day streak!",
@@ -588,30 +599,72 @@
         ],
         "weekend": [
             "It's the weekend! More time for pets.",
-            "Weekend mode: on. Lobby code: guarded. Cat: available.",
+            "Weekend mode: on. House: guarded. Cat: available.",
             "Weekend! Perfect for long Bongo Cat sessions.",
             "No school, no work, just pets. Weekends are great."
+        ],
+        "usualTime": [
+            "Right on time. I could set a clock by you. If I could set clocks.",
+            "This is your hour, isn't it? I always start waiting around now.",
+            "You always come around this time. I may have combed my fur for it."
+        ],
+        "advent1": [
+            "First Advent! One candle. I'm not allowed near it anymore.",
+            "One candle on the wreath. It looks at me. I look at it."
+        ],
+        "advent2": [
+            "Second Advent! Two candles, zero burnt whiskers. So far.",
+            "Two candles already. Has anyone hung up a tree for me to climb?"
+        ],
+        "advent3": [
+            "Third Advent! Three candles. The living room smells like cookies I can't have.",
+            "Three candles. I've started knocking ornaments down. Quality control."
+        ],
+        "advent4": [
+            "Fourth Advent! All four candles. It's nearly time for boxes. EMPTY boxes.",
+            "All the candles are lit! Christmas is so close, I can smell the wrapping paper."
+        ],
+        "christmas": [
+            "Merry Christmas! I got you something. It's the box I'm sitting in. I'm keeping the box.",
+            "Merry Christmas! The tree fell over. By itself. I was just also there.",
+            "Merry Christmas! I'd wrap a present for you, but the paper and I had a fight. The paper lost."
+        ],
+        "newYear": [
+            "Happy New Year! My resolution: more naps. I've already started.",
+            "Happy New Year! If it gets loud outside, I'm under the search bar.",
+            "A new year! Same cat, though. You're welcome."
+        ],
+        "halloween": [
+            "Happy Halloween! I'm dressed as a cat. Very convincing, right?",
+            "It's Halloween! One night a year the black cats get the respect they deserve."
         ]
     },
     "idle": {
         "talk": [
-            "Psst. The lobby code right below me is always the newest one.",
-            "Did you know? You can submit a lobby code right here.",
+            "This site has a lot of rooms. I've napped in all of them.",
             "I'm not asleep. I'm just… resting my eyes.",
-            "In Bongo Cat I tap along to every key you press. Here I just watch.",
-            "If you see Cultbot, tell it I said hi.",
-            "I counted the stars in the background. There are a lot.",
+            "Every page here belongs to me. Other people only do the typing.",
+            "If you see Cultbot, tell it I said hi. And that it owes me a fish.",
+            "I counted the stars in the background once. Then I forgot. Then I napped.",
             "My ears are doing that thing again. They do it when I'm happy.",
             "Fun fact: cats sleep up to 16 hours a day. I'm working on it.",
             "Fun fact: a group of cats is called a clowder. A group of us is called a cult.",
             "I've been thinking about fish. That's all. Just fish.",
-            "Sometimes I wonder what's on the other pages of this site. Probably no cats."
+            "I sharpened my claws on the footer. Don't tell anyone.",
+            "Somebody keeps moving the scrollbar. It's so tempting.",
+            "I checked behind every button. No mice. One loose semicolon.",
+            "You can drag me, you know. I'm very portable. And very pretty from every side.",
+            "Right-click me and you get a menu. I don't know why. I would've put fish in it.",
+            "The 404 page is a real room. It's just empty. Great echo.",
+            "I'm in charge here at night. Nobody has complained yet.",
+            "I don't need attention. I'm only mentioning that there's a cat here.",
+            "The lobby code is safe. I check it between naps. So, twice a day."
         ],
         "play": [
             "*bats at your cursor*",
             "*stretches very, very long*",
             "*chases own tail, catches it, looks embarrassed*",
-            "*knocks the lobby code a tiny bit to the left*",
+            "*nudges a button a tiny bit to the left*",
             "*turns into a loaf*",
             "*does a big yawn*",
             "*pounces on an invisible mouse*",
@@ -619,7 +672,11 @@
             "*sits in a box that isn't there*",
             "*grooms one paw very seriously*",
             "*tail swish… swish… swish*",
-            "*wiggles butt, prepares to pounce, decides not to*"
+            "*wiggles butt, prepares to pounce, decides not to*",
+            "*rubs against the edge of the window. It's mine now*",
+            "*walks across the page like it's paying rent*",
+            "*watches a pixel very closely*",
+            "*pushes something off the screen, looks at you*"
         ],
         "smartStreak": [
             "We're on a {{count}}-day pet streak. Not that I'm counting. I'm counting.",
@@ -635,7 +692,80 @@
             "You've given me {{count}} pets so far. I'm grateful for every one.",
             "{{count}} pets and counting! My fur has never been happier.",
             "Did you know you've petted me {{count}} times? I keep track."
-        ]
+        ],
+        "friend": [
+            "{{name}}, you're one of my people. I have about three.",
+            "I let you see me yawn, {{name}}. That's trust.",
+            "If I had thumbs, {{name}}, I'd make you tea.",
+            "{{name}}? Nothing. I just like knowing you're there.",
+            "I'd share my fish with you, {{name}}. Half. A third. We'll see."
+        ],
+        "at": {
+            "home": [
+                "Home is where the bongos are.",
+                "This is my spot. There are many like it, but this one has my hair on it.",
+                "Don't mind me. I'm home. *sighs happily*"
+            ],
+            "lobby": [
+                "Psst. The lobby code right below me is always the newest one.",
+                "Did you know? You can submit a lobby code right here.",
+                "Back at the office. Guarding codes, looking good."
+            ],
+            "card": [
+                "This card is warm. I think there's something running in it.",
+                "I can't see what's written down there, I'm sitting on it. Is it important?",
+                "Nice shelf. I'm keeping it.",
+                "Good view from up here. I can see everything you're not doing."
+            ],
+            "search": [
+                "If you search for something, I felt that.",
+                "I'm on the search bar. Ask me first, I'm faster. I'm also usually wrong.",
+                "Best seat in the house. People look here all day."
+            ],
+            "free": [
+                "I'm floating. Nobody taught me how. Please don't look down for me.",
+                "I like this corner. It's quiet. Well, it was.",
+                "You put me here, so here I sit. That's what loyalty looks like.",
+                "It's nice here. But I do have a bed. Just saying."
+            ]
+        },
+        "home": {
+            "cushion": [
+                "This cushion has the shape of me now. Nobody else fits.",
+                "*kneads the cushion with deep concentration*"
+            ],
+            "basket": [
+                "The rope bed is great. It's a bed AND a scratching post.",
+                "*spins three times in the basket, lies down exactly like before*"
+            ],
+            "box": [
+                "You gave me a box. An actual box. I think about it every day.",
+                "It's not a small box. I'm a big personality."
+            ],
+            "bowl": [
+                "The bowl is full. I can see the bottom in one spot, so it's basically empty.",
+                "*looks at the bowl, looks at you, looks at the bowl*"
+            ]
+        },
+        "holiday": {
+            "advent": [
+                "Is it going to snow in here? I'd like to eat some.",
+                "It's cookie season. I've seen the tray. The tray has seen me.",
+                "I wrote to Santa. It just says \"box\"."
+            ],
+            "christmas": [
+                "So much wrapping paper. So little time.",
+                "The best present is under the tree. It's me. I'm under the tree."
+            ],
+            "newYear": [
+                "New year, new naps.",
+                "I don't like fireworks. I like the part after, when it's quiet."
+            ],
+            "halloween": [
+                "*tries to look spooky, looks fluffy*",
+                "If a pumpkin rolls through here, that was an accident."
+            ]
+        }
     },
     "notice": {
         "lobbyCopied": [
@@ -693,6 +823,197 @@
             "Welcome back, {{name}}! I kept your spot warm.",
             "Oh, {{name}}! I was just about to come looking for you.",
             "*pretends I wasn't waiting* Oh, hi {{name}}."
+        ],
+        "site": {
+            "theme": [
+                "Ooh, new lighting.",
+                "My eyes! Okay. I'm used to it.",
+                "Who turned the lights? I was napping in that."
+            ],
+            "maps": [
+                "Are we going somewhere? I call the window seat.",
+                "Can you find a box on that map?",
+                "The whole world, and I've picked this website. Think about that."
+            ],
+            "card": [
+                "Fancy! Do I get a card too?",
+                "I'd sit on that keyboard.",
+                "That desk looks climbable."
+            ],
+            "search": [
+                "Looking for something? I probably knocked it off the table.",
+                "Try searching for \"cat\". Trust me.",
+                "If it's lost, check under me."
+            ],
+            "members": [
+                "So many people. Any of them carrying snacks?",
+                "I know everyone here. By smell.",
+                "That's the whole cult! Some of them owe me pets."
+            ],
+            "settings": [
+                "Don't touch the cat settings. I'm perfect.",
+                "Buttons! Can I press one?",
+                "Is there a setting for more fish? Look again."
+            ],
+            "typing": [
+                "You type fast! My paws can barely keep up.",
+                "Tap tap tap tap. I love this song.",
+                "So many letters. Are any of them about me?"
+            ],
+            "copy": [
+                "Copied! I put a paw on it so it can't run away.",
+                "One for you, one for me."
+            ],
+            "home": [
+                "The front door! I greet everyone here. Whether they want it or not.",
+                "This is the hallway. Shoes off, please."
+            ],
+            "about": [
+                "A whole page about the person who built my home, and nothing about me. I've complained.",
+                "Want to know more? Ask me. I know where the snacks are."
+            ],
+            "dash": [
+                "The living room! I helped arrange it. By lying on the plans.",
+                "Everything you need on one page. And also a clock."
+            ],
+            "cult": [
+                "The clubhouse! This is where I work.",
+                "Welcome to the cult. We have cats. That's the whole pitch."
+            ],
+            "activity": [
+                "Wondering what everyone's up to? I never need a page for that. I just stare."
+            ],
+            "hub": [
+                "The basement! Lots of blinking lights. I nap on the server. It's warm.",
+                "Careful with the cables. I've only chewed the unimportant ones."
+            ],
+            "birthdays": [
+                "Birthdays! That means boxes. And ribbon. Mostly ribbon.",
+                "Mine isn't on the list. I accept presents anyway."
+            ],
+            "stats": [
+                "Numbers! Which one is my cuteness?",
+                "So many charts. I'd push the tall bars over."
+            ],
+            "notifications": [
+                "Mail! Did anyone write to the cat?",
+                "Any of these from Cultbot? It never writes back."
+            ],
+            "moderation": [
+                "Serious business in here. *puts on serious face*"
+            ],
+            "privacy": [
+                "I remember everything you tell me. Only in here, though. And a cat never talks.",
+                "A whole page about secrets. I respect that."
+            ],
+            "profile": [
+                "Ooh, whose room is this? *sniffs everything*",
+                "Nice profile. Could use a cat."
+            ],
+            "wander": [
+                "Slow down! I've got short legs!",
+                "Are we looking for something, or is this zoomies?",
+                "That's a lot of rooms in a minute. *pants*"
+            ],
+            "edit": [
+                "Moving furniture? I'll supervise. From on top of it.",
+                "Careful, that's a load-bearing widget."
+            ],
+            "music": [
+                "Ooh, music! I play the bongos, you know. Professionally.",
+                "Good song. It needs more bongo."
+            ]
+        },
+        "favoriteRoom": [
+            "You really like this room, huh? {{count}} visits. I've started leaving my hair here for you.",
+            "Here again! I should put a second bed in this room.",
+            "This is your favorite room, isn't it? Good taste. The acoustics are great for meowing."
+        ],
+        "moved": {
+            "card": [
+                "Ooh, a shelf! *makes itself long*",
+                "This card is mine now.",
+                "*lands on all fours* Yes. Good. I'll take it."
+            ],
+            "search": [
+                "The search bar! I can press all the letters from here.",
+                "Up here? I'm basically the logo now."
+            ],
+            "free": [
+                "Wheee! Again!",
+                "Careful with the fur! …Okay, nice spot.",
+                "I was going to move here anyway."
+            ],
+            "home": [
+                "Home! *flops down*",
+                "Ah, my own bed. Did you keep it warm?",
+                "Home again. Nobody touched my things, right?"
+            ],
+            "lobby": [
+                "Back to work. Hello, lobby code.",
+                "Reporting for guard duty!"
+            ]
+        },
+        "shaken": {
+            "1": [
+                "Hehe, that tickles!",
+                "Is this a dance? I can dance.",
+                "Whoa, whoa. Easy. I just ate.",
+                "Left, right, left… I'm getting sleepy.",
+                "Are you rocking me? I'm a grown cat.",
+                "Wiggle wiggle!",
+                "If you're looking for treats, I'm out."
+            ],
+            "2": [
+                "Hey! I'm not a maraca!",
+                "My fish is coming back up!",
+                "Stooop, you're spilling my thoughts!",
+                "I just brushed this fur!",
+                "Put me down! …Gently! Put me down gently!",
+                "I can see four of you. All of them are rude.",
+                "My bongos! Who's holding my bongos?!",
+                "This is going in my diary."
+            ],
+            "3": [
+                "AAAAAAAAAAAAAAAH!",
+                "I'M A CAT, NOT A SNOW GLOBE!",
+                "I CAN SEE THROUGH TIME!",
+                "WHICH WAY IS UP?! WHICH WAY IS UP?!",
+                "MEOOOOOOOOOOOOW!",
+                "EIGHT LIVES! I HAVE EIGHT LIVES LEFT!",
+                "I'M CALLING THE LEADER! I'M CALLING EVERYONE!",
+                "MY PAWS ARE ON THE WRONG SIDES!"
+            ]
+        },
+        "dizzy": {
+            "1": [
+                "Aw, over already?",
+                "That was kind of nice. Don't tell anyone.",
+                "*shakes fur back into place*",
+                "Okay. That was a good ride."
+            ],
+            "2": [
+                "The floor is still moving. Is the floor still moving?",
+                "*wobbles* I'm fine. I'm totally fine.",
+                "Give me a second. Or ten.",
+                "That's one treat you owe me. Two, actually."
+            ],
+            "3": [
+                "*walks into the edge of the window*",
+                "I met my ancestors. They say hi, and please stop.",
+                "So many stars… and all of them are fish.",
+                "*lies down* I live here now. On the ground. Where it's safe.",
+                "I'd be angry, but I can't find you. Stop spinning."
+            ]
+        },
+        "renamed": [
+            "{{cat}}… {{cat}}. *tries it out* Yes. That's me.",
+            "{{cat}}! I'll come when you call it. Sometimes.",
+            "{{cat}}? Sounds expensive. I like it."
+        ],
+        "unnamed": [
+            "Back to {{cat}}. The classic.",
+            "{{cat}} again! I kept the old name tag."
         ]
     },
     "questions": {
@@ -778,14 +1099,14 @@
                     "Yay! I hope your outfit wins."
                 ],
                 "notYet": [
-                    "It's right below the lobby code! Go go go!",
-                    "There's still time! Scroll down, it's right there.",
+                    "The poll is on the cult page! Go go go!",
+                    "There's still time! It's on the cult page, I'll come with you.",
                     "Don't forget! The cult's fashion depends on you."
                 ],
                 "what": [
-                    "Every Thursday the cult votes on one outfit, and on Friday every cat wears it. Scroll down!",
+                    "Every Thursday the cult votes on one outfit, and on Friday every cat wears it. It's on the cult page!",
                     "The Friday Dress Code! We vote on an outfit, then all our cats wear it on Friday.",
-                    "It's our weekly fashion vote. Pick an outfit below, and on Friday everyone dresses up."
+                    "It's our weekly fashion vote. Pick an outfit on the cult page, and on Friday everyone dresses up."
                 ]
             }
         },
@@ -911,8 +1232,8 @@
                     "Every bongo counts!"
                 ],
                 "notYet": [
-                    "It's free on Steam, right next to me! Join us.",
-                    "Not yet? Oh, you're in for a treat. It's right there on the page.",
+                    "It's free on Steam! Join us.",
+                    "Not yet? Oh, you're in for a treat. There's a link on the cult page.",
                     "Try it! I'll be waiting in the lobby."
                 ]
             }
@@ -1038,6 +1359,61 @@
                     "Fox wants ME?! I'm already yours. Forever."
                 ]
             }
+        },
+        "nap": {
+            "ask": [
+                "Professional question: where's the best place for a nap?",
+                "I'm updating my nap map. What's the best spot?"
+            ],
+            "options": {
+                "keyboard": "On the keyboard",
+                "window": "In the sun",
+                "lap": "On a lap",
+                "laundry": "Fresh laundry"
+            },
+            "answers": {
+                "keyboard": [
+                    "Finally someone understands keyboards.",
+                    "On the keyboard! Best of all while somebody's using it."
+                ],
+                "window": [
+                    "The sunny spot! It moves, so you have to stay flexible.",
+                    "In the sun. *stretches toward an imaginary window*"
+                ],
+                "lap": [
+                    "A lap! It's heated, and it can't leave.",
+                    "Yes. And once I'm on it, you live there now."
+                ],
+                "laundry": [
+                    "Fresh from the dryer! You're an artist.",
+                    "Clean laundry. It's missing something. Hair. My hair."
+                ]
+            }
+        },
+        "cutest": {
+            "ask": [
+                "Totally neutral question: am I the cutest cat?",
+                "I'm not vain. But am I the cutest cat you know?"
+            ],
+            "options": {
+                "yes": "Yes",
+                "obviously": "Obviously",
+                "other": "I know a cuter one"
+            },
+            "answers": {
+                "yes": [
+                    "I suspected it. It's still nice to hear.",
+                    "Thank you. I'll be unbearable all day."
+                ],
+                "obviously": [
+                    "Obviously! Finally some objectivity.",
+                    "You have excellent eyes. And hands. Use the hands."
+                ],
+                "other": [
+                    "…I see. *turns around, tail first*",
+                    "A cuter one?! What's its name. No reason."
+                ]
+            }
         }
     },
     "remember": {
@@ -1093,7 +1469,7 @@
             ],
             "notYet": [
                 "Still haven't tried Bongo Cat? It's free, I'm just saying.",
-                "Bongo Cat is still waiting for you. Right there, next to me.",
+                "Bongo Cat is still waiting for you. It's on the cult page.",
                 "One day you'll bongo. I believe in you."
             ]
         },
@@ -1140,6 +1516,69 @@
                 "*hides behind the lobby code, tail sticking out*",
                 "Hide and seek later? I already have a spot."
             ]
+        },
+        "nap": {
+            "keyboard": [
+                "Keyboard's warm again. Do you still need those keys?",
+                "You said keyboard naps are best. I agree. gggggggghhj"
+            ],
+            "window": [
+                "The sun moved. I'll have to move the window.",
+                "I saved you half of the sunny spot. The smaller half."
+            ],
+            "lap": [
+                "Is your lap free? Asking for me.",
+                "A lap would be good now. You brought it up, back then."
+            ],
+            "laundry": [
+                "Is there any fresh laundry? It's for a friend. The friend is me.",
+                "I dream of that warm laundry you told me about."
+            ]
+        },
+        "cutest": {
+            "yes": [
+                "Still the cutest cat? Just checking. For my records.",
+                "You called me the cutest once. I've told everyone."
+            ],
+            "obviously": [
+                "\"Obviously\", you said. I think about it when I look in mirrors.",
+                "The cutest cat, obviously. Your words. I only repeat them daily."
+            ],
+            "other": [
+                "I've thought about that other cat of yours. I'm over it. *is not over it*",
+                "How is that other cat? Less cute by now, I hope."
+            ]
         }
+    },
+    "entrance": {
+        "vine": [
+            "Ta-da! Your brand-new desktop buddy! …Wrong decade?",
+            "Hello there! I sing, I tell jokes, and I install nothing. Promise.",
+            "Nobody asked for a purple helper. And yet. *lets go of the vine*",
+            "I found this vine in an old computer. There was an ape on it. It said hi."
+        ],
+        "zombie": [
+            "Braaains! …Or snacks. Snacks are fine too.",
+            "I was only resting. Under the floor. As one does.",
+            "Did I scare you? A little? Say yes.",
+            "Being undead is a lot of digging. Zero stars."
+        ],
+        "helicopter": [
+            "Thank you for flying Air Paw. Please mind the rotor.",
+            "Yes, I have a helicopter. No, you may not ask who pays for it.",
+            "The pilot? I thought YOU were the pilot."
+        ],
+        "jetpack": [
+            "Ran out of fuel a bit early. I meant to do that.",
+            "Is my tail on fire? Be honest.",
+            "One small step for a cat. One very loud one for the neighbours."
+        ]
+    },
+    "ui": {
+        "name": "LobbyCat",
+        "sendHome": "Send {{name}} home",
+        "callHome": "Call {{name}} home",
+        "visitHome": "Visit {{name}}'s home",
+        "settings": "{{name}}'s settings"
     }
 }
