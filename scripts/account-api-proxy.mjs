@@ -9,6 +9,11 @@ import { request } from "node:http";
  * cookies are rewritten to be host-only (and non-Secure on plain http, see
  * rewriteSetCookie).
  *
+ * Discord login: Discord only returns to the live API's callback, which
+ * answers "Invalid or expired Discord login request." because the state
+ * cookie is on this origin. Replace the API's origin in that address with
+ * http://localhost:5173/account-api and the login finishes here.
+ *
  * Targets are tried in order and the first healthy one is used, so a local
  * account API (`pnpm accounts`, with `pnpm bot` for Discord) wins and the
  * production API is the fallback. Override with ACCOUNT_API_PROXY_TARGETS
@@ -39,7 +44,7 @@ const COOKIE_PREFIXES = [
   ["__Host-", "proxy-host--"],
 ];
 
-function rewriteSetCookie(cookie, secure) {
+export function rewriteSetCookie(cookie, secure) {
   const [pair, ...attributes] = cookie.split(";").map((part) => part.trim());
   let name = pair;
 
@@ -51,11 +56,21 @@ function rewriteSetCookie(cookie, secure) {
 
   return [
     name,
-    ...attributes.filter((attribute) => {
-      const key = attribute.split("=")[0].toLowerCase();
-      return key !== "domain" && (secure || key !== "secure");
-    }),
+    ...attributes
+      .filter((attribute) => {
+        const key = attribute.split("=")[0].toLowerCase();
+        return key !== "domain" && (secure || key !== "secure");
+      })
+      // The API's own paths (the Discord login state: /auth/discord) live under the prefix here.
+      .map((attribute) => attribute.replace(/^path=(\/.+)$/i, `Path=${ACCOUNT_API_PROXY_PREFIX}$1`)),
   ].join("; ");
+}
+
+/* After a login the API redirects to the live site; stay on this one instead. */
+export function rewriteLocation(location, frontendOrigin) {
+  if (!URL.canParse(location)) return location;
+  const url = new URL(location);
+  return url.origin === new URL(frontendOrigin).origin ? `${url.pathname}${url.search}${url.hash}` : location;
 }
 
 function restoreCookieHeader(header) {
@@ -143,6 +158,8 @@ export function accountApiProxy({ targets, frontendOrigin }) {
 
     // The API only accepts its own frontend origin.
     if (headers.origin) headers.origin = frontendOrigin;
+    // The live server's hotlink protection refuses pictures asked for by another site.
+    if (headers.referer) headers.referer = `${new URL(frontendOrigin).origin}/`;
 
     try {
       const upstream = await fetch(
@@ -159,7 +176,9 @@ export function accountApiProxy({ targets, frontendOrigin }) {
       res.statusCode = upstream.status;
 
       upstream.headers.forEach((value, name) => {
-        if (!HOP_HEADERS.has(name) && name !== "set-cookie") res.setHeader(name, value);
+        if (!HOP_HEADERS.has(name) && name !== "set-cookie") {
+          res.setHeader(name, name === "location" ? rewriteLocation(value, frontendOrigin) : value);
+        }
       });
 
       const cookies = upstream.headers.getSetCookie();
