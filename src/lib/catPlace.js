@@ -6,7 +6,7 @@ import { useSyncExternalStore } from 'react'
  * (components/cult/CatHome.jsx: /cult and the dash's lobby cat widget).
  *
  * Dragged away, it stays at that spot on every page until it's sent home.
- * Let go on a card's top edge it sits on that card (`place.card`, only on that
+ * Let go on an edge (lib/catPerch.js) it sits there (`place.card`, only on that
  * page); everywhere else the same drop counts as a spot in the window.
  * On /cult it always starts at its usual place; dragged there, the new spot
  * counts for the other pages too.
@@ -135,7 +135,7 @@ export function catWhere(now = state) {
   if (catAtHome(now)) return now.home.always ? 'lobby' : 'home'
   const card = now.place?.card
   if (!card || card.path !== window.location.pathname) return 'free'
-  return card.key === 'search' ? 'search' : 'card'
+  return card.key.startsWith('search') ? 'search' : 'card'
 }
 /** What it lives in on this page ({ look, bowl … }), if anything. */
 export const catHomeLook = () => state.home?.look ?? null

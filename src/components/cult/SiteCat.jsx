@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router'
 
 import { catchCat, isCalm, stopCat, travel } from '../../lib/catEntrance.js'
+import { findPerches, perchBox, perchKey, perchOf } from '../../lib/catPerch.js'
 import { createShakeMeter } from '../../lib/catShake.js'
 import { CAT_WIDTH, catAtHome, catWhere, fromPlace, moveCat, nearHome, onCatLeaving, sendCatHome, snapToCard, toPlace, useCatPlace, widthInHome } from '../../lib/catPlace.js'
 import { catNotice } from '../../lib/lobbyCat.js'
@@ -61,17 +62,9 @@ function attach(host, parent, away) {
   else parent.append(host)
 }
 
-/* What the cat can sit on: dash widgets (known by their id), the search bar, other cards (by their order on the page). */
-const cardsOf = () => [...document.querySelectorAll('.dash-widget[data-widget], .site-search__form, .card')].filter((card) => !card.closest('[role="dialog"], dialog, .cat-host') && card.offsetWidth)
-const keyOf = (card, cards) => card.dataset.widget || card.id || (card.matches('.site-search__form') && 'search') || `#${cards.indexOf(card)}`
-function findCard(place, pathname) {
-  if (place?.card?.path !== pathname) return null
-  const cards = cardsOf()
-  return cards.find((card) => keyOf(card, cards) === place.card.key) ?? null
-}
 /* On its card in the page's own coordinates, so it scrolls along. */
 function putOnCard(host, card, x) {
-  const box = card.getBoundingClientRect()
+  const box = perchBox(card)
   const page = document.body.getBoundingClientRect()
   const wrap = host.querySelector('.lobby-cat-wrap')
   const [width, height] = wrap ? [wrap.offsetWidth, wrap.offsetHeight] : [132, 62]
@@ -278,7 +271,7 @@ function Cat({ state, atHome }) {
     attach(host, atHome ? state.home.element : document.body, !atHome)
     host.classList.toggle('cat-host--counters', counters !== 'off')
     if (atHome) return
-    const card = findCard(state.place, pathname)
+    const card = state.place?.card?.path === pathname && perchOf(state.place.card.key)
     host.classList.toggle('cat-host--card', Boolean(card))
     if (card) putOnCard(host, card, state.place.card.x)
     else put(host, fromPlace(state.place, sizeOf(host), view))
@@ -336,7 +329,7 @@ function Cat({ state, atHome }) {
       const pickUp = () => {
         const { width } = host.querySelector('.lobby-cat-wrap').getBoundingClientRect()
         dragging.current = true
-        cards = cardsOf()
+        cards = findPerches()
         // Its home keeps its width while the cat is out.
         home = latest.current.home
         if (home) home.element.style.minWidth = `${width}px`
@@ -371,9 +364,9 @@ function Cat({ state, atHome }) {
           resize(host, () => setHeldHome(near), grip)
           ;({ size, line, free, spotAtHome } = measure())
         }
-        const snap = !goHome && snapToCard({ ...free, right: free.left + size.width, bottom: free.top + line }, cards.map((card) => card.getBoundingClientRect()))
+        const snap = !goHome && snapToCard({ ...free, right: free.left + size.width, bottom: free.top + line }, cards.map(perchBox))
         const spot = goHome ? spotAtHome : snap || free
-        const key = snap && keyOf(cards[snap.index], cards)
+        const key = snap && perchKey(cards[snap.index])
         at = { ...toPlace(spot, size, viewOf()), card: snap ? { path: window.location.pathname, key, x: snap.x } : null }
         host.classList.toggle('is-snapped', Boolean(snap) || goHome)
         put(host, spot)
