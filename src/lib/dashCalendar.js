@@ -6,6 +6,7 @@
 import { useEffect, useState } from 'react'
 
 import { accountFetch } from './account.js'
+import { fromWall, toWall } from './fdcTime.js'
 
 async function call(path, options = {}) {
   const response = await accountFetch(path, { ...options, headers: { 'Content-Type': 'application/json', ...(options.headers ?? {}) } })
@@ -55,7 +56,7 @@ export function useCalendarEvents(from, to, { enabled = true } = {}) {
     let alive = true
     const hit = cache.get(key)
     if (hit) setState(hit)
-    call(`/calendar-events?from=${encodeURIComponent(from.toISOString())}&to=${encodeURIComponent(to.toISOString())}`)
+    call(`/calendar-events?from=${encodeURIComponent(fromWall(from).toISOString())}&to=${encodeURIComponent(fromWall(to).toISOString())}`)
       .then((data) => {
         const next = { status: 'done', events: data.events, calendars: data.calendars }
         cache.set(key, next)
@@ -71,10 +72,10 @@ export function useCalendarEvents(from, to, { enabled = true } = {}) {
   return { ...state, reload: () => setVersion((n) => n + 1) }
 }
 
-/* Local date helpers: "YYYY-MM-DD" of a Date in this browser's time, all-day starts as local midnight. */
+/* Date helpers on wall Dates (lib/fdcTime.js: the clock of the zone chosen in Settings); a task's time already is one. */
 export const dayKey = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
-export const eventStart = (event) => (event.allDay ? new Date(`${event.start}T00:00:00`) : new Date(event.start))
-export const eventEnd = (event) => (event.allDay ? new Date(`${event.end}T00:00:00`) : new Date(event.end))
+export const eventStart = (event) => (event.allDay ? new Date(`${event.start}T00:00:00`) : event.task ? event.start : toWall(new Date(event.start)))
+export const eventEnd = (event) => (event.allDay ? new Date(`${event.end}T00:00:00`) : event.task ? event.end : toWall(new Date(event.end)))
 /** The local days an event covers (all-day end exclusive; a timed one ending at midnight doesn't spill over). */
 export function eventDays(event) {
   const days = []
