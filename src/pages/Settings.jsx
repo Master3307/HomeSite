@@ -510,7 +510,8 @@ function DashTab({ account, loggedIn, owner, isAccountLoading }) {
   const { t } = useTranslation('settings')
   const navigate = useNavigate()
   const location = useLocation()
-  const section = new URLSearchParams(location.search).get('section') ?? 'look'
+  const query = new URLSearchParams(location.search)
+  const section = query.get('section') ?? (query.has('connected') ? 'integrations' : 'look')
   if (!loggedIn) return isAccountLoading ? null : <LoginPrompt />
   return (
     <>

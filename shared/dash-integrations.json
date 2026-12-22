@@ -893,6 +893,54 @@
         }
       ],
       "docs": "https://healthchecks.io/docs/api/"
+    },
+    "foodtracker": {
+      "name": "Food Tracker",
+      "icon": "",
+      "symbol": "nutrition",
+      "provides": [
+        "food"
+      ],
+      "oauth": true,
+      "url": {
+        "required": true,
+        "placeholder": "https://food.example.com"
+      },
+      "fields": [],
+      "docs": ""
+    },
+    "mastervault": {
+      "name": "MasterVault",
+      "icon": "obsidian",
+      "provides": [
+        "notes"
+      ],
+      "oauth": true,
+      "url": {
+        "required": true,
+        "placeholder": "https://vault.example.com"
+      },
+      "fields": [
+        {
+          "key": "dailyFolder",
+          "type": "text",
+          "default": "Daily"
+        },
+        {
+          "key": "attachments",
+          "type": "text",
+          "default": "Assets"
+        },
+        {
+          "key": "tasksFolder",
+          "type": "text"
+        },
+        {
+          "key": "tasksFile",
+          "type": "text"
+        }
+      ],
+      "docs": ""
     }
   }
 }

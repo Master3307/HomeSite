@@ -2,10 +2,12 @@ const crypto = require("node:crypto");
 const express = require("express");
 const rateLimit = require("express-rate-limit");
 
-const { setting, enabled } = require("../config.cjs");
+const { setting, enabled, origin } = require("../config.cjs");
 const { httpError } = require("./http.cjs");
 const { seal, unseal } = require("./secretBox.cjs");
 const { safeFetch, parseTarget } = require("./safeFetch.cjs");
+const mcp = require("./mcpClient.cjs");
+const { foodtracker, mastervault } = require("./dashMcpAdapters.cjs");
 const { kinds: KINDS } = require("../../shared/dash-integrations.json");
 
 /*
@@ -20,6 +22,9 @@ const { kinds: KINDS } = require("../../shared/dash-integrations.json");
  *   PATCH  /account/dash/integrations/:id          same; secrets left out stay as they are
  *   DELETE /account/dash/integrations/:id
  *   POST   /account/dash/integrations/:id/test
+ *   POST   /account/dash/integrations/connect      { kind, name, url, config } | { id }: kinds with `oauth` (mcpClient.cjs); answers the service's address to allow it on
+ *   GET    /dash/integrations/connected            the way back from there (only for the login that started it), on to the dash
+ *   POST   /account/dash/integrations/connected    { address }: the same by hand, for services that don't accept this site's address
  *   GET    /dash/integrations/:id/:action?…        what a widget shows (fixed actions per kind)
  *   POST   /dash/integrations/:id/:action          the few changes (Home Assistant: toggle)
  *   GET    /dash/integrations/:id/image?item=&size= cover art (Navidrome, Jellyfin)
@@ -1233,6 +1238,7 @@ const ADAPTERS = {
 };
 // Emby speaks Jellyfin's API (Jellyfin started as its fork), with the same token header.
 ADAPTERS.emby = ADAPTERS.jellyfin;
+Object.assign(ADAPTERS, { foodtracker, mastervault });
 
 // Every OpenSubsonic server speaks the same API as Navidrome.
 ADAPTERS.opensubsonic = ADAPTERS.navidrome;
@@ -1312,6 +1318,8 @@ function cleanInput(kindId, body, previous = null) {
   if (!rawUrl && kind.url.required) throw httpError(400, "The address is missing.");
   const url = parseTarget(rawUrl, { ports: "service" });
   url.search = "";
+  // Connected ones (OAuth) live at the root of their address.
+  if (kind.oauth) url.pathname = "/";
   const config = {};
   const secrets = { ...(previous?.secrets ?? {}) };
   for (const field of kind.fields) {
@@ -1380,7 +1388,7 @@ function registerDashIntegrations(app, { getRequestSession, getDatabase, require
     return { id: row.id, kind: row.kind, name: row.name, url: row.url, config, secrets, broken, createdAt: row.created_at, updatedAt: row.updated_at };
   }
   /* What the browser may see: never the secrets, only which are saved. */
-  const toPublic = (item) => ({ id: item.id, kind: item.kind, name: item.name, url: item.url, config: item.config, saved: Object.keys(item.secrets).filter((key) => item.secrets[key]), broken: item.broken, createdAt: item.createdAt, updatedAt: item.updatedAt });
+  const toPublic = (item) => ({ id: item.id, kind: item.kind, name: item.name, url: item.url, config: item.config, saved: KINDS[item.kind].fields.map((field) => field.key).filter((key) => item.secrets[key]), broken: item.broken, createdAt: item.createdAt, updatedAt: item.updatedAt });
 
   const mine = (session) => db().prepare("SELECT * FROM dash_integrations WHERE user_id = ? ORDER BY created_at").all(session.user_id).map(load);
   function one(session, id) {
@@ -1392,10 +1400,17 @@ function registerDashIntegrations(app, { getRequestSession, getDatabase, require
     return item;
   }
 
+  // Connected services change their refresh token with every use, so those contexts read and write the saved one.
+  const contextOf = (session, item) => ({
+    ...contextFor(item, { allowPrivate: privateAllowed(session) }),
+    freshSecrets: () => one(session, item.id).secrets,
+    saveSecrets: (secrets) => db().prepare("UPDATE dash_integrations SET sealed_secret = ? WHERE id = ? AND user_id = ?").run(seal(JSON.stringify(secrets)), item.id, session.user_id),
+  });
+
   async function test(session, item) {
     const adapter = ADAPTERS[item.kind];
     try {
-      return await adapter.test(contextFor(item, { allowPrivate: privateAllowed(session) }));
+      return await adapter.test(contextOf(session, item));
     } catch (error) {
       if (error.status) throw httpError(400, error.message);
       throw httpError(400, `Couldn't reach ${KINDS[item.kind].name}.`);
@@ -1441,6 +1456,7 @@ function registerDashIntegrations(app, { getRequestSession, getDatabase, require
     route(async (req, _res, session) => {
       if (mine(session).length >= MAX_PER_USER) throw httpError(400, `That's the most integrations there can be (${MAX_PER_USER}).`);
       const clean = cleanInput(String(req.body?.kind ?? ""), req.body ?? {});
+      if (KINDS[clean.kind].oauth) throw httpError(400, "This one is added with Connect.");
       const item = { id: `int-${crypto.randomUUID()}`, ...clean, broken: false, createdAt: nowIso(), updatedAt: nowIso() };
       const message = await test(session, item);
       db()
@@ -1462,8 +1478,15 @@ function registerDashIntegrations(app, { getRequestSession, getDatabase, require
       const previous = load(row);
       // A broken one (another server's seal) needs its secrets typed in again.
       const clean = cleanInput(previous.kind, req.body ?? {}, previous.broken ? { ...previous, secrets: {} } : previous);
+      if (KINDS[clean.kind].oauth) {
+        // The connection belongs to that address; only name and options change here.
+        if (previous.broken) throw httpError(409, "Connect it again (it was connected on another server).");
+        if (clean.url !== previous.url) throw httpError(400, "Another address needs a new connection.");
+      }
       const item = { ...previous, ...clean, broken: false, updatedAt: nowIso() };
       const message = await test(session, item);
+      // Testing may have changed a connection's token: keep the saved one.
+      if (KINDS[item.kind].oauth) item.secrets = one(session, item.id).secrets;
       db()
         .prepare("UPDATE dash_integrations SET name = ?, url = ?, config_json = ?, sealed_secret = ?, updated_at = ? WHERE id = ? AND user_id = ?")
         .run(item.name, item.url, JSON.stringify(item.config), Object.keys(item.secrets).length ? seal(JSON.stringify(item.secrets)) : null, item.updatedAt, item.id, session.user_id);
@@ -1483,6 +1506,7 @@ function registerDashIntegrations(app, { getRequestSession, getDatabase, require
       if (!row) throw httpError(404, "Unknown integration.");
       db().prepare("DELETE FROM dash_integrations WHERE id = ? AND user_id = ?").run(req.params.id, session.user_id);
       forget(req.params.id);
+      mcp.forgetAccess(req.params.id);
       log(session, "dash.integration.remove", row);
       return { ok: true };
     }),
@@ -1493,6 +1517,96 @@ function registerDashIntegrations(app, { getRequestSession, getDatabase, require
     writeLimiter,
     requireStorage,
     route(async (req, _res, session) => ({ message: await test(session, one(session, req.params.id)) })),
+  );
+
+  /* ---------- connecting (OAuth) ---------- */
+
+  const CONNECT_MS = 10 * 60_000;
+  const connecting = new Map(); // state -> { userId, item, pending, back, until }; in memory: a restart only means pressing Connect again
+  const insert = (session, item) =>
+    db()
+      .prepare(
+        `INSERT INTO dash_integrations (id, user_id, kind, name, url, config_json, sealed_secret, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT (id) DO UPDATE SET sealed_secret = excluded.sealed_secret, updated_at = excluded.updated_at WHERE user_id = excluded.user_id`,
+      )
+      .run(item.id, session.user_id, item.kind, item.name, item.url, JSON.stringify(item.config), seal(JSON.stringify(item.secrets)), item.createdAt, nowIso());
+
+  app.post(
+    "/account/dash/integrations/connect",
+    writeLimiter,
+    requireStorage,
+    route(async (req, _res, session) => {
+      let item;
+      if (req.body?.id) {
+        const row = ID.test(String(req.body.id)) && db().prepare("SELECT * FROM dash_integrations WHERE id = ? AND user_id = ?").get(req.body.id, session.user_id);
+        if (!row) throw httpError(404, "Unknown integration.");
+        item = load(row);
+      } else {
+        if (mine(session).length >= MAX_PER_USER) throw httpError(400, `That's the most integrations there can be (${MAX_PER_USER}).`);
+        item = { id: `int-${crypto.randomUUID()}`, ...cleanInput(String(req.body?.kind ?? ""), req.body ?? {}), createdAt: nowIso() };
+      }
+      if (!KINDS[item.kind].oauth) throw httpError(400, "This one is added with its login.");
+      const api = origin("ACCOUNT_API_ORIGIN");
+      if (!api) throw httpError(503, "Connecting needs the account API's public address (ACCOUNT_API_ORIGIN).");
+      let started;
+      try {
+        started = await mcp.begin(contextOf(session, item), `${api}/dash/integrations/connected`);
+      } catch (error) {
+        throw error.status ? error : httpError(400, `Couldn't reach ${KINDS[item.kind].name}.`);
+      }
+      // One at a time per person: starting again ends the one before.
+      for (const [state, entry] of connecting) if (entry.until < Date.now() || entry.userId === session.user_id) connecting.delete(state);
+      // Back to the page it was started from: its origin passed the CSRF check, the path is only a path.
+      const path = /^\/[a-z0-9/_-]*$/i.test(String(req.body?.back ?? "")) && !String(req.body.back).startsWith("//") ? req.body.back : "/dash";
+      connecting.set(started.state, { userId: session.user_id, item, pending: started.pending, back: `${req.get("Origin")}${path}`, until: Date.now() + CONNECT_MS });
+      return { address: started.address, manual: started.manual, callback: `${api}/dash/integrations/connected` };
+    }),
+  );
+
+  async function finishConnecting(session, state, code) {
+    const entry = connecting.get(String(state ?? ""));
+    // Only for the login that started it: otherwise a prepared link could put someone else's service on your dash.
+    if (!entry || entry.until < Date.now() || entry.userId !== session.user_id) throw httpError(400, "This connection has expired. Connect again.");
+    connecting.delete(String(state));
+    if (!code) throw httpError(400, "The connection wasn't allowed there.");
+    const { item } = entry;
+    item.secrets = await mcp.exchange(contextOf(session, item), entry.pending, String(code).slice(0, 2000));
+    insert(session, item);
+    forget(item.id);
+    log(session, "dash.integration.add", item);
+    return { entry, item: { ...item, broken: false, updatedAt: nowIso() } };
+  }
+
+  app.get("/dash/integrations/connected", limiter, requireStorage, async (req, res) => {
+    res.set("Cache-Control", "private, no-store");
+    res.set("Referrer-Policy", "no-referrer");
+    const back = connecting.get(String(req.query.state ?? ""))?.back ?? `${origin("FRONTEND_ORIGIN")}/dash`;
+    let result = "failed";
+    try {
+      const session = getRequestSession(req);
+      if (!session) throw httpError(401, "Log in first.");
+      result = (await finishConnecting(session, req.query.state, req.query.code)).item.id;
+    } catch (error) {
+      if (!error.status) console.error("[Dash] connecting:", error.message);
+      else if (req.query.error) result = "denied";
+    }
+    res.redirect(303, `${back}?connected=${result}`);
+  });
+
+  app.post(
+    "/account/dash/integrations/connected",
+    writeLimiter,
+    requireStorage,
+    route(async (req, _res, session) => {
+      let query;
+      try {
+        query = new URL(String(req.body?.address ?? "").trim()).searchParams;
+      } catch {
+        throw httpError(400, "Copy the whole address of the page that opened after allowing it.");
+      }
+      const { item } = await finishConnecting(session, query.get("state"), query.get("code"));
+      return { item: toPublic(item) };
+    }),
   );
 
   app.get(
@@ -1508,9 +1622,9 @@ function registerDashIntegrations(app, { getRequestSession, getDatabase, require
         const item = one(session, req.params.id);
         const adapter = ADAPTERS[item.kind];
         const key = String(req.query.item ?? "");
-        if (!adapter.image || !/^[A-Za-z0-9_-]{1,120}$/.test(key)) throw httpError(400, "No picture.");
+        if (!adapter.image || !/^[A-Za-z0-9_-]{1,800}$/.test(key)) throw httpError(400, "No picture.");
         const size = clampInt(req.query.size, 32, 600, 300);
-        const answer = await adapter.image(contextFor(item, { allowPrivate: privateAllowed(session) }), key, size);
+        const answer = await adapter.image(contextOf(session, item), key, size);
         if (answer.status >= 400 || !RASTER.test(answer.type)) throw httpError(404, "No picture.");
         res.set("Cache-Control", "private, max-age=86400");
         res.type(answer.type).send(answer.buffer);
@@ -1532,7 +1646,7 @@ function registerDashIntegrations(app, { getRequestSession, getDatabase, require
       const item = one(session, req.params.id);
       const files = ADAPTERS[item.kind].files;
       if (!files) throw httpError(404, "No files here.");
-      const file = await files.file(contextFor(item, { allowPrivate: privateAllowed(session) }), req.query.path);
+      const file = await files.file(contextOf(session, item), req.query.path);
       res.set("Content-Disposition", `attachment; filename*=UTF-8''${encodeURIComponent(file.name || "file")}`);
       res.type("application/octet-stream").send(file.buffer);
     } catch (error) {
@@ -1562,7 +1676,7 @@ function registerDashIntegrations(app, { getRequestSession, getDatabase, require
         if (!files) throw httpError(404, "This integration can't take uploads.");
         const body = part ? { file: part.file, size: part.size } : req.body;
         if (!part && (!Buffer.isBuffer(req.body) || !req.body.length)) throw httpError(400, "The file is empty.");
-        const result = await files.upload(contextFor(item, { allowPrivate: privateAllowed(session) }), req.query.path, req.query.name, body);
+        const result = await files.upload(contextOf(session, item), req.query.path, req.query.name, body);
         forget(item.id);
         log(session, "dash.integration.change", item);
         return result;
@@ -1584,7 +1698,7 @@ function registerDashIntegrations(app, { getRequestSession, getDatabase, require
       const key = `${item.id}:${req.params.action}:${new URLSearchParams(query).toString()}`;
       const hit = results.get(key);
       if (hit && Date.now() - hit.at < RESULT_TTL_MS) return hit.value;
-      const value = await action(contextFor(item, { allowPrivate: privateAllowed(session) }), query);
+      const value = await action(contextOf(session, item), query);
       results.set(key, { at: Date.now(), value });
       if (results.size > 3000) results.delete(results.keys().next().value);
       return value;
@@ -1599,14 +1713,14 @@ function registerDashIntegrations(app, { getRequestSession, getDatabase, require
       const item = one(session, req.params.id);
       const mutations = ADAPTERS[item.kind].mutations ?? {};
       if (!Object.prototype.hasOwnProperty.call(mutations, req.params.action)) throw httpError(404, "Unknown action.");
-      const value = await mutations[req.params.action](contextFor(item, { allowPrivate: privateAllowed(session) }), req.body ?? {});
+      const value = await mutations[req.params.action](contextOf(session, item), req.body ?? {});
       forget(item.id);
       return value;
     }),
   );
 
   // For other parts of /dash (the music library): an integration of this person, ready to call.
-  return { connection: (session, id) => contextFor(one(session, id), { allowPrivate: privateAllowed(session) }), isOwner };
+  return { connection: (session, id) => contextOf(session, one(session, id)), isOwner };
 }
 
 module.exports = { registerDashIntegrations, ADAPTERS, davList, copypartyList, fileDownload, fileTarget, subsonic, subsonicCall, cleanPath };

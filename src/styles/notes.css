@@ -1,0 +1,249 @@
+/* The daily note, the vault's notes and their editor (widgetsNotes.jsx, NoteEditor.jsx). */
+.dash-daily {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+.dash-daily__note {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.dash-daily__add {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: auto;
+}
+.dash-daily__add input {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 10px;
+  border: 1px solid var(--dash-line);
+  border-radius: 10px;
+  background: var(--dash-well);
+  color: inherit;
+  font: inherit;
+}
+
+/* what notes have beyond release notes */
+.dash-md img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 6px 0;
+  border-radius: 10px;
+}
+.dash-md__task {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-left: -1.3em;
+  list-style: none;
+}
+.dash-md__task input {
+  flex: none;
+  accent-color: var(--dash-a);
+}
+.dash-md__task.is-done > span {
+  color: var(--dash-muted);
+  text-decoration: line-through;
+}
+.dash-md__file {
+  color: var(--dash-muted);
+}
+.dash-md .dash-link-button {
+  font: inherit;
+}
+
+/* details */
+.dash-detail--dailynote .dash-dialog__body {
+  align-content: stretch;
+  grid-template-rows: minmax(0, 1fr);
+}
+.dash-notes {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 24px;
+  height: 100%;
+  min-height: 0;
+}
+.dash-notes > aside {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  min-height: 0;
+}
+.dash-notes > aside > .dash-button {
+  align-self: flex-start;
+}
+.dash-notes > aside > .dash-dt__filter {
+  flex: none;
+  width: 100%;
+  max-width: none;
+}
+.dash-notes__found {
+  flex: 0 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  scrollbar-width: thin;
+}
+.dash-notes__found button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.dash-notes__found button:hover {
+  background: var(--dash-hover);
+}
+.dash-notes__found button[aria-current] {
+  background: var(--dash-well);
+}
+.dash-notes__found :is(strong, small) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dash-notes__found strong {
+  font-size: 0.93rem;
+  font-weight: 600;
+}
+.dash-notes__found small {
+  color: var(--dash-muted);
+  font-size: 0.8rem;
+}
+.dash-notes__new {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+.dash-notes__main {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  min-height: 0;
+}
+.dash-notes__main > header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.dash-notes__main > header .dash-button {
+  margin-left: auto;
+}
+.dash-note-editor {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+.dash-note-editor.is-over::after {
+  position: absolute;
+  inset: 0;
+  border: 2px dashed var(--dash-ink);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--dash-a) 14%, transparent);
+  content: "";
+  pointer-events: none;
+}
+.dash-note-editor__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.dash-note-editor__tools {
+  display: flex;
+  flex-wrap: wrap;
+}
+.dash-note-editor__conflict {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--dash-warn) 16%, transparent);
+}
+.dash-note-editor__conflict p {
+  margin: 0;
+}
+.dash-note-editor__panes {
+  display: grid;
+  flex: 1;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 18px;
+  min-height: 0;
+}
+.dash-dialog .dash-note-editor textarea {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--dash-line);
+  border-radius: 14px;
+  background: var(--dash-well);
+  color: inherit;
+  font-family: 'JetBrainsMono Nerd Font Mono', ui-monospace, monospace;
+  font-size: 0.9rem;
+  line-height: 1.65;
+  resize: none;
+}
+.dash-note-editor__read {
+  padding: 14px 4px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.dash-note-editor__foot {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  color: var(--dash-muted);
+  font-size: 0.82rem;
+}
+.dash-note-editor__foot > :last-child {
+  margin-left: auto;
+}
+@media (max-width: 760px) {
+  .dash-notes {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    height: auto;
+  }
+  .dash-notes__main {
+    min-height: 62vh;
+  }
+  .dash-notes__found {
+    flex: none;
+    overflow: visible;
+  }
+  .dash-note-editor__panes {
+    grid-auto-flow: row;
+  }
+  .dash-dialog .dash-note-editor textarea {
+    min-height: 34vh;
+    font-size: 1rem;
+  }
+}

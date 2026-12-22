@@ -98,6 +98,24 @@ export async function removeIntegration(id) {
   set({ items: state.items.filter((item) => item.id !== id) })
 }
 
+/*
+ * Kinds with `oauth` are connected on their own page instead of with a
+ * password: `input` is { kind, name, url, config } or { id } (again). Answers
+ * { address, manual, callback }: the page to allow it on, whether the way back
+ * has to be pasted by hand (services that don't accept this site's address), and
+ * that address, for the services where it can be allowed.
+ */
+export async function connectIntegration(input) {
+  const answer = await call('/account/dash/integrations/connect', { method: 'POST', body: { ...input, back: window.location.pathname } })
+  if (!/^https?:\/\//i.test(answer.address)) throw new Error('Unexpected address.')
+  return answer
+}
+export async function finishConnecting(address) {
+  const data = await call('/account/dash/integrations/connected', { method: 'POST', body: { address } })
+  await loadIntegrations(true)
+  return data
+}
+
 export const testIntegration = (id) => call(`/account/dash/integrations/${encodeURIComponent(id)}/test`, { method: 'POST' })
 
 /* ---------- data for widgets ---------- */
@@ -118,4 +136,10 @@ export const integrationFileUrl = (id, path) => `${ACCOUNT_API_URL}/dash/integra
 /** Uploads a file into a folder of a files integration (over 50 MB in parts, lib/chunkedUpload.js), with progress (0–1). */
 export function uploadToIntegration(id, folder, file, onProgress = null) {
   return sendFile(`/dash/integrations/${encodeURIComponent(id)}/upload?path=${encodeURIComponent(folder)}&name=${encodeURIComponent(file.name)}`, file, { purpose: 'integration-file', onProgress })
+}
+
+/** The address of a picture in the vault, by its path or just its name. */
+export const vaultImage = (id, path) => {
+  const bytes = new TextEncoder().encode(path.normalize('NFC'))
+  return integrationImage(id, btoa(String.fromCharCode(...bytes)).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, ''))
 }

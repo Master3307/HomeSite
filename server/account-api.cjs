@@ -130,10 +130,12 @@ app.options(/.*/, cors(corsOptions));
 const jsonParser = express.json();
 // Settings carry the /dash (130 kB for everyone, more for the owner; accountPrefs.cjs checks per person).
 const settingsParser = express.json({ limit: "4mb" });
+// A whole note going back into the vault (dashMcpAdapters.cjs takes 1 MB).
+const NOTE_SAVE = /^\/dash\/integrations\/int-[A-Za-z0-9-]{8,60}\/save$/;
 app.use((req, res, next) =>
   LARGE_BODY_PATHS.has(req.path)
     ? next()
-    : req.path === "/account/settings"
+    : req.path === "/account/settings" || NOTE_SAVE.test(req.path)
       ? settingsParser(req, res, next)
       : jsonParser(req, res, next),
 );
