@@ -2,6 +2,7 @@ import { useEffect, useReducer } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { loadTaps, PENDING_EVENT, sending, TAPS_EVENT, unconfirmed } from '/src/lib/members'
+import { tapTotals } from '/src/lib/tapTotals'
 import RollingNumber from './RollingNumber'
 
 /*
@@ -11,28 +12,10 @@ import RollingNumber from './RollingNumber'
  * back while the server catches up.
  */
 
-const grow = (previous, next) => (previous === undefined || next > previous ? next : previous)
-
-/* Server totals + unconfirmed own counts; shown values only ever grow (a batch is counted once, either side). */
-function reduce(state, action) {
-  const server = action.server ?? state.server
-  const extra = action.extra ?? state.extra
-  if (!server) return { ...state, extra }
-  const pets = server.pets ?? { total: 0 }
-  const loggedIn = server.mine !== null && server.mine !== undefined
-  const shown = {
-    taps: grow(state.shown.taps, server.total + extra.tap),
-    pets: grow(state.shown.pets, pets.total + extra.pet),
-    myTaps: loggedIn ? grow(state.shown.myTaps, server.mine + extra.tap) : null,
-    myPets: loggedIn ? grow(state.shown.myPets, (server.myPets ?? 0) + extra.pet) : null,
-  }
-  return { server, extra, shown }
-}
-
 /** `variant`: full (/cult) | compact (one short line, the dash) | mine (only your own, when logged in). */
 export default function TapCounter({ variant = 'full', className = '' }) {
   const { t } = useTranslation('cult')
-  const [{ server, shown }, dispatch] = useReducer(reduce, { server: null, extra: { ...unconfirmed }, shown: {} })
+  const [{ server, shown }, dispatch] = useReducer(tapTotals, { server: null, extra: { ...unconfirmed }, shown: {} })
 
   useEffect(() => {
     let alive = true
