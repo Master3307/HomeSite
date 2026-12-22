@@ -6,7 +6,7 @@
         "fdc": "your cat designs",
         "all": "all notifications",
         "moderation": "your account",
-        "birthdays": "birthdays"
+        "birthdays": "Birthdays"
     },
     "login": {
         "subject": "Your login code",
@@ -50,7 +50,7 @@
     "password": {
         "subject": "Confirm your new password",
         "intro": "Here is your code to set a password for logging in with your email:",
-        "title": "Set a password"
+        "title": "Задати новий пароль"
     },
     "footer": {
         "why": "You get this email because of your notification settings.",
