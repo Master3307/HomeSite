@@ -25,7 +25,7 @@ const landing = (weight) => [
 ]
 const PURPLE = 'brightness(0.47) sepia(1) saturate(2.3) hue-rotate(228deg)'
 
-function node(parent, className) {
+export function node(parent, className) {
   const element = document.createElement('span')
   element.className = className
   element.setAttribute('aria-hidden', 'true')
@@ -54,7 +54,7 @@ export function cloud(stage, delay = 0, [x, y] = [0, 0], width = stage.offsetWid
 }
 
 /* Dust kicked up left and right where it lands. */
-function dust(stage, delay, x = 0) {
+export function dust(stage, delay, x = 0) {
   const width = stage.offsetWidth
   const box = node(stage, 'cat-cloud cat-cloud--ground')
   box.style.marginLeft = `${x * width}px`
@@ -66,7 +66,7 @@ function dust(stage, delay, x = 0) {
   setTimeout(() => box.remove(), delay + 700)
 }
 
-function puff(box, size, [x, y], spread, timing) {
+export function puff(box, size, [x, y], spread, timing) {
   const element = node(box, 'cat-cloud__puff')
   element.style.cssText = `width:${size}px;height:${size}px;margin:${-size / 2}px`
   const at = (part, scale) => `translate(${x * part}px, ${y * part}px) scale(${scale})`
@@ -83,7 +83,7 @@ function puff(box, size, [x, y], spread, timing) {
 }
 
 /* A soft landing: only the cat inside gives way, whatever its shell is doing. */
-const land = (cat, delay, weight = 1) => cat.firstElementChild.animate(landing(weight), { duration: 420 * weight, delay })
+export const land = (cat, delay, weight = 1) => cat.firstElementChild.animate(landing(weight), { duration: 420 * weight, delay })
 
 /*
  * The way a certain purple ape swung onto the desktop, taken from its own
@@ -219,7 +219,7 @@ function helicopter(cat, stage) {
   stage.prepend(back)
   // All of them turn around the ground under the cat.
   cat.style.transformOrigin = '50% var(--lobby-cat-full)'
-  node(back, 'cat-heli__rotor').animate([{ transform: 'none' }, { transform: 'scaleX(0.12)' }, { transform: 'none' }], { duration: 170, iterations: 60 })
+  node(back, 'cat-heli__rotor').animate([{ transform: 'none' }, { transform: 'scaleX(0.12)' }, { transform: 'none' }], { duration: 170, iterations: 90 })
   return {
     seat,
     /* The cat in front of all of it, or sitting inside. */
@@ -230,9 +230,21 @@ function helicopter(cat, stage) {
 }
 /* `samples` steps of a flight given as `at(u)` = [x, y (up), lean] in cat widths. */
 const flight = (stage, samples, at) => Array.from({ length: samples + 1 }, (_, i) => at(i / samples)).map(([x, y, lean]) => `translate(${x * stage.offsetWidth}px, ${-y * stage.offsetWidth}px) rotate(${lean}deg)`)
-const APPROACH = (u) => {
+/*
+ * How far up (in cat widths) a helicopter is wholly out of the window, over a
+ * landing place `y` px from the cat's own: it always comes from out there and
+ * leaves to there. Longer ways take longer.
+ */
+function outOfSight(stage, y = 0, size = 1) {
+  const box = stage.getBoundingClientRect()
+  const foot = Number.parseFloat(getComputedStyle(stage).getPropertyValue('--lobby-cat-full')) || stage.offsetHeight
+  return Math.max(2, box.top / box.width + (foot + y) / stage.offsetWidth) + 0.4 * size
+}
+const coming = (up) => Math.min(3000, 1100 + 200 * up)
+const leaving = (up) => Math.min(2400, 900 + 160 * up)
+const APPROACH = (u, up) => {
   const left = 1 - smooth(u, 0, 0.8)
-  return [-2.6 * left, 2.9 * (1 - smooth(u, 0, 0.72)) ** 1.2 + 0.32 * (1 - smooth(u, 0.72, 1)) * Math.min(1, u * 2), 15 * Math.sin(Math.PI * smooth(u, 0, 0.85)) + Math.sin(u * 26) * 1.6 * (1 - u)]
+  return [-Math.max(2.6, up * 0.8) * left, up * (1 - smooth(u, 0, 0.72)) ** 1.2 + 0.32 * (1 - smooth(u, 0.72, 1)) * Math.min(1, u * 2), 15 * Math.sin(Math.PI * smooth(u, 0, 0.85)) + Math.sin(u * 26) * 1.6 * (1 - u)]
 }
 const DEPARTURE = (u, up) => [1.1 * u * u * (u < 0.5 ? 0 : u - 0.5), up * u ** 2.1, 9 * smooth(u, 0.15, 0.6)]
 
@@ -249,19 +261,20 @@ export const WAYS = {
   },
   // Lands, hops out over the side, and off flies the helicopter.
   helicopter(cat, stage) {
+    const up = outOfSight(stage)
     const heli = helicopter(cat, stage)
-    const landed = 1900
+    const landed = coming(up)
     const hop = landed + 200
     const duration = hop + 520
     const seated = (at) => `${at} translateY(${-heli.seat}px)`
-    const way = flight(stage, 40, APPROACH)
-    const away = flight(stage, 24, (u) => DEPARTURE(u, 4.5))
-    const taking = 1300
+    const way = flight(stage, 40, (u) => APPROACH(u, up))
+    const away = flight(stage, 24, (u) => DEPARTURE(u, up))
+    const taking = leaving(up)
     const start = hop + 330
     const total = start + taking
     // One animation for all of it: the way in, the stop, the way out.
     for (const part of stage.querySelectorAll('.cat-heli')) {
-      part.animate([...way.map((transform, i) => ({ transform, offset: ((i / 40) * landed) / total })), ...away.map((transform, i) => ({ transform, offset: (start + (i / 24) * taking) / total, opacity: i < 17 ? 1 : (24 - i) / 7 }))], { duration: total, fill: 'forwards' }).onfinish = heli.remove
+      part.animate([...way.map((transform, i) => ({ transform, offset: ((i / 40) * landed) / total })), ...away.map((transform, i) => ({ transform, offset: (start + (i / 24) * taking) / total }))], { duration: total, fill: 'forwards' }).onfinish = heli.remove
     }
     dust(stage, landed - 260, -0.35)
     dust(stage, landed, 0.1)
@@ -641,26 +654,28 @@ HOMEWARD.jetpack = (cat, stage, { x, y, scale }) => {
 // Picked up where it is and flown home; the helicopter turns around (`way`: 1 to the right) for one to the left.
 HOMEWARD.helicopter = (cat, stage, { x, y, scale }) => {
   const width = stage.offsetWidth
+  const upThere = outOfSight(stage, y, scale)
+  const up = outOfSight(stage)
   const heli = helicopter(cat, stage)
   // All of them turn around the foot of the bongos, a bit under the line `y` is about.
   const under = Number.parseFloat(getComputedStyle(stage).getPropertyValue('--lobby-cat-full')) - stage.offsetHeight || 0
   const way = x > 0 ? -1 : 1
   const hopping = 500
-  const landed = 1200
+  const landed = coming(upThere)
   const start = landed + hopping + 100
   const there = start + Math.min(2400, 1200 + Math.hypot(x, y) * 0.7)
   const out = there + 150
-  const total = out + 330 + 1100
+  const total = out + 330 + leaving(up)
   const part = (time, from, to) => Math.min(1, Math.max(0, (time - from) / (to - from)))
   // Where the helicopter is: [x, y, lean, size].
   const flying = (time) => {
     if (time < start) {
-      const [left, up, lean] = APPROACH(part(time, 0, landed))
-      return [x + way * left * width, y - up * width, way * lean, scale]
+      const [left, height, lean] = APPROACH(part(time, 0, landed), upThere)
+      return [x + way * left * width, y - height * width, way * lean, scale]
     }
     if (time > out + 330) {
-      const [left, up, lean] = DEPARTURE(part(time, out + 330, total), 4.5)
-      return [way * left * width, -up * width, way * lean, 1]
+      const [left, height, lean] = DEPARTURE(part(time, out + 330, total), up)
+      return [way * left * width, -height * width, way * lean, 1]
     }
     const u = part(time, start, there)
     const across = smooth(u, 0.08, 0.92)
@@ -671,7 +686,7 @@ HOMEWARD.helicopter = (cat, stage, { x, y, scale }) => {
   const steps = Math.round(total / 40)
   for (const piece of stage.querySelectorAll('.cat-heli')) {
     piece.animate(
-      frames(steps, (t) => ({ transform: `${move(flying(t * total))} scaleX(${way})`, opacity: Math.min(1, t * total / 200, (1 - t) * total / 300) })),
+      frames(steps, (t) => ({ transform: `${move(flying(t * total))} scaleX(${way})` })),
       { duration: total, fill: 'forwards' },
     ).onfinish = heli.remove
   }
@@ -738,14 +753,14 @@ export const LEAVING = {
   },
   // It's picked up: lands, the cat hops in, and off they go.
   helicopter(cat, stage) {
+    const up = outOfSight(stage)
     const heli = helicopter(cat, stage)
-    const landed = 1500
+    const landed = coming(up)
     const inside = landed + 560
     const start = inside + 200
-    const taking = 1500
+    const taking = leaving(up)
     const duration = start + taking
-    const up = stage.getBoundingClientRect().bottom / stage.offsetWidth + 2
-    const way = flight(stage, 32, APPROACH)
+    const way = flight(stage, 32, (u) => APPROACH(u, up))
     const away = flight(stage, 24, (u) => DEPARTURE(u, up))
     for (const part of stage.querySelectorAll('.cat-heli')) {
       part.animate([...way.map((transform, i) => ({ transform, offset: ((i / 32) * landed) / duration })), ...away.map((transform, i) => ({ transform, offset: (start + (i / 24) * taking) / duration }))], { duration, fill: 'forwards' })
