@@ -1,7 +1,6 @@
 {
     "header": "Willkomme, {{user}}!",
     "stranger": "Fremder",
-    "eyebrow": "A Bongo Cat community",
     "lead": "A small server of black cat enjoyers who mostly hang out in Bongo Cat. Grab the lobby code, vote on this week's Friday Dress Code, and pet the cat while you're here.",
     "game": {
         "steamWidget": "Bongo Cat on Steam",
@@ -27,5 +26,6 @@
         "members": "The member list is for people in our Discord server. Join it and everyone here shows up.",
         "note": "It updates by itself a few minutes after you join.",
         "birthdays": "You see the public birthdays. Join the server to add your own, get reminders and see everyone's."
-    }
+    },
+    "toHome": "Back to the main page"
 }

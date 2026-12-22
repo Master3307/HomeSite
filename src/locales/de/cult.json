@@ -1,7 +1,6 @@
 {
     "header": "Willkommen, {{user}}!",
     "stranger": "Fremder",
-    "eyebrow": "Eine Bongo-Cat-Community",
     "lead": "Ein kleiner Server voller Fans schwarzer Katzen, die vor allem in Bongo Cat abhängen. Hol dir den Lobby-Code, stimm über den Freitags-Dresscode dieser Woche ab und streichel die Katze, wenn du schon mal hier bist.",
     "catTitle": "hehehehehe",
     "catAlt": "Eine lustige Katze, die dich begrüßt",
@@ -27,5 +26,6 @@
         "members": "The member list is for people in our Discord server. Join it and everyone here shows up.",
         "note": "It updates by itself a few minutes after you join.",
         "birthdays": "You see the public birthdays. Join the server to add your own, get reminders and see everyone's."
-    }
+    },
+    "toHome": "Back to the main page"
 }
