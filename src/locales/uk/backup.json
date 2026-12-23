@@ -22,7 +22,7 @@
             "same": "Кунжут"
         },
         "applyMerge": "Merge backup",
-        "new": "{{count}} word",
+        "new": "{{count}} new",
         "report": {
             "users": "{{added}} user(s) added, {{merged}} merged",
             "activity": "Activity log: {{status}}",
@@ -51,7 +51,7 @@
         "restart": "Restart the bot and the account API so they load the imported data.",
         "mergeTitle": "Merge",
         "check": "Check backup",
-        "current": "Currency",
+        "current": "Current",
         "intro": "Checking a backup changes nothing. You see exactly what would happen first, and before anything is applied a safety backup of everything is saved.",
         "identical": "{{count}} identical (nothing to do)",
         "safeNote": "Nothing is lost: everything that would be replaced goes into a safety backup on the server first (the last 5 are kept).",
@@ -100,7 +100,7 @@
         "accounts": "Облікові записи",
         "fdc": "FDC polls",
         "env": ".env",
-        "logs": "Log",
+        "logs": "Logs",
         "avatars": "Avatars",
         "data": "Bot data"
     },
@@ -116,7 +116,7 @@
     "intro": "Everything the site and the bots store, in one safe file. Only the admin account can use this page.",
     "adminOnly": "Only the admin account (log in with the admin code) can use backups.",
     "importance": {
-        "unknown": "Custom",
+        "unknown": "custom",
         "optional": "необов’язково",
         "recommended": "Рекомендовано",
         "important": "important",

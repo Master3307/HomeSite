@@ -204,7 +204,7 @@
         "choose": "Choose a picture …",
         "reset": "Back to the Discord picture",
         "type": "That isn't a picture this can use (PNG, JPEG, WebP, GIF, AVIF).",
-        "tooBig": "That file is bigger than 6 MB.",
+        "tooBig": "That picture is bigger than 12 MB.",
         "failed": "The avatar couldn't be saved.",
         "place": "Place your picture",
         "placeHelp": "Drag to move it, zoom with the wheel, two fingers or the slider. What's inside the circle is kept.",
@@ -212,7 +212,7 @@
         "zoom": "Zoom",
         "cancel": "Abbrechen",
         "save": "Use this picture",
-        "saving": "Saving…"
+        "saving": "Saving …"
     },
     "winter": {
         "title": "Gewinner",

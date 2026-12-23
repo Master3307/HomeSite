@@ -41,7 +41,7 @@
         "otherKey": "The backup was made with a different admin key",
         "times": "Backup: {{backup}} · Here: {{local}}",
         "envNote": "Comments are ignored. Values that only exist here are always kept.",
-        "status": "Stats",
+        "status": "Status",
         "checking": "Checking…",
         "choose": "Choose a backup file",
         "merged": "Backup merged",

@@ -19,7 +19,7 @@
         "density": "Density",
         "mp": "Melting point",
         "bp": "Boiling point",
-        "year": "Discord"
+        "year": "Discovered"
     },
     "colour": "Farbe",
     "temperature": "Einheit",
@@ -91,7 +91,7 @@
         "mp": "Melting point",
         "bp": "Boiling point",
         "density": "Density",
-        "year": "Discord",
+        "year": "Discovered",
         "colour": "Colour in molecule models (CPK)",
         "densityGas": "for gases at 0 °C and 1013 hPa",
         "wikipedia": "Wikipedia",

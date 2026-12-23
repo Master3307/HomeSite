@@ -73,7 +73,7 @@
             "always": "Always",
             "hover": "On hover",
             "serif": "Serif",
-            "display": "Displays",
+            "display": "Display",
             "condensed": "Narrow",
             "rad": "Radians",
             "deg": "Degrees",
@@ -164,7 +164,7 @@
             "gutter": "Space at the sides"
         },
         "top": {
-            "page": "Pages",
+            "page": "Page",
             "showHeader": "Site title bar",
             "tabTitle": "Tab title",
             "tabIcon": "Tab icon",
@@ -237,7 +237,7 @@
             "urlHelp": "Put %s where the search words go, e.g. https://example.com/search?q=%s",
             "keyword": "Keyword (optional)",
             "keywordHelp": "Type !keyword before your search to use this engine once.",
-            "preview": "Preview",
+            "preview": "Preview:",
             "behaviour": "While searching",
             "newTab": "Open results in a new tab",
             "siteResults": "Also find pages of this site",
@@ -250,7 +250,7 @@
             "calcOn": "Calculator in the search",
             "calcOnHint": "Sums, equations, unit conversions (1m, 5 ft to cm, 20 °C in F) and graphs right in the results. Enter copies the top answer.",
             "calcAngle": "Angles in",
-            "calcGraph": "Graphics",
+            "calcGraph": "Graphs",
             "history": "Remember recent searches",
             "historyHint": "Kept only in this browser, shown when you click into the empty search bar and among the suggestions. Turning this off forgets them.",
             "fromList": "Add from list",
@@ -511,7 +511,7 @@
             "smarthome": "Smart home",
             "uptime": "Uptime",
             "mediacal": "Media calendar",
-            "downloads": "Download",
+            "downloads": "Downloads",
             "system": "System",
             "api": "Custom JSON",
             "files": "Files",
@@ -681,7 +681,7 @@
         "empty": "Nothing on this page. Press Edit to add widgets.",
         "phoneLayout": "You're arranging the phone layout; the desktop layout stays as it is.",
         "onlyOnce": "Already on your dash",
-        "setUp": "Setup"
+        "setUp": "Set up"
     },
     "editor": {
         "look": "Look of this widget",
@@ -702,7 +702,7 @@
         },
         "titleIcon": "Icon next to the title",
         "hideOnPhone": "Hide on phones",
-        "page": "Pages",
+        "page": "Page",
         "preview": "Preview",
         "ownIcon": "Icon",
         "ownIconPick": "Use an emoji",
@@ -762,7 +762,7 @@
             "editEvent": "Change the event",
             "title": "Title",
             "allDay": "All day",
-            "starts": "Stats",
+            "starts": "Starts",
             "ends": "Ends",
             "repeat": "Repeats",
             "repeats": {
@@ -805,7 +805,7 @@
                 "week": "Week",
                 "agenda": "List"
             },
-            "more": "+{{count}} more",
+            "more": "{{count}} more",
             "repeating": "Repeats",
             "nothing": "Nothing in the next 60 days.",
             "kind": "What is it?",
@@ -917,7 +917,7 @@
                 "calendar": "Calendar",
                 "done": "Done"
             },
-            "status": "Stats",
+            "status": "Status",
             "open": "Open",
             "doing": "In progress",
             "done": "Done",
@@ -949,7 +949,7 @@
             "empty": "No links yet. Edit the widget to add some."
         },
         "status": {
-            "name": "Stats",
+            "name": "Status",
             "text": "Are your sites and servers up? With response times and a short history.",
             "empty": "Edit the widget and add addresses to check.",
             "up": "up",
@@ -1110,7 +1110,7 @@
                 "unavailable": "Unavailable",
                 "unknown": "Unknown",
                 "open": "Open",
-                "closed": "Close",
+                "closed": "Closed",
                 "home": "Home",
                 "not_home": "Away",
                 "locked": "Locked",
@@ -1129,11 +1129,11 @@
             "text": "Upcoming episodes and movies from Sonarr and Radarr.",
             "nothing": "Nothing coming up in the next {{days}} days.",
             "today": "Today",
-            "have": "Download",
+            "have": "Downloaded",
             "missing": "Not downloaded yet"
         },
         "downloads": {
-            "name": "Download",
+            "name": "Downloads",
             "text": "qBittorrent speeds and torrents, or the Sonarr / Radarr queue.",
             "nothing": "Nothing downloading."
         },
@@ -1174,7 +1174,7 @@
             "unread_few": "{{count}} unread",
             "unread_other": "{{count}} unread",
             "allRead": "All read",
-            "none": "Notifications",
+            "none": "No notifications.",
             "readAll": "Mark all read",
             "markRead": "Mark as read",
             "remove": "Remove"
@@ -1525,7 +1525,7 @@
             "another": "Another cat",
             "alt": "A random cat",
             "unlike": "Remove from favourites",
-            "large": "Show larger",
+            "large": "Show large",
             "none": "No cats like that. Try another theme.",
             "which": "Which cats",
             "kinds": {
@@ -1610,14 +1610,14 @@
             "copied": "Copied",
             "favorite": "Favourite",
             "birthday": "Birthday",
-            "member": "Join the server",
+            "member": "On the server",
             "turns": "{{date}} · turns {{age}}",
             "noYear": "Saved without a year: {{date}}. Pick a date to replace it.",
             "nickname": "Nickname",
             "org": "Company",
             "phones": "Phone numbers",
             "emails": "Email addresses",
-            "addresses": "Address",
+            "addresses": "Addresses",
             "notes": "Notes",
             "photo": "Choose a photo",
             "removePhoto": "Remove the photo",
@@ -1638,7 +1638,7 @@
                 "work": "Work",
                 "fax": "Fax",
                 "pager": "Pager",
-                "main": "Mains",
+                "main": "Main",
                 "other": "Other"
             }
         },
@@ -1729,7 +1729,7 @@
             "modes": {
                 "write": "Write",
                 "both": "Both",
-                "read": "Red"
+                "read": "Read"
             },
             "tools": {
                 "heading": "Heading",
@@ -1975,7 +1975,7 @@
         "showZone": "Show the place's name",
         "numbers": "Numbers on the face",
         "label": "Label",
-        "zones": "Time zone",
+        "zones": "Time zones",
         "showOffset": "Show the difference to here",
         "weekStart": "Weeks start on",
         "weekNumbers": "Week numbers",
@@ -2189,7 +2189,7 @@
             "all": "All",
             "music": "Music",
             "movies": "Movies",
-            "shows": "Show",
+            "shows": "Shows",
             "active": "Active",
             "cover": "Fill",
             "contain": "Fit",
@@ -2403,7 +2403,7 @@
         "auto": "Go on by itself",
         "alarm": "Sound",
         "ringFor": "Rings",
-        "notify": "Notifications",
+        "notify": "Notification",
         "tabTitle": "Time left in the tab title",
         "volume": "Volume",
         "kind": "Kind",
@@ -2445,7 +2445,7 @@
     "menu": {
         "widget": "Widget",
         "board": "Board",
-        "page": "Pages",
+        "page": "Page",
         "top": "Top of the page",
         "topSettings": "Customize the top…",
         "more": "More",
@@ -2654,7 +2654,7 @@
         "folderFrom": "From",
         "navidromeText": "Whole albums, or every song in your Navidrome / OpenSubsonic. Already added songs are skipped.",
         "newestAlbums": "Newest albums",
-        "moreInQueue": "+{{count}} more",
+        "moreInQueue": "and {{count}} more",
         "clearQueue": "Empty the queue",
         "upNext": "Up next",
         "choose": "Choose music",

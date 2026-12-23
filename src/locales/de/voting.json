@@ -115,7 +115,7 @@
             "intro": "For FDCs that only happened elsewhere, like the Steam group chat. It only goes into the archive; nothing is posted on Discord.",
             "day": "Ended on",
             "time": "at (Berlin time)",
-            "count": "Optional",
+            "count": "Options",
             "question": "Question (optional)",
             "endsAt": "Archived as the FDC of {{date}}.",
             "votes": "Votes",

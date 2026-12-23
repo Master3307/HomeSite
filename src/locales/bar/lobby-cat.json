@@ -651,16 +651,16 @@
     },
     "idle": {
         "talk": [
-            "Psst. The lobby code right below me is always the newest one.",
-            "Did you know? You can submit a lobby code right here.",
+            "This site has a lot of rooms. I've napped in all of them.",
             "I'm not asleep. I'm just… resting my eyes.",
+            "Every page here belongs to me. Other people only do the typing.",
             "In Bongo Cat I tap along to every key you press. Here I just watch.",
             "If you see Cultbot, tell it I said hi.",
             "I counted the stars in the background. There are a lot.",
-            "My ears are doing that thing again. They do it when I'm happy.",
             "Fun fact: cats sleep up to 16 hours a day. I'm working on it.",
             "Fun fact: a group of cats is called a clowder. A group of us is called a cult.",
             "I've been thinking about fish. That's all. Just fish.",
+            "I sharpened my claws on the footer. Don't tell anyone.",
             "Sometimes I wonder what's on the other pages of this site. Probably no cats.",
             "I checked behind every button. No mice. One loose semicolon.",
             "You can drag me, you know. I'm very portable. And very pretty from every side.",
@@ -1379,7 +1379,7 @@
             ],
             "options": {
                 "ears": "Behind the ears",
-                "chin": "Under the cat",
+                "chin": "Under the chin",
                 "back": "Along the back",
                 "belly": "The belly"
             },

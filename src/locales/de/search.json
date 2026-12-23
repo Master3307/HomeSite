@@ -7,7 +7,7 @@
     "loadError": "Der Suchindex konnte nicht geladen werden.",
     "noResults": "Nichts gefunden für „{{query}}“.",
     "pages": "Seiten",
-    "profiles": "Profile",
+    "profiles": "Profiles",
     "placeholderBadge": "Vorschau",
     "alsoAt": "auch unter {{paths}}",
     "results_one": "{{count}} Ergebnis",

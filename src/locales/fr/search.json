@@ -13,7 +13,7 @@
     "loadError": "The search index could not be loaded.",
     "discord": "Discord",
     "clear": "Clear search",
-    "profiles": "Profile",
+    "profiles": "Profiles",
     "onlyYou": "only you",
     "placeholderBadge": "Preview",
     "latexAlias": "You typed {{alias}}: this is the real command",

@@ -63,7 +63,7 @@
         "mergeBoth": "Merge both",
         "envTitle": ".env ({{count}} different)",
         "envNote": "Comments are ignored. Values that only exist here are always kept.",
-        "current": "Currency",
+        "current": "Current",
         "backup": "Backup",
         "notSet": "nicht gesetzt",
         "safeNote": "Nothing is lost: everything that would be replaced goes into a safety backup on the server first (the last 5 are kept).",
@@ -97,7 +97,7 @@
         "important": "important",
         "recommended": "Empfohlen",
         "optional": "optional",
-        "unknown": "Custom"
+        "unknown": "custom"
     },
     "title": "Backup & restore",
     "back": "Back to the cult",
@@ -109,7 +109,7 @@
         "fdc": "FDC polls",
         "recycling": "Recycling bin",
         "avatars": "Avatars",
-        "logs": "Log",
+        "logs": "Logs",
         "bongo": "Bongo Cat assets",
         "data": "Bot data",
         "env": ".env",

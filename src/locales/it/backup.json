@@ -1,6 +1,6 @@
 {
     "import": {
-        "backup": "Back",
+        "backup": "Backup",
         "userStatus": {
             "new": "new",
             "merge": "merges",
@@ -51,7 +51,7 @@
         "restart": "Riavvia il bot e l'API dell'account in modo che carichino i dati importati.",
         "mergeTitle": "Unisci",
         "check": "Verifica il backup",
-        "current": "Currency",
+        "current": "Current",
         "intro": "Verificare un backup non cambia nulla. Si vede esattamente cosa succederebbe per primo e, prima che venga applicata qualsiasi modifica, viene salvato un backup di sicurezza di tutto il sistema.",
         "identical": "{{count}} identici (niente da fare)",
         "safeNote": "Nothing is lost: everything that would be replaced goes into a safety backup on the server first (the last 5 are kept).",
@@ -97,10 +97,10 @@
         "recycling": "Recycling bin",
         "bongo": "Bongo Cat assets",
         "other": "Other files",
-        "accounts": "Accents",
+        "accounts": "Accounts",
         "fdc": "FDC polls",
         "env": ".env",
-        "logs": "Log",
+        "logs": "Logs",
         "avatars": "Avatars",
         "data": "Bot data"
     },
@@ -116,7 +116,7 @@
     "intro": "Everything the site and the bots store, in one safe file. Only the admin account can use this page.",
     "adminOnly": "Only the admin account (log in with the admin code) can use backups.",
     "importance": {
-        "unknown": "Custom",
+        "unknown": "custom",
         "optional": "optional",
         "recommended": "recommended",
         "important": "important",

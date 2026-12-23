@@ -43,7 +43,7 @@
     "activeLabel": "Active",
     "lobbyCodeLabel": "Lobby code",
     "loadingPlaceholder": "Caricamento…",
-    "petCatLabel": "Pet the cat",
+    "petCatLabel": "Pet {{name}}",
     "updatedAtLabel": "Updated",
     "noActiveLobbyPlaceholder": "No active lobby",
     "updatedByLabel": "Updated by",
