@@ -216,10 +216,6 @@ body::before {
   color: color-mix(in oklab, #fbfdff, #e9f1fb calc(var(--theme-progress, 1) * 100%));
   pointer-events: none;
 }
-.snow-pile--page {
-  /* Its own piece of a page change, fading and rising with the cards it lies on (its name: lib/snowPile.js). */
-  view-transition-class: snow;
-}
 .snow-pile--window {
   position: fixed;
   top: auto;
@@ -1643,51 +1639,6 @@ legend,
 .login-wrap--pending {
   visibility: hidden;
   pointer-events: none;
-}
-
-/*
- * Page changes (App.jsx, React's <ViewTransition>): the old page fades out,
- * the new one fades in while rising a few pixels. Everything else (the fixed
- * bars, the background) stays still. Short, so it never feels slow; none with
- * fewer / no animations.
- */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-}
-::view-transition-old(.page-out),
-::view-transition-old(.snow) {
-  animation: page-out 140ms ease-in both;
-}
-::view-transition-new(.page-in),
-::view-transition-new(.snow) {
-  animation: page-in 240ms cubic-bezier(0.2, 0.7, 0.2, 1) 40ms both;
-}
-@keyframes page-out {
-  to {
-    opacity: 0;
-  }
-}
-@keyframes page-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none !important;
-  }
-}
-:root.motion-reduce::view-transition-group(*),
-:root.motion-reduce::view-transition-old(*),
-:root.motion-reduce::view-transition-new(*),
-:root.motion-none::view-transition-group(*),
-:root.motion-none::view-transition-old(*),
-:root.motion-none::view-transition-new(*) {
-  animation: none !important;
 }
 
 /* Settings → Animations (lib/prefs.js): fewer, or all of them even when the device asks for less. */

@@ -1,4 +1,4 @@
-import { lazy, Suspense, ViewTransition } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Navigate, Routes, Route, useLocation, useParams } from 'react-router'
 import Home from './pages/Home.jsx'
 import Error from './pages/Error.jsx'
@@ -27,13 +27,20 @@ function MovedPrivacy() {
  * Pages other than the home and error page load on demand, which keeps the
  * main bundle small (Leaflet + the maps UI in particular are big). Each one
  * can be fetched ahead of time: preloadPage(path) runs when a link to it is
- * hovered, focused or touched (Root.jsx), so most clicks find it ready.
+ * hovered, focused or touched (Root.jsx), so most clicks find it ready. A
+ * ready one is drawn straight away: lazy() would first show the placeholder,
+ * which React then keeps for at least 300 ms.
  */
 const PAGES = []
 function page(pattern, load) {
-  const Component = lazy(load)
-  PAGES.push([pattern, load])
-  return Component
+  let Ready = null
+  const fetchPage = () => load().then((module) => ((Ready = module.default), module))
+  const Later = lazy(fetchPage)
+  PAGES.push([pattern, fetchPage])
+  return function Page() {
+    const [Component] = useState(() => Ready ?? Later)
+    return <Component />
+  }
 }
 const Card = page(/^\/card$/, () => import('./pages/Card.jsx'))
 const About = page(/^\/about$/, () => import('./pages/About.jsx'))
@@ -67,10 +74,12 @@ export function preloadPage(pathname) {
 }
 
 /*
- * Which page an address is, for the page transition: a new page fades in,
- * the old one out (main.css, ::view-transition-*). Addresses inside one page
- * (the hub's tabs, a member profile's own sub-addresses) count as the same
- * page, so they don't remount or animate.
+ * Which page an address is. Addresses inside one page (the hub's tabs, a
+ * member profile's own sub-addresses) count as the same page, so they don't
+ * remount. A new page is simply there: fading it in (a view transition) took
+ * 0.4 s on every device, in which nothing could be clicked. The key is on the
+ * Suspense, so a page still loading shows its ring at once; without it the old
+ * page would stay and the click seem to do nothing.
  */
 function pageKey(pathname) {
   if (pathname.startsWith('/hub')) return '/hub'
@@ -82,47 +91,45 @@ function pageKey(pathname) {
 export default function App() {
   const location = useLocation()
   return (
-    <Suspense fallback={<PageLoading />}>
-      <ViewTransition key={pageKey(location.pathname)} enter="page-in" exit="page-out" default="none">
-        <Routes location={location}>
-          <Route path="/" element={<Home />} />
-          <Route path="/home" element={<Home />} />
-          <Route path="/heim" element={<Home />} />
-          <Route path="/card" element={<Card />} />
-          <Route path="/error" element={<Error />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/license" element={<License />} />
-          <Route path="/dash" element={<Dash />} />
-          <Route path="/filter" element={<Filer />} />
-          <Route path="/collect" element={<Collect />} />
-          <Route path="/cult" element={<Cult />} />
-          <Route path="/cult/profile" element={<CultProfile />} />
-          <Route path="/cult/user/:key" element={<CultUser />} />
-          <Route path="/cult/:handle" element={<CultUser />} />
-          <Route path="/search" element={<MasterSearch />} />
-          <Route path="/settings" element={<Settings />} />
-          <Route path="/settings/:tab" element={<Settings />} />
-          <Route path="/cult/settings" element={<MovedSettings />} />
-          <Route path="/cult/members" element={<CultMembers />} />
-          <Route path="/cult/stats" element={<CultStats />} />
-          <Route path="/privacy" element={<Privacy />} />
-          <Route path="/cult/privacy" element={<MovedPrivacy />} />
-          <Route path="/cult/moderation" element={<CultModeration />} />
-          <Route path="/cult/notifications" element={<CultNotifications />} />
-          <Route path="/cult/birthdays" element={<CultBirthdays />} />
-          <Route path="/maps" element={<Maps />} />
-          <Route path="/activity" element={<Activity />} />
-          <Route path="/hub" element={<Hub />} />
-          <Route path="/hub/:tab" element={<Hub />} />
-          <Route path="/hub/:tab/:section" element={<Hub />} />
-          {/* The old admin page lives in the hub's settings now (sections in the address). */}
-          <Route path="/admin-settings" element={<OldSettings />} />
-          <Route path="/admin-settings/:section" element={<OldSettings />} />
-          <Route path="/backup" element={<Navigate to="/hub/settings/backup" replace />} />
-          <Route path="*" element={<Error forcedCode={404} />} />
+    <Suspense key={pageKey(location.pathname)} fallback={<PageLoading />}>
+      <Routes location={location}>
+        <Route path="/" element={<Home />} />
+        <Route path="/home" element={<Home />} />
+        <Route path="/heim" element={<Home />} />
+        <Route path="/card" element={<Card />} />
+        <Route path="/error" element={<Error />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/license" element={<License />} />
+        <Route path="/dash" element={<Dash />} />
+        <Route path="/filter" element={<Filer />} />
+        <Route path="/collect" element={<Collect />} />
+        <Route path="/cult" element={<Cult />} />
+        <Route path="/cult/profile" element={<CultProfile />} />
+        <Route path="/cult/user/:key" element={<CultUser />} />
+        <Route path="/cult/:handle" element={<CultUser />} />
+        <Route path="/search" element={<MasterSearch />} />
+        <Route path="/settings" element={<Settings />} />
+        <Route path="/settings/:tab" element={<Settings />} />
+        <Route path="/cult/settings" element={<MovedSettings />} />
+        <Route path="/cult/members" element={<CultMembers />} />
+        <Route path="/cult/stats" element={<CultStats />} />
+        <Route path="/privacy" element={<Privacy />} />
+        <Route path="/cult/privacy" element={<MovedPrivacy />} />
+        <Route path="/cult/moderation" element={<CultModeration />} />
+        <Route path="/cult/notifications" element={<CultNotifications />} />
+        <Route path="/cult/birthdays" element={<CultBirthdays />} />
+        <Route path="/maps" element={<Maps />} />
+        <Route path="/activity" element={<Activity />} />
+        <Route path="/hub" element={<Hub />} />
+        <Route path="/hub/:tab" element={<Hub />} />
+        <Route path="/hub/:tab/:section" element={<Hub />} />
+        {/* The old admin page lives in the hub's settings now (sections in the address). */}
+        <Route path="/admin-settings" element={<OldSettings />} />
+        <Route path="/admin-settings/:section" element={<OldSettings />} />
+        <Route path="/backup" element={<Navigate to="/hub/settings/backup" replace />} />
+        <Route path="*" element={<Error forcedCode={404} />} />
 
-        </Routes>
-      </ViewTransition>
+      </Routes>
     </Suspense>
   )
 }

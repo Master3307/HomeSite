@@ -14,8 +14,7 @@ import { findPerches, perchBox, perchKey, perchOf } from './catPerch.js'
  *
  * Slow devices: the page is only measured when something on it changed, never in
  * every frame. A new page's snow is drawn before that page is first painted
- * (a MutationObserver runs right after React's changes), and it fades along
- * with it (main.css, `.snow` in the page transition).
+ * (a MutationObserver runs right after React's changes).
  */
 
 const CELL = 4 // px a column is wide
@@ -294,7 +293,6 @@ export function pileUp(pace = 1) {
     const now = performance.now()
     // Before it's painted for the first time: another page, and what's added to it, as long as looking stays a small part of the time.
     if ([...drifts.keys()].some((element) => element && !element.isConnected) || window.location.pathname !== path) {
-      if (window.location.pathname !== path) page.style.viewTransitionName = `snow-${(turn += 1)}`
       scan()
     } else if (now - scanned > cost * 15 || ![...drifts.values()].some(({ kind }) => kind === 'card')) scan()
     else scanSoon()
@@ -341,7 +339,7 @@ export function pileUp(pace = 1) {
     })
     draw(snow)
   }
-  let [looked, nested, turn] = [-Infinity, [], 0]
+  let [looked, nested] = [-Infinity, []]
 
   const onScroll = () => {
     clearTimeout(resting)
@@ -352,7 +350,6 @@ export function pileUp(pace = 1) {
   const onRelease = () => {
     if (until > performance.now()) until = performance.now() + 600
   }
-  page.style.viewTransitionName = 'snow-0'
   changes.observe(document.getElementById('root'), { childList: true, subtree: true })
   sizes.observe(document.body)
   window.addEventListener('scroll', onScroll, { passive: true })
