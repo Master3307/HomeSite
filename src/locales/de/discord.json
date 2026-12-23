@@ -5,19 +5,26 @@
         "loading": "Lade…",
         "failed": "Fehler beim laden des Profils",
         "unavailable": "Discord Profil nicht verfügbar:",
-        "streak": "Streak"
+        "streak": "Streak",
+        "on": {
+            "desktop": "Online on the computer",
+            "mobile": "Online on the phone",
+            "web": "Online in the browser"
+        },
+        "owner": "Server owner",
+        "boosting": "Boosting since {{date}}"
     },
     "widget": {
         "label": "Mein Discord-Server",
         "fallbackName": "Kult der schwarzen Katzen",
         "online": "online",
-        "members": "Mitglieder",
+        "members": "members",
         "boosts": "boosts",
         "onlineNow": "Online now",
         "inVoice": "In voice",
-        "more": "{{count}} Stunde",
+        "more": "+{{count}} more",
         "unavailable": "Live server info is unavailable right now.",
         "join": "Join the server",
-        "totalMembers": "Mitglieder"
+        "totalMembers": "Members"
     }
 }

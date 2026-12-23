@@ -5,7 +5,14 @@
         "listening": "Ascoltando musica",
         "playing": "Giocando ad un gioco",
         "unavailable": "Profilo discord non disponibile:",
-        "failed": "Impossibile caricare il profilo"
+        "failed": "Impossibile caricare il profilo",
+        "on": {
+            "desktop": "Online on the computer",
+            "mobile": "Online on the phone",
+            "web": "Online in the browser"
+        },
+        "owner": "Server owner",
+        "boosting": "Boosting since {{date}}"
     },
     "widget": {
         "label": "Server Discord",

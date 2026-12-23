@@ -5,7 +5,14 @@
         "loading": "Lad grad…",
         "failed": "Fehler beim Lada vom Profil",
         "unavailable": "Discord-Profil net verfügbar:",
-        "streak": "Streak"
+        "streak": "Streak",
+        "on": {
+            "desktop": "Online on the computer",
+            "mobile": "Online on the phone",
+            "web": "Online in the browser"
+        },
+        "owner": "Server owner",
+        "boosting": "Boosting since {{date}}"
     },
     "widget": {
         "boosts": "boosts",
@@ -15,7 +22,7 @@
         "fallbackName": "Kult vo de schwarze Katzen 🧹",
         "online": "online",
         "members": "members",
-        "more": "{{count}} Stimm",
+        "more": "+{{count}} more",
         "unavailable": "Live server info is unavailable right now.",
         "join": "Join the server",
         "totalMembers": "Members"

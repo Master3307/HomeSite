@@ -5,7 +5,14 @@
         "listening": "Klausās mūziku",
         "playing": "Spēlē spēli",
         "unavailable": "Discord profils nav pieejams:",
-        "failed": "Neizdevās ielādēt profilu"
+        "failed": "Neizdevās ielādēt profilu",
+        "on": {
+            "desktop": "Online on the computer",
+            "mobile": "Online on the phone",
+            "web": "Online in the browser"
+        },
+        "owner": "Server owner",
+        "boosting": "Boosting since {{date}}"
     },
     "widget": {
         "label": "Discord server",

@@ -5,7 +5,14 @@
         "loading": "Lädt…",
         "failed": "Profil hod ned glodn werdn kenna",
         "unavailable": "Discord Profil ned verfügbar:",
-        "streak": "Streak"
+        "streak": "Streak",
+        "on": {
+            "desktop": "Online on the computer",
+            "mobile": "Online on the phone",
+            "web": "Online in the browser"
+        },
+        "owner": "Server owner",
+        "boosting": "Boosting since {{date}}"
     },
     "widget": {
         "label": "Discord server",
