@@ -24,7 +24,7 @@ const { httpError } = require("./http.cjs");
  *   GET  /mod/users?q=                      search accounts
  *   GET  /mod/users/:key                    one account: limits, bans, history
  *   POST /mod/users/:key/actions  { action, reason, days }
- *        warn | limit | unlimit | ban | unban | remove-avatar | remove-background | delete (owners only)
+ *        warn | limit | unlimit | ban | unban | remove-avatar | remove-background | remove-banner | delete (owners only)
  *   GET  /mod/log                           what the staff did
  *   POST /internal/mod/reports/:id          the bot's Resolve / Dismiss buttons (internal key)
  *
@@ -35,7 +35,8 @@ const { httpError } = require("./http.cjs");
  * (a birthday celebration moves). Settings → Notifications picks site / email / push per category.
  */
 
-const ACTIONS = new Set(["warn", "limit", "unlimit", "ban", "unban", "remove-avatar", "remove-background", "delete"]);
+const ACTIONS = new Set(["warn", "limit", "unlimit", "ban", "unban", "remove-avatar", "remove-background", "remove-banner", "delete"]);
+const REMOVED = { "remove-avatar": "bongo avatar", "remove-background": "profile picture background", "remove-banner": "profile banner" };
 const OWNER_ONLY = new Set(["delete"]);
 const STAFF_CACHE_MS = 2 * 60_000;
 const BONGO_DIR = path.join(__dirname, "avatars", "bongo");
@@ -414,19 +415,22 @@ function registerModeration(app, { requireStorage, getRequestSession, getDatabas
       if (action === "warn") message = { title: "A warning from the moderators", body: reason };
       if (action === "limit") message = { title: `Your account is limited for ${days} day${days === 1 ? "" : "s"}`, body: `Until then you can't change your profile, bongo avatar or name, and can't send reports.\nReason: ${reason}` };
       if (action === "unlimit") message = { title: "Your account isn't limited any more", body: reason || "" };
-      if (action === "remove-avatar" || action === "remove-background") {
+      if (REMOVED[action]) {
         const profile = JSON.parse(user.profile_json || "{}");
         if (action === "remove-avatar") {
           delete profile.bongo;
           delete profile.bongoAt;
           await fs.rm(path.join(BONGO_DIR, `${user.id}.png`), { force: true });
+        } else if (action === "remove-banner") {
+          delete profile.banner;
+          for (const type of ["gif", "webp"]) await fs.rm(path.join(BONGO_DIR, `${user.id}-banner.${type}`), { force: true });
         } else {
           delete profile.background;
           for (const type of ["gif", "webp"]) await fs.rm(path.join(BONGO_DIR, `${user.id}-bg.${type}`), { force: true });
           if (profile.bongo?.background === "image") profile.bongo.background = "#202228";
         }
         db().prepare("UPDATE users SET profile_json = ?, updated_at = ? WHERE id = ?").run(JSON.stringify(profile), nowIso(), user.id);
-        message = { title: action === "remove-avatar" ? "Your bongo avatar was removed by the moderators" : "Your profile picture background was removed by the moderators", body: reason };
+        message = { title: `Your ${REMOVED[action]} was removed by the moderators`, body: reason };
       }
       if (action === "ban") {
         db().prepare("DELETE FROM sessions WHERE user_id = ?").run(user.id);

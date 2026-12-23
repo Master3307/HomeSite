@@ -13,7 +13,7 @@ import ModerationPanel from '/src/components/cult/ModerationPanel'
 import { loadStaff } from '/src/lib/moderation'
 import { Activity } from '/src/components/DiscordCard'
 import { DISCORD_LOGIN_URL } from '/src/lib/account'
-import { apiUrl, keyPath, loadProfile, saveNickname, updateProfile } from '/src/lib/members'
+import { apiUrl, keyPath, loadProfile, saveNickname, updateProfile, uploadPicture } from '/src/lib/members'
 import { useCatalog } from '/src/lib/bongo'
 import { useUrlParam } from '/src/lib/urlState'
 
@@ -118,6 +118,65 @@ function NicknameForm({ current, fallback, onSaved }) {
       {state.saved && <p className="members-ok">Changed on the server.</p>}
       {state.error && <p className="members-error">{state.error}</p>}
     </form>
+  )
+}
+
+/* The profile's own banner: a picture or GIF, and which part of it shows (dragging shows it at once, letting go saves it). */
+function BannerForm({ banner, onChange }) {
+  const { t } = useTranslation('members')
+  const [state, setState] = useState({})
+  const input = useRef(null)
+  async function run(work) {
+    setState({ busy: true })
+    try {
+      onChange(await work())
+      setState({})
+    } catch (reason) {
+      setState({ error: reason.message })
+    }
+  }
+  const move = () => run(async () => (await updateProfile({ banner: { y: banner.y } })).banner)
+  return (
+    <div className="member-edit__banner">
+      <p className="members-label">{t('banner.title')}</p>
+      <div className="member-edit__row">
+        <input
+          ref={input}
+          type="file"
+          accept="image/png,image/jpeg,image/webp,image/gif"
+          hidden
+          onChange={(event) => {
+            const [file] = event.target.files
+            event.target.value = ''
+            if (file) run(() => uploadPicture('banner', file))
+          }}
+        />
+        <button type="button" className="members-button" disabled={state.busy} onClick={() => input.current.click()}>
+          <span className="material-symbols-outlined" aria-hidden="true">
+            add_photo_alternate
+          </span>
+          {t(state.busy ? 'banner.busy' : banner ? 'banner.change' : 'banner.choose')}
+        </button>
+        {banner && (
+          <button type="button" className="members-button members-button--quiet" disabled={state.busy} onClick={() => run(async () => (await updateProfile({ banner: null })).banner)}>
+            {t('banner.remove')}
+          </button>
+        )}
+      </div>
+      {banner ? (
+        <label className="settings-row">
+          <span className="settings-row__label">{t('banner.position')}</span>
+          <input type="range" min="0" max="100" value={banner.y} onChange={(event) => onChange({ ...banner, y: Number(event.target.value) })} onPointerUp={move} onKeyUp={move} />
+        </label>
+      ) : (
+        <p className="members-hint">{t('banner.hint')}</p>
+      )}
+      {state.error && (
+        <p className="members-error" role="alert">
+          {state.error}
+        </p>
+      )}
+    </div>
   )
 }
 
@@ -232,14 +291,14 @@ export default function CultUser() {
   const pets = discord?.stats?.pets
   const displayName = member?.display_name ?? profile.displayName
   const status = presence?.status ?? 'offline'
-  // The Discord banner, else the bongo avatar's picture.
-  const banner = discord?.user?.banner ?? (profile.bongo.backgroundUrl ? apiUrl(profile.bongo.backgroundUrl) : null)
+  // Their own banner, else the Discord one, else the bongo avatar's picture.
+  const banner = (profile.banner && apiUrl(profile.banner.url)) ?? discord?.user?.banner ?? (profile.bongo.backgroundUrl ? apiUrl(profile.bongo.backgroundUrl) : null)
   const accent = discord?.user?.accent_color
 
   return (
     <CultShell title={displayName} wide>
       <article className="member-profile">
-        <header className="member-hero" style={{ '--banner': banner ? `url("${banner}")` : undefined, '--banner-tint': accent ?? undefined }}>
+        <header className="member-hero" style={{ '--banner': banner ? `url("${banner}")` : undefined, '--banner-y': profile.banner ? `${profile.banner.y}%` : undefined, '--banner-tint': accent ?? undefined }}>
           <div className="member-hero__banner" aria-hidden="true" />
           <div className="member-hero__body">
             <Avatar src={discord?.user?.avatar ?? apiUrl(profile.avatarUrl)} decoration={discord?.user?.avatar_decoration} status={status} />
@@ -331,6 +390,7 @@ export default function CultUser() {
                 }
               />
             )}
+            <BannerForm banner={profile.banner ?? null} onChange={(banner) => setState((current) => ({ profile: { ...current.profile, banner } }))} />
             <AboutForm about={profile.about} onSaved={(about) => setState((current) => ({ profile: { ...current.profile, about } }))} />
             <div className="member-edit__row">
               <button type="button" className="members-button" onClick={() => setEdit('avatar')} disabled={!catalog}>

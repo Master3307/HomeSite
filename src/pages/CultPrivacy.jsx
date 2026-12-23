@@ -100,7 +100,7 @@ export default function CultPrivacy() {
               app on Android, so they follow you to other devices.
             </li>
             <li>
-              <strong>Your profile:</strong> public or private, your bongo avatar, the picture or GIF you upload for it, and your saved looks.
+              <strong>Your profile:</strong> public or private, your bongo avatar, the pictures or GIFs you upload for it and as your profile's banner, and your saved looks.
             </li>
             <li>
               <strong>Your avatar,</strong> if you choose your own instead of the Discord one (Settings → Account): only the round part you picked, made
@@ -250,7 +250,7 @@ export default function CultPrivacy() {
           </p>
           <p>
             Reports wait for a moderator to look at them, on the site or in the server. Moderators can warn, limit (no profile changes for a while),
-            remove a bongo avatar or picture, ban someone from logging in, or (only the owners) delete an account. The person always gets told why.
+            remove a bongo avatar, picture or banner, ban someone from logging in, or (only the owners) delete an account. The person always gets told why.
           </p>
           <p>
             <strong>Reports and moderation records are kept,</strong> also when the person deletes their account. Otherwise someone could dodge a report,

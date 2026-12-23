@@ -24,9 +24,9 @@ export const loadProfile = (key) => call(`/members/profile/${encodeURIComponent(
 export const loadMembers = () => call('/members')
 export const loadOwners = () => call('/members/owners')
 export const updateProfile = (change) => call('/account/profile', { method: 'PATCH', body: change })
-/** A picture or GIF behind the bongo avatar (raw upload, the server checks and resizes it). */
-export async function uploadBackground(file) {
-  const response = await accountFetch('/account/profile/background', { method: 'PUT', headers: { 'Content-Type': file.type || 'application/octet-stream' }, body: file })
+/** A picture or GIF (raw upload, the server checks and resizes it): `background` behind the bongo avatar, or the profile's `banner`. */
+export async function uploadPicture(kind, file) {
+  const response = await accountFetch(`/account/profile/${kind}`, { method: 'PUT', headers: { 'Content-Type': file.type || 'application/octet-stream' }, body: file })
   const data = await response.json().catch(() => ({}))
   if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`)
   return data

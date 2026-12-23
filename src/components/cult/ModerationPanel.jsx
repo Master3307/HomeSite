@@ -15,6 +15,7 @@ const ACTIONS = [
   { id: 'limit', icon: 'block', label: 'Limit', reason: true, days: true, text: "No profile, avatar or name changes and no reports, for a while." },
   { id: 'remove-avatar', icon: 'hide_image', label: 'Remove bongo avatar', text: 'Deletes their bongo avatar picture.' },
   { id: 'remove-background', icon: 'image_not_supported', label: 'Remove background', text: 'Deletes the picture or GIF they uploaded.' },
+  { id: 'remove-banner', icon: 'image_not_supported', label: 'Remove banner', text: 'Deletes the picture or GIF they uploaded for the top of their profile.' },
   { id: 'ban', icon: 'gavel', label: 'Ban', reason: true, danger: true, text: "Logs them out; they can't log in any more (also not with a new account)." },
   { id: 'delete', icon: 'delete_forever', label: 'Delete account', reason: true, danger: true, owner: true, text: 'Deletes the account and all its data right away (the ban/warning history stays).' },
 ]

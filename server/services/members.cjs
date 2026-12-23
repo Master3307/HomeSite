@@ -21,9 +21,11 @@ const today = () => new Date().toISOString().slice(0, 10);
  *                                      private ones only for their owner
  *   GET    /members                    public profiles (logged-in members only)
  *   GET    /members/bongo/:id.png      a bongo avatar picture
- *   PATCH  /account/profile            { public?, bongo? (avatar spec), background?: null }
+ *   PATCH  /account/profile            { public?, bongo? (avatar spec), background?: null, banner?: null | { y } }
  *   PUT    /account/profile/background  an image or GIF (raw body) behind the bongo avatar
  *   GET    /members/bongo/:id.bg        that background
+ *   PUT    /account/profile/banner      an image or GIF for the top of the profile
+ *   GET    /members/bongo/:id.banner    that banner
  *   GET    /account/presets            the own bongo avatar presets
  *   PUT    /account/presets            { presets: [{ id, name, spec }] }
  *   PATCH  /account/email              { email | null }
@@ -44,6 +46,15 @@ const today = () => new Date().toISOString().slice(0, 10);
 const DB_DIR = path.join(__dirname, "db");
 const AVATAR_DIR = path.join(__dirname, "avatars");
 const BONGO_DIR = path.join(AVATAR_DIR, "bongo");
+/* Pictures people upload for their profile: `profile_json[kind]` = { type, at }, the file is <id>-<file>.<type> in BONGO_DIR. */
+const PICTURES = {
+  background: { file: "bg", resize: (animated) => [512, 512, { fit: "cover", position: animated ? "centre" : "attention" }] },
+  // Kept whole: which part shows is `y` (0 top to 100 bottom).
+  banner: { file: "banner", resize: (animated) => (animated ? [900, 900, { fit: "inside", withoutEnlargement: true }] : [1800, 1800, { fit: "inside", withoutEnlargement: true }]) },
+};
+const removePicture = async (userId, kind) => {
+  for (const type of ["gif", "webp"]) await fs.rm(path.join(BONGO_DIR, `${userId}-${PICTURES[kind].file}.${type}`), { force: true });
+};
 const MAX_PRESETS = 30;
 const MAX_TAPS_PER_REQUEST = 500;
 const MAX_PETS_PER_REQUEST = 200;
@@ -235,6 +246,11 @@ function registerMembers(app, { requireStorage, getRequestSession, getDatabase, 
     return { spec: profile.bongo ?? null, imageUrl: bongoUrl(user), backgroundUrl: backgroundUrl(user), backgroundType: profile.background?.type ?? null };
   };
 
+  const bannerOf = (user) => {
+    const { banner } = parseJson(user.profile_json, {});
+    return banner ? { url: `${apiOrigin()}/members/bongo/${user.id}.banner?v=${encodeURIComponent(banner.at ?? "")}`, y: banner.y ?? 50 } : null;
+  };
+
   /* Gender and hobbies (shown on the profile; "unsaid" shows nothing). */
   const aboutOf = (user) => {
     const profile = parseJson(user.profile_json, {});
@@ -290,6 +306,7 @@ function registerMembers(app, { requireStorage, getRequestSession, getDatabase, 
         isSelf,
         loggedIn: Boolean(viewer),
         bongo: bongoOf(user),
+        banner: bannerOf(user),
         about: aboutOf(user),
         // Day and month only (never the year): shown like on the birthday list.
         birthday: (() => {
@@ -439,52 +456,55 @@ function registerMembers(app, { requireStorage, getRequestSession, getDatabase, 
     return res.sendFile(path.join(BONGO_DIR, `${id}.png`), (error) => error && !res.headersSent && res.status(404).end());
   });
 
-  app.get("/members/bongo/:id.bg", readLimiter, requireStorage, async (req, res) => {
-    const id = String(req.params.id);
-    if (!UUID.test(id)) return res.status(404).end();
-    const user = database().prepare("SELECT id, profile_public, profile_visibility, discord_user_id, profile_json FROM users WHERE id = ?").get(id);
-    const background = user && parseJson(user.profile_json, {}).background;
-    if (!background || privacy.isHidden(user.discord_user_id)) return res.status(404).end();
-    if (!(await canView(user, getRequestSession(req)))) return res.status(403).end();
-    res.set({ "Cache-Control": visibilityOf(user) === "everyone" ? "public, max-age=300" : "private, no-store", "Content-Type": background.type === "gif" ? "image/gif" : "image/webp", "Cross-Origin-Resource-Policy": "cross-origin", "X-Content-Type-Options": "nosniff" });
-    return res.sendFile(path.join(BONGO_DIR, `${id}-bg.${background.type === "gif" ? "gif" : "webp"}`), (error) => error && !res.headersSent && res.status(404).end());
-  });
+  for (const [kind, { file, resize }] of Object.entries(PICTURES)) {
+    app.get(`/members/bongo/:id.${file}`, readLimiter, requireStorage, async (req, res) => {
+      const id = String(req.params.id);
+      if (!UUID.test(id)) return res.status(404).end();
+      const user = database().prepare("SELECT id, profile_public, profile_visibility, discord_user_id, profile_json FROM users WHERE id = ?").get(id);
+      const picture = user && parseJson(user.profile_json, {})[kind];
+      if (!picture || privacy.isHidden(user.discord_user_id)) return res.status(404).end();
+      if (!(await canView(user, getRequestSession(req)))) return res.status(403).end();
+      res.set({ "Cache-Control": visibilityOf(user) === "everyone" ? "public, max-age=300" : "private, no-store", "Content-Type": picture.type === "gif" ? "image/gif" : "image/webp", "Cross-Origin-Resource-Policy": "cross-origin", "X-Content-Type-Options": "nosniff" });
+      return res.sendFile(path.join(BONGO_DIR, `${id}-${file}.${picture.type === "gif" ? "gif" : "webp"}`), (error) => error && !res.headersSent && res.status(404).end());
+    });
 
-  /* An uploaded picture or GIF: checked and re-encoded (never stored as sent), 512 × 512. */
-  app.put(
-    "/account/profile/background",
-    writeLimiter,
-    requireStorage,
-    express.raw({ type: () => true, limit: "10mb" }),
-    route(async (req) => {
-      const session = requireSession(req);
-      requireNotLimited(session);
-      if (!Buffer.isBuffer(req.body) || !req.body.length) throw httpError(400, "Pick an image or GIF.");
-      const sharp = require("sharp");
-      let meta;
-      try {
-        meta = await sharp(req.body, { animated: true, limitInputPixels: 50_000_000 }).metadata();
-      } catch {
-        throw httpError(400, "That file isn't an image this site can read.");
-      }
-      if (!["png", "jpeg", "webp", "gif"].includes(meta.format)) throw httpError(400, "Use a PNG, JPEG, WebP or GIF.");
-      const animated = meta.format === "gif" && (meta.pages ?? 1) > 1;
-      if (animated && (meta.pages ?? 1) > 300) throw httpError(400, "That GIF has too many frames (300 at most).");
-      const image = sharp(req.body, { animated, limitInputPixels: 50_000_000 }).rotate().resize(512, 512, { fit: "cover", position: "attention" });
-      const type = animated ? "gif" : "webp";
-      const buffer = animated ? await image.gif({ effort: 7 }).toBuffer() : await image.webp({ quality: 88 }).toBuffer();
-      if (buffer.length > 12 * 1024 * 1024) throw httpError(400, "That GIF is too big after resizing. Try a shorter one.");
-      await fs.mkdir(BONGO_DIR, { recursive: true });
-      for (const old of ["gif", "webp"]) await fs.rm(path.join(BONGO_DIR, `${session.user_id}-bg.${old}`), { force: true });
-      await fs.writeFile(path.join(BONGO_DIR, `${session.user_id}-bg.${type}`), buffer);
-      const user = database().prepare("SELECT * FROM users WHERE id = ?").get(session.user_id);
-      const profile = parseJson(user.profile_json, {});
-      profile.background = { type, at: nowIso() };
-      database().prepare("UPDATE users SET profile_json = ?, updated_at = ? WHERE id = ?").run(JSON.stringify(profile), nowIso(), user.id);
-      log({ level: "detail", action: "profile-background", actor: actorOf(session), summary: "uploaded a profile background" });
-      return bongoOf(database().prepare("SELECT * FROM users WHERE id = ?").get(user.id));
-    }),
-  );
+    /* An uploaded picture or GIF: checked and re-encoded (never stored as sent). */
+    app.put(
+      `/account/profile/${kind}`,
+      writeLimiter,
+      requireStorage,
+      express.raw({ type: () => true, limit: "10mb" }),
+      route(async (req) => {
+        const session = requireSession(req);
+        requireNotLimited(session);
+        if (!Buffer.isBuffer(req.body) || !req.body.length) throw httpError(400, "Pick an image or GIF.");
+        const sharp = require("sharp");
+        let meta;
+        try {
+          meta = await sharp(req.body, { animated: true, limitInputPixels: 50_000_000 }).metadata();
+        } catch {
+          throw httpError(400, "That file isn't an image this site can read.");
+        }
+        if (!["png", "jpeg", "webp", "gif"].includes(meta.format)) throw httpError(400, "Use a PNG, JPEG, WebP or GIF.");
+        const animated = meta.format === "gif" && (meta.pages ?? 1) > 1;
+        if (animated && (meta.pages ?? 1) > 300) throw httpError(400, "That GIF has too many frames (300 at most).");
+        const image = sharp(req.body, { animated, limitInputPixels: 50_000_000 }).rotate().resize(...resize(animated));
+        const type = animated ? "gif" : "webp";
+        const buffer = animated ? await image.gif({ effort: 7 }).toBuffer() : await image.webp({ quality: 88 }).toBuffer();
+        if (buffer.length > 12 * 1024 * 1024) throw httpError(400, "That GIF is too big after resizing. Try a shorter one.");
+        await fs.mkdir(BONGO_DIR, { recursive: true });
+        await removePicture(session.user_id, kind);
+        await fs.writeFile(path.join(BONGO_DIR, `${session.user_id}-${file}.${type}`), buffer);
+        const user = database().prepare("SELECT * FROM users WHERE id = ?").get(session.user_id);
+        const profile = parseJson(user.profile_json, {});
+        profile[kind] = { type, at: nowIso() };
+        database().prepare("UPDATE users SET profile_json = ?, updated_at = ? WHERE id = ?").run(JSON.stringify(profile), nowIso(), user.id);
+        log({ level: "detail", action: `profile-${kind}`, actor: actorOf(session), summary: `uploaded a profile ${kind}` });
+        const updated = database().prepare("SELECT * FROM users WHERE id = ?").get(user.id);
+        return kind === "banner" ? bannerOf(updated) : bongoOf(updated);
+      }),
+    );
+  }
 
   /* ----- the own profile ----- */
 
@@ -496,7 +516,7 @@ function registerMembers(app, { requireStorage, getRequestSession, getDatabase, 
     route(async (req) => {
       const session = requireSession(req);
       const body = req.body ?? {};
-      if (body.bongo !== undefined || body.background !== undefined) requireNotLimited(session);
+      if (body.bongo !== undefined || body.background !== undefined || body.banner !== undefined) requireNotLimited(session);
       const user = database().prepare("SELECT * FROM users WHERE id = ?").get(session.user_id);
       const profile = parseJson(user.profile_json, {});
       // `visibility`: everyone | members | private (`public` true/false: older clients).
@@ -515,9 +535,16 @@ function registerMembers(app, { requireStorage, getRequestSession, getDatabase, 
         if (body.hobbies !== undefined) profile.hobbies = cleanHobbies(body.hobbies);
         database().prepare("UPDATE users SET profile_json = ?, updated_at = ? WHERE id = ?").run(JSON.stringify(profile), nowIso(), user.id);
       }
-      if (body.background === null && profile.background) {
-        for (const old of ["gif", "webp"]) await fs.rm(path.join(BONGO_DIR, `${user.id}-bg.${old}`), { force: true });
-        delete profile.background;
+      const removed = Object.keys(PICTURES).filter((kind) => body[kind] === null && profile[kind]);
+      const y = Number(body.banner?.y);
+      const moved = Boolean(body.banner && profile.banner);
+      if (moved && !(y >= 0 && y <= 100)) throw httpError(400, "Invalid position.");
+      if (removed.length || moved) {
+        for (const kind of removed) {
+          await removePicture(user.id, kind);
+          delete profile[kind];
+        }
+        if (moved) profile.banner.y = Math.round(y);
         database().prepare("UPDATE users SET profile_json = ?, updated_at = ? WHERE id = ?").run(JSON.stringify(profile), nowIso(), user.id);
       }
       if (body.bongo !== undefined) {
@@ -539,7 +566,7 @@ function registerMembers(app, { requireStorage, getRequestSession, getDatabase, 
         database().prepare("UPDATE users SET profile_json = ?, updated_at = ? WHERE id = ?").run(JSON.stringify(profile), nowIso(), user.id);
       }
       const updated = database().prepare("SELECT * FROM users WHERE id = ?").get(user.id);
-      return { public: visibilityOf(updated) === "everyone", visibility: visibilityOf(updated), bongo: bongoOf(updated), about: aboutOf(updated) };
+      return { public: visibilityOf(updated) === "everyone", visibility: visibilityOf(updated), bongo: bongoOf(updated), banner: bannerOf(updated), about: aboutOf(updated) };
     }),
   );
 
@@ -715,7 +742,7 @@ function registerMembers(app, { requireStorage, getRequestSession, getDatabase, 
       await fs.rm(path.join(DB_DIR, "music", folder), { recursive: true, force: true });
       await fs.rm(path.join(DB_DIR, "user-files", folder), { recursive: true, force: true });
     }
-    for (const old of ["gif", "webp"]) await fs.rm(path.join(BONGO_DIR, `${user.id}-bg.${old}`), { force: true });
+    for (const kind of Object.keys(PICTURES)) await removePicture(user.id, kind);
     // Their birthday dress code picture (the birthday itself is the bot's, removed by /privacy/forget).
     for (const old of ["png", "gif"]) await fs.rm(path.join(DB_DIR, "birthday-dress", `${discordId}.${old}`), { force: true });
     // Their suggested cat designs (FDC migration).

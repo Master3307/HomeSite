@@ -1,4 +1,13 @@
 {
+    "banner": {
+        "title": "Banner",
+        "choose": "Choose a picture",
+        "change": "Change picture",
+        "busy": "Saving…",
+        "remove": "Remove",
+        "position": "Position",
+        "hint": "A picture or GIF across the top of your profile, 10 MB at most. Wide ones fit best. Without one, your Discord banner shows."
+    },
     "about": {
         "title": "About me",
         "hobbiesLabel": "Hobbies",

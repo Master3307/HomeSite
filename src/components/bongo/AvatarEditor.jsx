@@ -8,7 +8,7 @@ import { ItemIcon, Spinner } from './BongoRender'
 import { textureUrl } from '/src/lib/bongo'
 import { useImagesReady } from '/src/lib/bongoImages'
 import { useBongoTheme } from '/src/lib/bongoTheme'
-import { apiUrl, loadPresets, savePresets, updateProfile, uploadBackground } from '/src/lib/members'
+import { apiUrl, loadPresets, savePresets, updateProfile, uploadPicture } from '/src/lib/members'
 import '/src/styles/bongo.css'
 
 /*
@@ -392,7 +392,7 @@ export default function AvatarEditor({ catalog, initial, background: initialBack
     setUploading(true)
     setError(null)
     try {
-      const bongo = await uploadBackground(file)
+      const bongo = await uploadPicture('background', file)
       setBackgroundUrl(apiUrl(bongo.backgroundUrl))
       setSpec((current) => ({ ...current, background: 'image' }))
     } catch (reason) {

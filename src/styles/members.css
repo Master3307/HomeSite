@@ -402,7 +402,7 @@
 .member-hero__banner {
   height: 190px;
   background:
-    var(--banner, none) center / cover no-repeat,
+    var(--banner, none) center var(--banner-y, center) / cover no-repeat,
     radial-gradient(circle at 20% 0%, color-mix(in srgb, var(--banner-tint, var(--accent)) 55%, transparent), transparent 60%),
     linear-gradient(135deg, color-mix(in srgb, var(--banner-tint, var(--accent)) 70%, black), color-mix(in srgb, var(--banner-tint, var(--accent)) 25%, var(--bg-secondary)));
 }
@@ -565,6 +565,10 @@
 }
 .member-edit h2 {
   margin: 0;
+}
+.member-edit__banner {
+  display: grid;
+  gap: 8px;
 }
 .member-edit__row {
   display: flex;
