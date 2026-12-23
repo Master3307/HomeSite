@@ -101,6 +101,8 @@ export const i18nReady = i18n
     resources,
     // English is in `resources`, the others come from chunkBackend.
     partialBundledLanguages: true,
+    // Weblate writes "" for texts and plural forms nobody translated yet: show English, not a blank.
+    returnEmptyString: false,
     react: { useSuspense: false },
     interpolation: {
       escapeValue: false,
