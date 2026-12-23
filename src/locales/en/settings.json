@@ -26,6 +26,23 @@
         "loudSounds": "Loud sounds",
         "loudSoundsText": "Sudden loud sounds, like the explosion when you divide by zero in the dash's calculator. Off: they play silently."
     },
+    "winter": {
+        "title": "Winter",
+        "text": "Snow on every page, and Christmas in the cult.",
+        "snow": "Snowfall",
+        "snowAuto": "In winter",
+        "snowOn": "Always",
+        "snowOff": "Never",
+        "amount": "Density",
+        "speed": "Speed",
+        "size": "Flake size",
+        "opacity": "Opacity",
+        "settle": "Snow builds up",
+        "settleText": "Very slowly, on the cards and at the bottom of the window. Reloading the page clears it.",
+        "calm": "It doesn't snow while animations are set to \"Fewer\" or \"None\".",
+        "christmas": "Christmas decorations",
+        "christmasText": "In December: the tree and the Advent candles, the cat's Christmas clothes and the Santa logo."
+    },
     "time": {
         "title": "Language & time",
         "language": "Language",

@@ -9,8 +9,7 @@
 import { APPROACH, DEPARTURE, FULL, HOLD, IN, OUT, SWING, along, balloonOver, cloud, coming, dust, face, flight, frames, helicopter, hop, isCalm, land, leaving, letGo, node, outOfSight, smooth, spin, touchDown } from './catMoves.js'
 import { art, hasArt, loadArt, loadPoof, poof } from './catProps.js'
 import { HOMEWARD, LEAVING } from './catTrips.js'
-import { isSnowy } from './snowCat.js'
-import { seasonFor } from '../../shared/seasons.mjs'
+import { isWinter, seasonFor } from '../../shared/seasons.mjs'
 
 const WEIGHTS = { poof: 2, drop: 2, peek: 2, roll: 2, vine: 1, hops: 2, skid: 2, long: 2, coin: 2, levelup: 2, modem: 2, balloon: 2, box: 2, zombie: 2, helicopter: 2, jetpack: 2, climb: 2, sled: 3, pumpkin: 5 }
 export const ENTRANCES = Object.keys(WEIGHTS)
@@ -21,7 +20,7 @@ export function pickEntrance(last, random = Math.random, without = []) {
   return pool[Math.floor(random() * pool.length)]
 }
 /** What it can't do today: a sled needs winter, a pumpkin Halloween. */
-export const notNow = (date = new Date()) => [!isSnowy(date) && 'sled', seasonFor(date) !== 'halloween' && 'pumpkin'].filter(Boolean)
+export const notNow = (date = new Date()) => [!isWinter(date) && 'sled', seasonFor(date) !== 'halloween' && 'pumpkin'].filter(Boolean)
 
 const PURPLE = 'brightness(0.47) sepia(1) saturate(2.3) hue-rotate(228deg)'
 

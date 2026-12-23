@@ -14,6 +14,7 @@ import ThemeSwitch from './components/ThemeSwitch.jsx'
 import { useAccountSettings } from './lib/accountSettings.jsx'
 import Login from './components/Login'
 import LanguageSwitch from './components/LanguageSwitch.jsx'
+import Snowfall from './components/Snowfall.jsx'
 import CustomCss from './components/CustomCss.jsx'
 import { SearchHighlight } from './components/Search.jsx'
 import { installBongoTap } from './lib/bongo'
@@ -121,6 +122,7 @@ export default function Root() {
   return (
     <div ref={rootRef}>
       <CustomCss />
+      <Snowfall />
       <SearchHighlight />
       <ScrollManager />
       <App />

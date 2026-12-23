@@ -4,10 +4,10 @@ import test from 'node:test'
 import { quietTime } from '../src/lib/catAway.js'
 import { isFireworksNight, mischiefGap, mischiefOf, scatter } from '../src/lib/catEffects.js'
 import { moodFor } from '../src/lib/lobbyCatBrain/moods.js'
-import { isSnowy } from '../src/lib/snowCat.js'
+import { isWinter } from '../shared/seasons.mjs'
 
 test('snow only falls in winter, and not before someone was away for a while', () => {
-  assert.deepEqual([...Array(12).keys()].filter((month) => isSnowy(new Date(2026, month, 15))), [0, 1, 11])
+  assert.deepEqual([...Array(12).keys()].filter((month) => isWinter(new Date(2026, month, 15))), [0, 1, 11])
   assert.equal(quietTime(() => 0), 90_000)
   assert.ok(quietTime(() => 0.999) < 300_000)
 })
@@ -62,6 +62,16 @@ test("snow stays on what it lies on while scrolling", async () => {
   // The card scrolls with the page, the header and the window's bottom don't.
   assert.deepEqual([rest(onCard, 300, 300), rest(onHeader, 300, 300), rest(onGround, 300, 300)], [100, 350, 700]);
   assert.deepEqual([rest(onCard, 0, -300), rest(onHeader, 0, -300), rest(onGround, 0, -300)], [100, 50, 400]);
+});
+
+test("what reached the window's bottom isn't picked up by a card scrolled past", async () => {
+  const { fly } = await import("../src/lib/snowSplash.js");
+  const piece = { x: 50, y: 300, vx: 0, vy: 0, solid: true, still: false, spring: 1, left: 1 };
+  const edge = { left: 0, right: 300, top: 0, bottom: 400, scroll: 0 };
+  for (let i = 0; i < 240; i += 1) fly(piece, 1 / 60, [], edge);
+  // Thrown up by a quick scroll, right over a card.
+  for (let i = 0; i < 300; i += 1) fly(piece, 1 / 60, [{ left: 0, right: 100, top: 380, bottom: 460 }], { ...edge, push: i < 3 ? 1500 : 0 });
+  assert.deepEqual([piece.y, piece.on, piece.still], [400, null, true]);
 });
 
 test("scrolling up quickly throws the snow up, each piece to its own height", async () => {

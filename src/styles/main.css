@@ -198,6 +198,38 @@ body::before {
   pointer-events: none;
 }
 
+/* Snow (components/Snowfall.jsx): over the page's background, behind everything on it. */
+.snowfall {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  color: color-mix(in oklab, #7f9cc4, #fff calc(var(--theme-progress, 1) * 100%));
+  pointer-events: none;
+}
+/* What of it settles (lib/snowPile.js): on the cards, and along the window's bottom behind them. */
+.snow-pile {
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: color-mix(in oklab, #fbfdff, #e9f1fb calc(var(--theme-progress, 1) * 100%));
+  pointer-events: none;
+}
+.snow-pile--window {
+  position: fixed;
+  top: auto;
+  bottom: 0;
+  z-index: -1;
+}
+.snow-pile svg {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  fill: currentcolor;
+}
+
 #root {
   display: flex;
   flex-direction: column;

@@ -3,6 +3,7 @@ import { findPerches } from './catPerch.js'
 import { isLight, isPinned, overWindow, sharpness } from './catMoves.js'
 import { layerUrl } from './catProps.js'
 import { lumpShape, startle } from './snowCat.js'
+import { leaveSnow } from './snowPile.js'
 
 /*
  * What a snowball does where it hits (lib/catEffects.js): snow flies off like
@@ -60,6 +61,8 @@ export function fly(piece, time, boxes, edge) {
     piece.still = kick < 60 && piece.vy < 260
     piece.on = null
     piece.held = true
+    // From here on it belongs to the window's bottom: no card that is scrolled past picks it up.
+    piece.solid = false
     if (kick < 60) {
       piece.vy *= -0.24
       piece.vx *= 0.45
@@ -195,7 +198,11 @@ export function splash([x, y], unit) {
     for (const piece of snow) {
       const edge = piece.radius + 1
       fly(piece, time, piece.boxes, { left: edge, right: width - edge, top: scroll + edge, bottom: scroll + height - 1, scroll, by, push: faster ? 0 : peak })
-      if (piece.still) piece.left -= time
+      if (piece.still) {
+        // Some of it stays when it melts, where snow settles (snowPile.js).
+        if (piece.left > 0.6 && piece.left - time <= 0.6) leaveSnow(piece.x, piece.y, piece.radius, piece.held)
+        piece.left -= time
+      }
       else piece.turn += piece.spin * time
       // Melting: it sinks into itself.
       const melted = Math.max(0, Math.min(1, piece.left / 0.6))

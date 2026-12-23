@@ -10,16 +10,18 @@
  *   loudSounds false: loud sounds (the calculator's explosion) stay muted; on by default
  *   notify    { moderation | reports: { site, email } } (server/services/moderation.cjs)
  *   chrome    { themeSwitch, languageSwitch, account: full | avatar }: the site's own buttons (Root.jsx, Login.jsx)
+ *   winter    { snow: auto (in winter) | on | off, amount | speed | size | opacity: 1–5, settle, christmas }: snowfall (components/Snowfall.jsx) and Christmas decorations (cult/Christmas.jsx)
  *   search    { safesearch: strict | moderate | off, language, newTab, suggest, infobox, thumbnails, hiddenTabs }: Master Search (pages/MasterSearch.jsx)
  *
  * The theme (dark / light) and language have their own keys (accountSettings).
  */
 
 const KEY = 'homesite:prefs'
-export const PREF_KEYS = ['clock', 'timeZone', 'accent', 'motion', 'loudSounds', 'blockInsights', 'notify', 'chrome', 'search']
+export const PREF_KEYS = ['clock', 'timeZone', 'accent', 'motion', 'loudSounds', 'blockInsights', 'notify', 'chrome', 'search', 'winter']
 /* Safe search is strict until someone chooses otherwise. */
 export const SEARCH_DEFAULTS = { safesearch: 'strict', language: 'auto', newTab: false, suggest: true, infobox: true, thumbnails: true, hiddenTabs: [] }
-const DEFAULT_PREFS = { clock: 'auto', timeZone: 'auto', accent: null, motion: 'full', loudSounds: true, blockInsights: false, notify: {}, chrome: { themeSwitch: true, languageSwitch: true, account: 'full' }, search: SEARCH_DEFAULTS }
+const WINTER_DEFAULTS = { snow: 'auto', amount: 3, speed: 3, size: 3, opacity: 3, settle: true, christmas: true }
+const DEFAULT_PREFS = { clock: 'auto', timeZone: 'auto', accent: null, motion: 'full', loudSounds: true, blockInsights: false, notify: {}, chrome: { themeSwitch: true, languageSwitch: true, account: 'full' }, search: SEARCH_DEFAULTS, winter: WINTER_DEFAULTS }
 const MOTIONS = ['full', 'light', 'reduce', 'none']
 /* Master Search tabs that can be hidden ("all" always stays). */
 const SEARCH_TABS = ['images', 'videos', 'news', 'maps', 'music', 'science', 'it', 'files', 'social']
@@ -36,6 +38,12 @@ const cleanSearch = (raw) => {
   }
 }
 
+const cleanWinter = (raw) => {
+  const value = raw && typeof raw === 'object' ? raw : {}
+  const step = (number) => (Number.isInteger(number) && number >= 1 && number <= 5 ? number : 3)
+  return { snow: ['on', 'off'].includes(value.snow) ? value.snow : 'auto', amount: step(value.amount), speed: step(value.speed), size: step(value.size), opacity: step(value.opacity), settle: value.settle !== false, christmas: value.christmas !== false }
+}
+
 /* Old values and broken ones become defaults ("auto" was "like my device"). */
 function clean(prefs) {
   const chrome = prefs.chrome && typeof prefs.chrome === 'object' ? prefs.chrome : {}
@@ -44,6 +52,7 @@ function clean(prefs) {
     motion: MOTIONS.includes(prefs.motion) ? prefs.motion : 'full',
     chrome: { themeSwitch: chrome.themeSwitch !== false, languageSwitch: chrome.languageSwitch !== false, account: chrome.account === 'avatar' ? 'avatar' : 'full' },
     search: cleanSearch(prefs.search),
+    winter: cleanWinter(prefs.winter),
   }
 }
 

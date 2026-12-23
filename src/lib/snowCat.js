@@ -11,9 +11,6 @@ import { art, emote, loadArt, poof } from './catProps.js'
 
 const BUILDING_MS = 7600
 
-/** December to February. */
-export const isSnowy = (date = new Date()) => [11, 0, 1].includes(date.getMonth())
-
 /*
  * Drawn like the game's own snow cat emoji, but in pieces: one outline around
  * all of it (`edge`, under every fill), nothing between the parts.

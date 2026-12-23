@@ -1,7 +1,8 @@
 import { OUT, along, floatUp, frames, isCalm, land, mix, node, smooth } from './catMoves.js'
 import { art, emote, hasArt, loadArt } from './catProps.js'
 import { fireworks, mischief, throwSnowball } from './catEffects.js'
-import { buildSnowCat, isSnowy, spotFor, startle } from './snowCat.js'
+import { buildSnowCat, spotFor, startle } from './snowCat.js'
+import { isWinter } from '../../shared/seasons.mjs'
 
 /*
  * What the lobby cat does while nobody is there: after a while it falls asleep
@@ -304,7 +305,7 @@ export function watchAway(cat, stage, { pose, side = 1, notice }) {
 
   const begin = async () => {
     const calm = isCalm()
-    const kinds = calm ? [] : [...Object.keys(ACTIVITIES), ...(isSnowy() ? ['snowcat', 'snowcat', 'shiver'] : [])].filter((kind) => kind !== lastKind)
+    const kinds = calm ? [] : [...Object.keys(ACTIVITIES), ...(isWinter() ? ['snowcat', 'snowcat', 'shiver'] : [])].filter((kind) => kind !== lastKind)
     next += quietTime()
     if (!kinds.length) return
     const kind = pick(kinds)

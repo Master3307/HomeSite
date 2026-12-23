@@ -13,6 +13,7 @@
  *   customCssEnabled  boolean
  *   blockInsights     boolean: stop Cloudflare's page analytics from sending anything
  *   loudSounds        boolean: false keeps loud sounds (the calculator's explosion) muted
+ *   winter            { snow: auto | on | off, amount, speed, size, opacity: 1–5, christmas: boolean }: snowfall and Christmas decorations
  *   notify            { [category]: { site: boolean, email: boolean, push: boolean } }
  *   dash              the /dash start page: look, pages, widgets, search engines (src/lib/dashSettings.js), plain JSON up to 130 KB (no limit for the site owner)
  *   _at               when the settings were last changed (ms, by the browser): the
@@ -112,6 +113,11 @@ function cleanSetting(key, value, languages, { dashLimit = Infinity } = {}) {
         },
       };
     }
+    case "winter": {
+      if (!value || typeof value !== "object" || Array.isArray(value)) return { ok: false };
+      const step = (number) => (Number.isInteger(number) && number >= 1 && number <= 5 ? number : 3);
+      return { ok: true, value: { snow: ["on", "off"].includes(value.snow) ? value.snow : "auto", amount: step(value.amount), speed: step(value.speed), size: step(value.size), opacity: step(value.opacity), settle: value.settle !== false, christmas: value.christmas !== false } };
+    }
     case "notify": {
       if (!value || typeof value !== "object" || Array.isArray(value)) return { ok: false };
       const clean = {};
@@ -128,7 +134,7 @@ function cleanSetting(key, value, languages, { dashLimit = Infinity } = {}) {
 
 /* Master Search tabs that can be hidden ("all" always stays). */
 const SEARCH_TABS = ["images", "videos", "news", "maps", "music", "science", "it", "files", "social"];
-const KEYS = ["theme", "language", "clock", "timeZone", "accent", "motion", "customCss", "customCssEnabled", "blockInsights", "loudSounds", "notify", "chrome", "search", "dash", "_at"];
+const KEYS = ["theme", "language", "clock", "timeZone", "accent", "motion", "customCss", "customCssEnabled", "blockInsights", "loudSounds", "notify", "chrome", "search", "winter", "dash", "_at"];
 
 /** Stored JSON -> the valid settings in it. */
 function parseSettings(json, languages) {

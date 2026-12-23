@@ -167,6 +167,8 @@ function GeneralTab({ loggedIn }) {
   const [insightsChanged, setInsightsChanged] = useState(false)
   const example = now.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit', ...timeOptions(prefs) })
   const chrome = prefs.chrome ?? { themeSwitch: true, languageSwitch: true, account: 'full' }
+  const { winter } = prefs
+  const setWinter = (patch) => setPrefs({ winter: { ...winter, ...patch } })
   const setChrome = (patch) => setPrefs({ chrome: { ...chrome, ...patch } })
   return (
     <>
@@ -206,6 +208,29 @@ function GeneralTab({ loggedIn }) {
         />
         <p className="members-hint settings-hint">{t(`look.motionHint.${prefs.motion}`)}</p>
         <Switch checked={prefs.loudSounds !== false} onChange={(loudSounds) => setPrefs({ loudSounds })} title={t('look.loudSounds')} text={t('look.loudSoundsText')} />
+      </Section>
+
+      <Section icon="weather_snowy" title={t('winter.title')} text={t('winter.text')}>
+        <Segment
+          label={t('winter.snow')}
+          value={winter.snow}
+          onChange={(snow) => setWinter({ snow })}
+          options={[
+            ['auto', t('winter.snowAuto'), 'calendar_month'],
+            ['on', t('winter.snowOn'), 'weather_snowy'],
+            ['off', t('winter.snowOff'), 'block'],
+          ]}
+        />
+        {winter.snow !== 'off' &&
+          ['amount', 'speed', 'size', 'opacity'].map((key) => (
+            <label key={key} className="settings-row">
+              <span className="settings-row__label">{t(`winter.${key}`)}</span>
+              <input className="settings-range" type="range" min="1" max="5" step="1" value={winter[key]} onChange={(event) => setWinter({ [key]: Number(event.target.value) })} />
+            </label>
+          ))}
+        {['reduce', 'none'].includes(prefs.motion) && winter.snow !== 'off' && <p className="members-hint settings-hint">{t('winter.calm')}</p>}
+        {winter.snow !== 'off' && <Switch checked={winter.settle} onChange={(settle) => setWinter({ settle })} title={t('winter.settle')} text={t('winter.settleText')} />}
+        <Switch checked={winter.christmas} onChange={(christmas) => setWinter({ christmas })} title={t('winter.christmas')} text={t('winter.christmasText')} />
       </Section>
 
       <Section icon="widgets" title={t('chrome.title')} text={t('chrome.text')}>

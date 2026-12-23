@@ -1,8 +1,9 @@
 import { OUT, frames, isCalm, isPinned, mix, node, overWindow } from './catMoves.js'
 import { effect, emote, loadArt, play } from './catProps.js'
 import { catNotice } from './lobbyCat.js'
-import { isSnowy, startle } from './snowCat.js'
+import { startle } from './snowCat.js'
 import { snowOn, splash, takeHit, targetAt } from './snowSplash.js'
+import { isWinter } from '../../shared/seasons.mjs'
 
 /*
  * The big ones, over the whole window: New Year's fireworks and snowballs, with
@@ -230,7 +231,7 @@ const DUE_KEY = 'homesite:cat-mischief'
 const MINUTE = 60_000
 
 /** What it's up to on this day: rockets on New Year's Eve, snowballs in winter. */
-export const mischiefOf = (date = new Date()) => (isFireworksNight(date) ? 'rockets' : isSnowy(date) ? 'snowballs' : null)
+export const mischiefOf = (date = new Date()) => (isFireworksNight(date) ? 'rockets' : isWinter(date) ? 'snowballs' : null)
 /** How long until the next time (ms). */
 export const mischiefGap = (kind, random = Math.random) => (kind === 'rockets' ? 3 + random() * 5 : 10 + random() * 20) * MINUTE
 
