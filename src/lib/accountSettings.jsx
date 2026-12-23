@@ -3,6 +3,7 @@ import {
     useCallback,
     useContext,
     useEffect,
+    useLayoutEffect,
     useMemo,
     useRef,
     useState,
@@ -16,6 +17,7 @@ import {
     patchAccountSettings,
   } from './account'
   import { getDashSettings, updateDashSettings } from './dashSettings'
+  import { checkDevice, DEVICE_EVENT, levelOf, readDevice, writeDevice } from './device'
   import { applyPrefs, PREF_KEYS, readPrefs, writePrefs } from './prefs'
 
   const THEME_KEY = 'preferredTheme'
@@ -137,6 +139,9 @@ import {
     const theme = themeChoice === 'system' ? systemTheme : themeChoice
     const [language, setLanguageState] = useState(getLocalLanguage)
     const [prefs, setPrefsState] = useState(readPrefs)
+    // This device's animations, never synced (lib/device.js): `motion` is what was chosen, `motionLevel` what that comes to.
+    const [device, setDevice] = useState(readDevice)
+    const motionLevel = levelOf(device)
     const [account, setAccount] = useState(null)
     const [isAccountLoading, setIsAccountLoading] = useState(true)
 
@@ -283,20 +288,26 @@ import {
           applyLanguage(normalizeLanguage(event.newValue)).catch(() => {})
         }
         if (event.key === 'homesite:prefs') setPrefsState(readPrefs())
+        if (event.key === 'homesite:device') setDevice(readDevice())
       }
+      const onDevice = (event) => setDevice(event.detail)
       media?.addEventListener?.('change', onSystem)
       window.addEventListener('storage', onStorage)
+      window.addEventListener(DEVICE_EVENT, onDevice)
+      checkDevice()
       return () => {
         media?.removeEventListener?.('change', onSystem)
         window.removeEventListener('storage', onStorage)
+        window.removeEventListener(DEVICE_EVENT, onDevice)
       }
     }, [])
 
-    useEffect(() => {
+    // Before the effects of what reads the classes (Snowfall.jsx).
+    useLayoutEffect(() => {
       applyPrefs(prefs)
-    }, [prefs])
+    }, [prefs, motionLevel])
 
-    /* Clock, time zone, accent, motion and custom CSS (lib/prefs.js); custom CSS also lives in /dash settings. */
+    /* Clock, time zone, accent and custom CSS (lib/prefs.js); custom CSS also lives in /dash settings. */
     const setPrefs = useCallback((patch) => {
       setPrefsState((current) => {
         const next = { ...current, ...patch }
@@ -476,7 +487,16 @@ import {
       setLanguage,
       prefs,
       setPrefs,
+      motion: device.motion,
+      motionLevel,
+      setMotion: (motion) => {
+        writeDevice({ motion })
+        // Never measured yet, or long ago.
+        if (motion === 'auto') checkDevice()
+      },
     }), [
+      device.motion,
+      motionLevel,
       prefs,
       setPrefs,
       account,

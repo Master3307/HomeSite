@@ -160,7 +160,7 @@ function Confirmed({ openLabel, title, points, finalText, word = 'DELETE', confi
 
 function GeneralTab({ loggedIn }) {
   const { t } = useTranslation('settings')
-  const { themeChoice, setTheme, prefs, setPrefs } = useAccountSettings()
+  const { themeChoice, setTheme, prefs, setPrefs, motion, motionLevel, setMotion } = useAccountSettings()
   const dash = useDashSettings()
   const [css, setCss] = useState(dash.customCss ?? '')
   const [now] = useState(() => new Date())
@@ -197,16 +197,17 @@ function GeneralTab({ loggedIn }) {
         </div>
         <Segment
           label={t('look.motion')}
-          value={prefs.motion}
-          onChange={(motion) => setPrefs({ motion })}
+          value={motion}
+          onChange={setMotion}
           options={[
+            ['auto', t('look.motionAuto'), 'monitoring'],
             ['full', t('look.motionAll'), 'animation'],
             ['light', t('look.motionLighter'), 'speed'],
             ['reduce', t('look.motionFewer'), 'motion_mode'],
             ['none', t('look.motionNone'), 'block'],
           ]}
         />
-        <p className="members-hint settings-hint">{t(`look.motionHint.${prefs.motion}`)}</p>
+        <p className="members-hint settings-hint">{motion === 'auto' ? t(motionLevel === 'light' ? 'look.motionAutoLight' : 'look.motionAutoFull') : t(`look.motionHint.${motion}`)} {t('look.motionDevice')}</p>
         <Switch checked={prefs.loudSounds !== false} onChange={(loudSounds) => setPrefs({ loudSounds })} title={t('look.loudSounds')} text={t('look.loudSoundsText')} />
       </Section>
 
@@ -228,7 +229,7 @@ function GeneralTab({ loggedIn }) {
               <input className="settings-range" type="range" min="1" max="5" step="1" value={winter[key]} onChange={(event) => setWinter({ [key]: Number(event.target.value) })} />
             </label>
           ))}
-        {['reduce', 'none'].includes(prefs.motion) && winter.snow !== 'off' && <p className="members-hint settings-hint">{t('winter.calm')}</p>}
+        {['reduce', 'none'].includes(motion) && winter.snow !== 'off' && <p className="members-hint settings-hint">{t('winter.calm')}</p>}
         {winter.snow !== 'off' && <Switch checked={winter.settle} onChange={(settle) => setWinter({ settle })} title={t('winter.settle')} text={t('winter.settleText')} />}
         <Switch checked={winter.christmas} onChange={(christmas) => setWinter({ christmas })} title={t('winter.christmas')} text={t('winter.christmasText')} />
       </Section>

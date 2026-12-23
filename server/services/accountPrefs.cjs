@@ -8,7 +8,7 @@
  *   clock             auto | 12 | 24
  *   timeZone          auto | an IANA zone ("Europe/Berlin")
  *   accent            #rrggbb (tints the site) or null
- *   motion            full | light | reduce | none
+ *   motion            full | light | reduce | none (only sent by pages from before it belonged to the device, lib/device.js)
  *   customCss         the user's own CSS (max 20 000 characters)
  *   customCssEnabled  boolean
  *   blockInsights     boolean: stop Cloudflare's page analytics from sending anything

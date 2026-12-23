@@ -5,7 +5,6 @@
  *   clock     auto | 12 | 24       how times are written
  *   timeZone  auto | IANA zone     which clock times are shown in
  *   accent    #rrggbb | null       tints the site in your colour (kept moody)
- *   motion    full | light | reduce | none: all animations, the same but easier to draw, fewer (small ones stay), none at all; each step has the savings of the one before
  *   blockInsights  true: Cloudflare's page analytics send nothing (index.html, early script)
  *   loudSounds false: loud sounds (the calculator's explosion) stay muted; on by default
  *   notify    { moderation | reports: { site, email } } (server/services/moderation.cjs)
@@ -14,15 +13,19 @@
  *   search    { safesearch: strict | moderate | off, language, newTab, suggest, infobox, thumbnails, hiddenTabs }: Master Search (pages/MasterSearch.jsx)
  *
  * The theme (dark / light) and language have their own keys (accountSettings).
+ *
+ * `motion` (auto | full | light | reduce | none: what this device measured, all animations, the same but easier to draw,
+ * fewer (small ones stay), none at all; each step has the savings of the one before) belongs to the device and isn't synced: lib/device.js.
  */
 
+import { levelOf, readDevice } from './device.js'
+
 const KEY = 'homesite:prefs'
-export const PREF_KEYS = ['clock', 'timeZone', 'accent', 'motion', 'loudSounds', 'blockInsights', 'notify', 'chrome', 'search', 'winter']
+export const PREF_KEYS = ['clock', 'timeZone', 'accent', 'loudSounds', 'blockInsights', 'notify', 'chrome', 'search', 'winter']
 /* Safe search is strict until someone chooses otherwise. */
 export const SEARCH_DEFAULTS = { safesearch: 'strict', language: 'auto', newTab: false, suggest: true, infobox: true, thumbnails: true, hiddenTabs: [] }
 const WINTER_DEFAULTS = { snow: 'auto', amount: 3, speed: 3, size: 3, opacity: 3, settle: true, christmas: true }
-const DEFAULT_PREFS = { clock: 'auto', timeZone: 'auto', accent: null, motion: 'full', loudSounds: true, blockInsights: false, notify: {}, chrome: { themeSwitch: true, languageSwitch: true, account: 'full' }, search: SEARCH_DEFAULTS, winter: WINTER_DEFAULTS }
-const MOTIONS = ['full', 'light', 'reduce', 'none']
+const DEFAULT_PREFS = { clock: 'auto', timeZone: 'auto', accent: null, loudSounds: true, blockInsights: false, notify: {}, chrome: { themeSwitch: true, languageSwitch: true, account: 'full' }, search: SEARCH_DEFAULTS, winter: WINTER_DEFAULTS }
 /* Master Search tabs that can be hidden ("all" always stays). */
 const SEARCH_TABS = ['images', 'videos', 'news', 'maps', 'music', 'science', 'it', 'files', 'social']
 const cleanSearch = (raw) => {
@@ -44,12 +47,11 @@ const cleanWinter = (raw) => {
   return { snow: ['on', 'off'].includes(value.snow) ? value.snow : 'auto', amount: step(value.amount), speed: step(value.speed), size: step(value.size), opacity: step(value.opacity), settle: value.settle !== false, christmas: value.christmas !== false }
 }
 
-/* Old values and broken ones become defaults ("auto" was "like my device"). */
+/* Old values and broken ones become defaults. */
 function clean(prefs) {
   const chrome = prefs.chrome && typeof prefs.chrome === 'object' ? prefs.chrome : {}
   return {
     ...prefs,
-    motion: MOTIONS.includes(prefs.motion) ? prefs.motion : 'full',
     chrome: { themeSwitch: chrome.themeSwitch !== false, languageSwitch: chrome.languageSwitch !== false, account: chrome.account === 'avatar' ? 'avatar' : 'full' },
     search: cleanSearch(prefs.search),
     winter: cleanWinter(prefs.winter),
@@ -81,14 +83,15 @@ export function timeOptions(prefs = readPrefs()) {
   return options
 }
 
-/** Applies the accent tint and the motion choice to the page. */
+/** Applies the accent tint and this device's animations to the page. */
 export function applyPrefs(prefs) {
   if (typeof document === 'undefined') return
   const root = document.documentElement
+  const motion = levelOf(readDevice())
   // "none" also sets motion-reduce, so every check for fewer animations applies too.
-  root.classList.toggle('motion-light', prefs.motion !== 'full')
-  root.classList.toggle('motion-reduce', prefs.motion === 'reduce' || prefs.motion === 'none')
-  root.classList.toggle('motion-none', prefs.motion === 'none')
+  root.classList.toggle('motion-light', motion !== 'full')
+  root.classList.toggle('motion-reduce', motion === 'reduce' || motion === 'none')
+  root.classList.toggle('motion-none', motion === 'none')
   root.classList.remove('motion-full')
 
   // The colours themselves are in main.css (:root.has-accent), so index.html can set them before the first paint too.

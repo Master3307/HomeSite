@@ -96,7 +96,7 @@ export default function CultPrivacy() {
               your account and dash stay.
             </li>
             <li>
-              <strong>Your settings:</strong> theme, language, clock, time zone, colour, animations, snowfall, your own CSS and whether pages should open in the
+              <strong>Your settings:</strong> theme, language, clock, time zone, colour, snowfall, your own CSS and whether pages should open in the
               app on Android, so they follow you to other devices.
             </li>
             <li>
