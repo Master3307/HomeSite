@@ -1,44 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ACCOUNT_API_URL } from "/src/lib/account";
 import DiscordText from "/src/components/DiscordText";
 import LobbySubmit, { LobbySubmitToggle } from "./LobbySubmit";
 import { catNotice } from "/src/lib/lobbyCat";
+import { fetchLobby, getUpdatedDate } from "/src/lib/lobby";
 import { useScrollToParam, useUrlParam } from "/src/lib/urlState";
 import "/src/styles/LobbyCode.css";
 
-// The account API asks the bot for avatars and mention names; the static
-// file written by /lobby-code is the fallback when it is unreachable.
-const LOBBY_SOURCES = [`${ACCOUNT_API_URL}/discord/lobby`, "/lobby-code.json"];
 const REFRESH_INTERVAL = 30_000;
-
-function getUpdatedDate(lobby) {
-  if (!lobby) {
-    return null;
-  }
-
-  if (typeof lobby.updatedAt === "string") {
-    const date = new Date(lobby.updatedAt);
-
-    if (!Number.isNaN(date.getTime())) {
-      return date;
-    }
-  }
-
-  if (
-    lobby.updatedAtUnix !== null &&
-    lobby.updatedAtUnix !== undefined &&
-    Number.isFinite(Number(lobby.updatedAtUnix))
-  ) {
-    const date = new Date(Number(lobby.updatedAtUnix) * 1000);
-
-    if (!Number.isNaN(date.getTime())) {
-      return date;
-    }
-  }
-
-  return null;
-}
 
 function formatRelative(date, language) {
   const seconds = Math.round((date.getTime() - Date.now()) / 1000);
@@ -59,27 +28,6 @@ function formatRelative(date, language) {
   }
 
   return format.format(0, "minute");
-}
-
-async function fetchLobby(signal) {
-  let lastStatus = null;
-
-  for (const url of LOBBY_SOURCES) {
-    try {
-      const response = await fetch(url, { cache: "no-store", signal });
-
-      if (!response.ok) {
-        lastStatus = response.status;
-        continue;
-      }
-
-      return { data: await response.json() };
-    } catch (error) {
-      if (error.name === "AbortError") throw error;
-    }
-  }
-
-  return { status: lastStatus };
 }
 
 export default function LobbyCode() {

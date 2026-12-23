@@ -35,6 +35,8 @@ import { useSlides } from './widgetsSlideshow.jsx'
  * so it's there at once. Weather, calendar and contacts have their own files.
  */
 
+const LobbyCode = lazy(() => import('../cult/LobbyCode.jsx'))
+
 const over = (widget, options) => ({ ...widget, options: { ...widget.options, ...options } })
 const choice = (t, ids) => ids.map((id) => [id, t(`fields.choices.${id}`)])
 const longDate = (date, language, options = {}) => new Date(date).toLocaleDateString(language, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', ...options })
@@ -1432,6 +1434,7 @@ const DETAILS = {
   sync: SyncDetail,
   server: ServerDetail,
   birthdays: BirthdaysDetail,
+  lobbycode: LobbyCode,
   notifications: NotificationsDetail,
   lobbycat: LobbyCatDetail,
   files: ({ widget }) => <V.FilesView widget={over(widget, { count: 200 })} />,

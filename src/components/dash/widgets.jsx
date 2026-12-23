@@ -556,6 +556,7 @@ export const WIDGETS = {
   /* ---------- this site ---------- */
   discord: { icon: 'id_card', category: 'site', View: S.DiscordView, fields: [{ key: 'who', type: 'choice', choices: ['siteOwner', 'mine'], default: 'siteOwner' }] },
   birthdays: { icon: 'cake', category: 'site', titled: true, needs: 'login', View: S.BirthdaysView, fields: [{ key: 'count', type: 'number', min: 1, max: 20, default: 5 }] },
+  lobbycode: { icon: 'key', category: 'site', titled: true, View: S.LobbyCodeView, fields: [] },
   notifications: {
     icon: 'notifications',
     category: 'site',

@@ -1,10 +1,12 @@
-import { lazy, Suspense, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
 import { useAccountSettings } from '../../lib/accountSettings.jsx'
 import { birthdayLabel, daysUntil, loadBirthdays } from '../../lib/birthdays.js'
 import { hubGet } from '../../lib/hub.js'
+import { fetchLobby, getUpdatedDate } from '../../lib/lobby.js'
+import { catNotice } from '../../lib/lobbyCat.js'
 import { keyPath, loadProfile as loadMemberProfile } from '../../lib/members.js'
 import { NOTIFICATIONS_EVENT, loadNotifications, markRead, removeNotifications } from '../../lib/moderation.js'
 import { discordInviteUrl, siteConfig } from '../../lib/siteConfig.js'
@@ -17,7 +19,7 @@ import { isColor } from '../../lib/dashSettings.js'
 
 /*
  * This site on the board: the owner's live Discord card (as on the home
- * page), upcoming birthdays of the cult, your notifications, and (the owner,
+ * page), upcoming birthdays and the lobby code of the cult, your notifications, and (the owner,
  * with the hub unlocked) the health of the site's services.
  */
 
@@ -158,6 +160,47 @@ function DiscordView({ widget }) {
           )}
         </p>
       )}
+    </div>
+  )
+}
+
+/* The Bongo Cat lobby code; opened big it's /cult's own panel, where a new code is submitted, too. */
+function LobbyCodeView() {
+  const { t, i18n } = useTranslation(['dash', 'lobby-code'])
+  const load = async (signal) => {
+    const { data, status } = await fetchLobby(signal)
+    if (!data || typeof data !== 'object') throw new Error(t(status ? 'lobby-code:errors.requestFailed' : 'lobby-code:errors.loadFailed', { status }))
+    return data
+  }
+  const { data, error, reload } = useRemote('site:lobby-code', load, { refresh: 60 })
+  const [copied, setCopied] = useState(false)
+  useEffect(() => {
+    if (!copied) return undefined
+    const timer = setTimeout(() => setCopied(false), 2000)
+    return () => clearTimeout(timer)
+  }, [copied])
+  if (!data) return error ? <LoadError error={error} onRetry={reload} /> : <Loading lines={2} />
+  const code = typeof data.code === 'string' ? data.code : ''
+  if (!code) return <Empty icon="key">{t('lobby-code:noActiveLobbyPlaceholder')}</Empty>
+  const updated = getUpdatedDate(data)
+  const by = data.updatedBy?.displayName || data.updatedBy?.username
+  const copy = () =>
+    navigator.clipboard?.writeText(code).then(
+      () => {
+        setCopied(true)
+        catNotice('lobby-copied')
+      },
+      () => {},
+    )
+  return (
+    <div className="dash-w-lobby">
+      <button type="button" className="dash-w-lobby__code" onClick={copy} title={t('lobby-code:copyButton.copyAriaLabel')} aria-label={`${t('lobby-code:copyButton.copyAriaLabel')}: ${code}`}>
+        <span>{code}</span>
+        <span className="material-symbols-outlined" aria-hidden="true">
+          {copied ? 'check' : 'content_copy'}
+        </span>
+      </button>
+      <small role="status">{copied ? t('lobby-code:copyButton.copied') : [by, updated && timeAgo(updated, i18n.language)].filter(Boolean).join(' · ')}</small>
     </div>
   )
 }
@@ -315,4 +358,4 @@ function ServerView() {
   )
 }
 
-export const SITE_VIEWS = { DiscordView, BirthdaysView, NotificationsView, ServerView, LobbyCatWidgetView }
+export const SITE_VIEWS = { DiscordView, BirthdaysView, LobbyCodeView, NotificationsView, ServerView, LobbyCatWidgetView }

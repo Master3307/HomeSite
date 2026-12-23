@@ -203,6 +203,7 @@ export const WIDGET_SIZES = Object.freeze({
   minecraft: { w: 4, h: 2, minW: 3, minH: 2 },
   discord: { w: 6, h: 4, minW: 4, minH: 3 },
   birthdays: { w: 3, h: 4, minW: 2, minH: 2 },
+  lobbycode: { w: 3, h: 2, minW: 2, minH: 1 },
   notifications: { w: 4, h: 4, minW: 3, minH: 2 },
   server: { w: 4, h: 4, minW: 3, minH: 2 },
   media: { w: 4, h: 3, minW: 3, minH: 2 },

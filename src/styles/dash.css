@@ -5120,6 +5120,66 @@
 .dash-w-discord__join > span:nth-child(2) {
   flex: 1 1 180px;
 }
+/* Opened: /cult's own panel, without its card (the dialog is one) and its title. */
+.dash-dialog .lobby-panel {
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.dash-dialog .lobby-panel .lobby-label {
+  visibility: hidden;
+}
+.dash-dialog .lobby-panel input.lobby-code-field:not([type="checkbox"]) {
+  width: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  font-size: 1.3rem;
+}
+.dash-w-lobby {
+  display: grid;
+  flex: 1;
+  align-content: center;
+  gap: 6px;
+  min-width: 0;
+}
+.dash-w-lobby__code {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--text-primary) 8%, transparent);
+  color: var(--text-primary);
+  font: 650 1.25rem ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+}
+.dash-w-lobby__code:hover {
+  background: color-mix(in srgb, var(--text-primary) 13%, transparent);
+}
+.dash-w-lobby__code > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dash-w-lobby__code .material-symbols-outlined {
+  flex: none;
+  color: var(--dash-muted);
+  font-size: 20px;
+}
+.dash-w-lobby small {
+  overflow: hidden;
+  padding: 0 2px;
+  color: var(--dash-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 /* The home page's Discord card, laid out like the /card hero: picture, name and @name; what's going on underneath. */
 .dash-w-discord__card {
   container: profile / size;

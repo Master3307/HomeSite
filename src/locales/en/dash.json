@@ -1217,6 +1217,10 @@
             "joinButton": "Join the server",
             "unavailable": "Your Discord profile can’t be loaded right now."
         },
+        "lobbycode": {
+            "name": "Lobby code",
+            "text": "The cult's current Bongo Cat lobby code, copied with one click."
+        },
         "birthdays": {
             "name": "Birthdays",
             "text": "The next birthdays in the cult.",
