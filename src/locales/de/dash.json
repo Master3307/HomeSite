@@ -1711,19 +1711,19 @@
             "playing": "playing",
             "listening": "listening",
             "bots": "bots",
-            "people": "people",
+            "people": "People",
             "servers": "servers",
             "of": "{{online}} of {{total}} online"
         },
         "hubsite": {
             "name": "Website numbers",
             "text": "Accounts, who was here this week and what happened last. For the site owner, with the hub unlocked.",
-            "accounts": "accounts",
+            "accounts": "Konten",
             "new": "new this week",
             "active": "here this week",
             "sessions": "logged in",
             "recent": "What happened last",
-            "someone": "Someone"
+            "someone": "Jemand"
         }
     },
     "fields": {
@@ -1921,13 +1921,13 @@
             "bars": "Bars",
             "steps": "Steps",
             "discordpic": "From Discord",
-            "bongoavatar": "My bongo avatar",
+            "bongoavatar": "Bongo-Avatar",
             "one": "One at a time",
-            "games": "Games",
+            "games": "Spiele",
             "playing": "Games being played",
             "listening": "Music being heard",
             "voice": "Voice channels",
-            "servers": "Servers",
+            "servers": "Server",
             "servername": "From the server",
             "discordname": "From Discord",
             "role": "Like your role",
@@ -2180,7 +2180,7 @@
         "ownLabel": "Own period: name",
         "ownFrom": "Own period: first day",
         "ownTo": "Own period: last day",
-        "picture": "Picture",
+        "picture": "Bild",
         "decoration": "Avatar decoration",
         "username": "@name",
         "tag": "Server tag",
@@ -2190,7 +2190,7 @@
         "activities": "What you're doing",
         "prefer": "If there's more, show first",
         "level": "Level and progress",
-        "hobbies": "Hobbies",
+        "hobbies": "Hobbys",
         "roles": "Server roles",
         "activity": "What happened last",
         "pictureSound": "Sound when the picture is pressed",
@@ -2884,7 +2884,7 @@
             "raw": "The whole answer"
         },
         "discord": {
-            "profile": "My profile",
+            "profile": "Mein Profil",
             "edit": "Edit profile",
             "open": "Open on Discord",
             "copyId": "Copy Discord ID",
@@ -2895,18 +2895,18 @@
             "bestCombo": "Best combo",
             "taps": "Lobby cat taps",
             "lobbyPets": "Lobby cat pets",
-            "about": "About me",
+            "about": "Über mich",
             "server": "On the server",
             "joined": "Joined the server",
             "boosting": "Boosting since",
             "discordSince": "On Discord since",
             "siteSince": "On this site since",
             "birthday": "Birthday",
-            "visibility": "Who sees your profile",
-            "visible_everyone": "Everyone",
+            "visibility": "Wer dein Profil sieht.",
+            "visible_everyone": "Alle",
             "visible_members": "Members only",
-            "visible_private": "Only you",
-            "roles": "Roles"
+            "visible_private": "nur du",
+            "roles": "Rolle"
         }
     }
 }
