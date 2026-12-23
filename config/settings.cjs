@@ -1111,7 +1111,7 @@ const SETTINGS = [
     feature: "twofa",
     label: "2FA grace time (minutes)",
     description:
-      "After a correct code, the same login needs no new code for this long (the hub, backups, .env changes). 0 asks every time; at most 120. Another browser always needs a code.",
+      "After a correct code, the same website login needs no new code for this long; at most 120. A hub unlocked with a code asks for none until you lock it or it ends (HUB_SESSION_TTL_HOURS). 0 asks every time, in the hub too. Another browser always needs a code.",
     type: "number",
     importance: "optional",
     default: "10",

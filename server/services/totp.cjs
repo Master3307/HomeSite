@@ -113,8 +113,9 @@ const usedSteps = new Map(); // purpose -> last accepted step (no replays)
 /*
  * After a correct code, the same login (`holders`: e.g. "account:<session>",
  * "hub:<session>") needs no new code for a short while
- * (ADMIN_2FA_GRACE_MINUTES, default 10, 0 = always ask). Kept in memory
- * only: a restart asks again. Another browser or login always needs a code.
+ * (ADMIN_2FA_GRACE_MINUTES, default 10, 0 = always ask); a hub session that
+ * was unlocked with a code needs none until it ends. Kept in memory only: a
+ * restart asks website logins again. Another browser or login always needs a code.
  */
 const grace = new Map(); // holder -> until (ms)
 
@@ -132,9 +133,8 @@ function twoFactorFreshUntil(holders) {
   return Math.max(0, ...holderList(holders).map((holder) => grace.get(holder) ?? 0));
 }
 
-/** Marks `holders` as just checked (e.g. a new hub session after its login code). */
-function grantTwoFactor(holders) {
-  const until = Date.now() + graceMs();
+/** Marks `holders` as just checked, for the grace time or up to `until` (a hub session that was unlocked with a code). */
+function grantTwoFactor(holders, until = Date.now() + graceMs()) {
   if (graceMs() > 0) for (const holder of holderList(holders)) grace.set(holder, until);
   return until;
 }

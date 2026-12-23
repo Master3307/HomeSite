@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 
 import { hubGet, hubStream, userPageUrl } from '/src/lib/hub'
 import { Avatar, Empty, Icon, STATUS_LABELS } from './common'
+import { formatLocal, readable, toWall } from '/src/lib/fdcTime'
 
 /*
  * Everything that changed, newest first: Discord activity (status, games,
@@ -29,7 +30,7 @@ function activityLabel(activity) {
 
 /* One line per change, saying only what changed. */
 function describe(event) {
-  if (event.source === 'site') return [{ filter: 'site', icon: 'language', text: event.summary, tone: event.level === 'risky' ? 'risky' : 'site' }]
+  if (event.source === 'site') return [{ filter: 'site', icon: 'language', text: readable(event.summary), tone: event.level === 'risky' ? 'risky' : 'site' }]
   switch (event.type) {
     case 'presence':
       return event.changes.map((change) => {
@@ -73,15 +74,13 @@ function describe(event) {
   }
 }
 
-const dayKey = (value) => new Date(value).toDateString()
+const dayKey = (value) => toWall(new Date(value)).toDateString()
 
 function dayLabel(value) {
-  const date = new Date(value)
-  const today = new Date()
-  const yesterday = new Date(Date.now() - 86400_000)
-  if (date.toDateString() === today.toDateString()) return 'Today'
-  if (date.toDateString() === yesterday.toDateString()) return 'Yesterday'
-  return date.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })
+  const day = dayKey(value)
+  if (day === dayKey(Date.now())) return 'Today'
+  if (day === dayKey(Date.now() - 86400_000)) return 'Yesterday'
+  return formatLocal(value, '', { weekday: 'long', day: 'numeric', month: 'long' })
 }
 
 const keyOf = (event) => (event.source === 'site' ? `s${event.seq}` : `d${event.id}`)
@@ -184,7 +183,7 @@ export default function LiveFeed() {
               <ol>
                 {group.rows.map((row) => (
                   <li key={row.key} className={`hub-feed__row hub-feed__row--${row.tone}`}>
-                    <time dateTime={row.event.at}>{new Date(row.event.at).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}</time>
+                    <time dateTime={row.event.at}>{formatLocal(row.event.at, '', { hour: '2-digit', minute: '2-digit' })}</time>
                     <span className="hub-feed__icon">{row.dot ? <span className={`hub-dot hub-dot--${row.dot}`} /> : <Icon name={row.icon} />}</span>
                     <p className="hub-feed__text">
                       {row.event.user ? (

@@ -174,6 +174,8 @@ function discordSession(account) {
 function authenticate(req) {
   if (!hubOn()) return null;
   const session = sessions.get(readCookie(req, COOKIE));
+  // Unlocked with a 2FA code: none is asked again until it ends.
+  if (session?.twoFactor) grantTwoFactor(`hub:${session.id}`, session.expiresAt);
   if (session) return session;
   // Without 2FA the owner's Discord login is enough (with 2FA: one code via /hub/login).
   if (!twoFactorEnabled()) {
@@ -378,9 +380,8 @@ function registerHub(app, { getRequestSession, toPublicUser, getDatabase, activi
       return res.status(403).json({ error: "Wrong or already used 2FA code.", twoFactor: true });
     }
     const identity = { name: account?.display_name || account?.username || "Owner", discordId: account?.discord_user_id ?? null, method };
-    const token = sessions.create({ ...identity, ua: String(req.get("User-Agent") ?? "").slice(0, 160), ip: clientIp(req) });
-    // The new hub session starts within the grace time: the next critical action needs no new code.
-    if (twoFactorEnabled()) grantTwoFactor([`hub:${sessions.get(token)?.id}`, account?.session_id ? `account:${account.session_id}` : null]);
+    const token = sessions.create({ ...identity, twoFactor: twoFactorEnabled(), ua: String(req.get("User-Agent") ?? "").slice(0, 160), ip: clientIp(req) });
+    if (twoFactorEnabled() && account?.session_id) grantTwoFactor(`account:${account.session_id}`);
     res.cookie(COOKIE, token, cookieOptions());
     current.run(identity, () =>
       log({

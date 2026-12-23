@@ -37,10 +37,10 @@ function MemberRow({ member }) {
   const line = member.customStatus?.state || (activity ? activityText(activity) : '')
   return (
     <li>
-      <a className={`hub-member${member.status === 'offline' ? ' is-offline' : ''}`} href={userPageUrl(member.id)}>
+      <a className={`is-button hub-member${member.status === 'offline' ? ' is-offline' : ''}`} href={userPageUrl(member.id)}>
         <Avatar src={member.avatar} decoration={member.decoration} status={member.status} size={36} />
         <span className="hub-member__text">
-          <span className="hub-member__name" style={member.color && member.color !== '#000000' ? { color: member.color } : undefined}>
+          <span className="hub-member__name" style={member.color && member.color !== '#000000' ? { '--role': member.color } : undefined}>
             {member.displayName}
             {member.bot && <span className="hub-tag hub-tag--bot">BOT</span>}
           </span>
@@ -77,7 +77,7 @@ function Lookup({ id }) {
   if (state.error) return <ErrorNote error={state.error} />
   const user = state.user
   return (
-    <a className="hub-lookup" href={userPageUrl(user.id)} style={user.banner ? { '--banner': `url("${user.banner}")` } : user.accentColor ? { '--banner': user.accentColor } : undefined}>
+    <a className="is-button hub-lookup" href={userPageUrl(user.id)} style={user.banner ? { '--banner': `url("${user.banner}")` } : user.accentColor ? { '--banner': user.accentColor } : undefined}>
       <span className="hub-lookup__banner" />
       <Avatar src={user.avatar} decoration={user.decoration} status={user.member?.status} size={64} />
       <span className="hub-lookup__text">

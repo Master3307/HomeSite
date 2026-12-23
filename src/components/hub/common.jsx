@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 
 import { hubGet } from '/src/lib/hub'
+import { formatLocal } from '/src/lib/fdcTime'
 
 /* Small shared pieces of /hub. */
 
@@ -75,7 +76,7 @@ export function timeAgo(value) {
   ]
   for (const [unit, size] of units) {
     if (Math.abs(seconds) >= size || unit === 'second') {
-      return new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' }).format(-Math.round(seconds / size), unit)
+      return new Intl.RelativeTimeFormat(document.documentElement.lang || undefined, { numeric: 'auto' }).format(-Math.round(seconds / size), unit)
     }
   }
   return ''
@@ -93,8 +94,8 @@ export function duration(ms) {
   return `${total}s`
 }
 
-export const formatTime = (value) => (value ? new Date(value).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '')
-export const formatDate = (value) => (value ? new Date(value).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '—')
+export const formatTime = (value) => (value ? formatLocal(value, '', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '')
+export const formatDate = (value) => (value ? formatLocal(value) : '—')
 
 export function activityText(activity) {
   if (!activity) return ''

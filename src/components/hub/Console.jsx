@@ -1486,7 +1486,7 @@ export default function Console({ onLocked }) {
       ) : (
         <div className="hub-console__start">
           <Empty icon="terminal">
-            A shell on the server ({info.backend === 'python' ? 'full terminal' : `${info.backend} mode, no resizing`}). It keeps running for 30 minutes after you leave, so you can come back to it.
+            A shell on the server ({info.backend === 'python' ? 'full terminal' : `${info.backend} mode, no resizing`}). It keeps running for 12 hours after you leave, so you can come back to it.
           </Empty>
           <button type="button" className="hub-button" onClick={create}>
             <Icon name="add" />

@@ -17,9 +17,9 @@ const NOT_A_LOGIN = { autoComplete: 'off', 'data-1p-ignore': '', 'data-lpignore'
  * clickable tabs: an overview, one tab per section, custom values and any
  * extra tabs (backup & restore, Bongo Cat assets in /hub).
  *
- * Each kind of setting gets its own look: switches as tiles, IDs and
- * numbers in a compact grid, addresses/text as wide rows, secrets in a
- * "vault" list, long text full width.
+ * Every setting is one row (its name and what it does, then the field), the
+ * rows grouped by the feature they belong to. A row only says something about
+ * its state when there's something to do.
  *
  * `api`: { load(), save(code, values, remove), reveal(code, name) } (the hub's
  * /hub/env routes: hub login + 2FA).
@@ -53,23 +53,11 @@ const RESTART_LABELS = {
 const ON_VALUES = new Set(['1', 'true', 'on', 'yes'])
 const attention = (entry) => ['missing-required', 'needed', 'missing-important'].includes(entry.state)
 
-/* Which look a setting gets. */
+/* Which field a setting gets. */
 function kindOf(entry) {
-  if (!entry.known) return 'secret'
+  if (!entry.known || entry.type === 'secret') return 'secret'
   if (entry.type === 'toggle') return 'switch'
-  if (entry.multiline) return 'long'
-  if (entry.type === 'secret') return 'secret'
-  if (entry.type === 'id' || entry.type === 'ids' || entry.type === 'number') return 'compact'
-  return 'wide'
-}
-
-const KIND_ORDER = ['wide', 'compact', 'switch', 'secret', 'long']
-const KIND_TITLES = {
-  wide: { icon: 'link', title: 'Addresses & text' },
-  compact: { icon: 'tag', title: 'IDs & numbers' },
-  switch: { icon: 'toggle_on', title: 'Switches' },
-  secret: { icon: 'key', title: 'Keys & secrets' },
-  long: { icon: 'notes', title: 'Longer text' },
+  return entry.multiline ? 'long' : 'text'
 }
 
 function randomSecret(bytes) {
@@ -138,7 +126,7 @@ function Extras({ entry, changed, onDraft }) {
         </button>
       )}
       {entry.help?.map((help) => (
-        <a key={help.url} className="sw-chip" href={help.url} target="_blank" rel="noopener noreferrer">
+        <a key={help.url} className="is-button sw-chip" href={help.url} target="_blank" rel="noopener noreferrer">
           <Icon name={help.video ? 'smart_display' : 'menu_book'} />
           {help.label}
         </a>
@@ -146,6 +134,9 @@ function Extras({ entry, changed, onDraft }) {
     </div>
   )
 }
+
+/* `commands` in the descriptions. */
+const withCode = (text) => String(text ?? '').split('`').map((part, index) => (index % 2 ? <code key={index}>{part}</code> : part))
 
 function StatusPill({ tone, entry, removing, changed }) {
   const text = removing ? (entry.known ? 'Reset on save' : 'Deleted on save') : changed ? 'Unsaved' : entry.reason || STATE_LABELS[entry.state] || ''
@@ -165,131 +156,71 @@ function Setting(props) {
   const kind = kindOf(entry)
   const inputId = `sw-input-${entry.key}`
   const restart = entry.applies?.length ? entry.applies.map((target) => RESTART_LABELS[target]?.label ?? target).join(' · ') : ''
-
-  const head = (
-    <div className="sw-head">
-      <label htmlFor={inputId}>{entry.label}</label>
-      <code title={restart ? `Applies to: ${restart}` : undefined}>{entry.key}</code>
-    </div>
-  )
-
-  if (kind === 'switch') {
-    const on = ON_VALUES.has(String(value || entry.default || '').toLowerCase())
-    return (
-      <li id={`setting-${entry.key}`} className={`sw-tile sw-tone--${tone}${highlight ? ' is-highlight' : ''}`}>
-        <div className="sw-tile__top">
-          <Icon name={on ? 'toggle_on' : 'toggle_off'} className="sw-tile__icon" />
-          <Switch id={inputId} on={on} disabled={removing} onClick={() => onDraft(on ? 'off' : 'on')} />
-        </div>
-        {head}
-        <p>{entry.description}</p>
-        <div className="sw-tile__foot">
-          <StatusPill tone={tone} entry={entry} removing={removing} changed={changed} />
-          <Actions {...props} changed={changed} />
-        </div>
-      </li>
-    )
-  }
-
-  if (kind === 'secret') {
-    return (
-      <li id={`setting-${entry.key}`} className={`sw-vault sw-tone--${tone}${highlight ? ' is-highlight' : ''}`}>
-        <span className="sw-vault__lock">
-          <Icon name={entry.set ? 'lock' : 'lock_open'} />
-        </span>
-        <div className="sw-vault__body">
-          {head}
-          {entry.description && <p>{entry.description}</p>}
-          <div className="sw-vault__control">
-            <input
-              id={inputId}
-              type="password"
-              {...NOT_A_LOGIN}
-              spellCheck={false}
-              disabled={removing}
-              placeholder={entry.set ? '•••••••• saved · type to replace' : entry.generate ? 'Empty · generate one →' : 'Empty'}
-              value={value}
-              onChange={(event) => onDraft(event.target.value)}
-            />
-            <Actions {...props} changed={changed} />
-          </div>
-          {revealed !== undefined && <code className="sw-revealed">{revealed}</code>}
-          <Extras entry={entry} changed={changed} onDraft={onDraft} />
-        </div>
-        <StatusPill tone={tone} entry={entry} removing={removing} changed={changed} />
-      </li>
-    )
-  }
-
-  const control =
-    kind === 'long' ? (
-      <textarea id={inputId} rows={4} disabled={removing} placeholder={entry.example || entry.default || ''} value={value} onChange={(event) => onDraft(event.target.value)} />
-    ) : (
-      <input
-        id={inputId}
-        type={entry.type === 'number' ? 'number' : entry.type === 'url' ? 'url' : 'text'}
-        inputMode={entry.type === 'id' || entry.type === 'number' ? 'numeric' : undefined}
-        autoComplete="off"
-        spellCheck={false}
-        disabled={removing}
-        className={kind === 'compact' ? 'is-mono' : undefined}
-        placeholder={entry.example || (entry.default ? `Default: ${entry.default}` : entry.type === 'id' ? '17–20 digit ID' : '')}
-        value={value}
-        onChange={(event) => onDraft(event.target.value)}
-      />
-    )
+  const mono = ['id', 'ids', 'number'].includes(entry.type)
+  const on = ON_VALUES.has(String(value || entry.default || '').toLowerCase())
 
   return (
-    <li id={`setting-${entry.key}`} className={`sw-${kind} sw-tone--${tone}${highlight ? ' is-highlight' : ''}`}>
-      <div className="sw-row__label">
-        {head}
-        <StatusPill tone={tone} entry={entry} removing={removing} changed={changed} />
+    <li id={`setting-${entry.key}`} className={`sw-row sw-row--${kind} sw-tone--${tone}${highlight ? ' is-highlight' : ''}`}>
+      <div className="sw-row__name">
+        <div className="sw-head">
+          <label htmlFor={inputId}>{entry.label}</label>
+          {entry.label !== entry.key && <code title={restart ? `Applies to: ${restart}` : undefined}>{entry.key}</code>}
+          {(removing || changed || attention(entry)) && <StatusPill tone={tone} entry={entry} removing={removing} changed={changed} />}
+        </div>
+        {entry.description && <p>{withCode(entry.description)}</p>}
+        <Extras entry={entry} changed={changed} onDraft={onDraft} />
       </div>
       <div className="sw-row__control">
-        {control}
+        {kind === 'switch' ? (
+          <Switch id={inputId} on={on} disabled={removing} onClick={() => onDraft(on ? 'off' : 'on')} />
+        ) : kind === 'secret' ? (
+          <input
+            id={inputId}
+            type="password"
+            {...NOT_A_LOGIN}
+            spellCheck={false}
+            disabled={removing}
+            placeholder={entry.set ? 'Saved · type to replace' : entry.generate ? 'Empty · generate one →' : 'Empty'}
+            value={value}
+            onChange={(event) => onDraft(event.target.value)}
+          />
+        ) : kind === 'long' ? (
+          <textarea id={inputId} rows={4} disabled={removing} placeholder={entry.example || entry.default || ''} value={value} onChange={(event) => onDraft(event.target.value)} />
+        ) : (
+          <input
+            id={inputId}
+            type={entry.type === 'number' ? 'number' : entry.type === 'url' ? 'url' : 'text'}
+            inputMode={entry.type === 'id' || entry.type === 'number' ? 'numeric' : undefined}
+            autoComplete="off"
+            spellCheck={false}
+            disabled={removing}
+            className={mono ? 'is-mono' : undefined}
+            placeholder={entry.example || (entry.default ? `Default: ${entry.default}` : entry.type === 'id' ? '17–20 digit ID' : '')}
+            value={value}
+            onChange={(event) => onDraft(event.target.value)}
+          />
+        )}
         <Actions {...props} changed={changed} />
+        {revealed !== undefined && <code className="sw-revealed">{revealed}</code>}
       </div>
-      {entry.description && <p className="sw-row__text">{entry.description}</p>}
-      <Extras entry={entry} changed={changed} onDraft={onDraft} />
     </li>
   )
 }
 
-function Clusters({ entries, rowProps, showTitles = true }) {
-  return KIND_ORDER.map((kind) => {
-    const list = entries.filter((entry) => kindOf(entry) === kind)
-    if (!list.length) return null
-    return (
-      <div key={kind} className={`sw-cluster sw-cluster--${kind}`}>
-        {showTitles && (
-          <h3>
-            <Icon name={KIND_TITLES[kind].icon} />
-            {KIND_TITLES[kind].title}
-          </h3>
-        )}
-        <ul>
-          {list.map((entry) => (
-            <Setting key={entry.key} {...rowProps(entry)} />
-          ))}
-        </ul>
-      </div>
-    )
-  })
-}
-
-function Ring({ value, total }) {
-  const share = total ? value / total : 0
-  const radius = 34
-  const length = 2 * Math.PI * radius
-  return (
-    <svg className="sw-ring" viewBox="0 0 80 80" role="img" aria-label={`${value} of ${total} set`}>
-      <circle cx="40" cy="40" r={radius} className="sw-ring__track" />
-      <circle cx="40" cy="40" r={radius} className="sw-ring__value" strokeDasharray={`${share * length} ${length}`} />
-      <text x="40" y="44" textAnchor="middle">
-        {Math.round(share * 100)}%
-      </text>
-    </svg>
-  )
+/* Rows in panels, one for each group (`groupOf(entry)`: its title), in the order they come. */
+function Groups({ entries, rowProps, groupOf = () => '' }) {
+  const groups = new Map()
+  for (const entry of entries) groups.set(groupOf(entry), [...(groups.get(groupOf(entry)) ?? []), entry])
+  return [...groups].map(([title, list]) => (
+    <section key={title} className="sw-group">
+      {title && groups.size > 1 && <h2>{title}</h2>}
+      <ul className="sw-list">
+        {list.map((entry) => (
+          <Setting key={entry.key} {...rowProps(entry)} />
+        ))}
+      </ul>
+    </section>
+  ))
 }
 
 /* ---------- workspace ---------- */
@@ -450,6 +381,16 @@ export default function SettingsWorkspace({ api, twoFactor: twoFactorOn, onLocke
     ...extraTabs.map((entry) => ({ id: entry.id, icon: entry.icon, title: entry.title, badge: 0 })),
   ]
 
+  const count = (list, word) => `${list} ${word}${list === 1 ? '' : 's'}`
+  const [title, text] = needle
+    ? [`${count(results.length, 'result')} for “${query.trim()}”`, 'Across every section.']
+    : tab === 'overview'
+      ? ['Settings', `${attentionList.length ? `${count(attentionList.length, 'setting')} to look at` : 'All set'}. ${setCount} of ${known.length} have a value, the rest are optional.`]
+      : tab === 'custom'
+        ? ['Custom values', 'Entries in .env that HomeSite doesn’t know (yet). They are never shown without 2FA.']
+        : [(section ?? extra).title, section?.text]
+  const featureTitle = (entry) => data.features.find((feature) => feature.id === entry.feature)?.title ?? 'General'
+
   const search = (
     <label className="sw-search">
       <Icon name="search" />
@@ -484,6 +425,10 @@ export default function SettingsWorkspace({ api, twoFactor: twoFactorOn, onLocke
       {navTarget && createPortal(tabList(true), navTarget)}
       {navTarget ? (
         <div className="sw-top">
+          <header>
+            <h1>{title}</h1>
+            {text && <p>{text}</p>}
+          </header>
           {search}
           <nav className="sw-tabs sw-tabs--chips" aria-label="Settings sections">
             {tabList(false)}
@@ -499,116 +444,76 @@ export default function SettingsWorkspace({ api, twoFactor: twoFactorOn, onLocke
       <div className="sw-panel" role="tabpanel">
         {needle ? (
           <section className="sw-page">
-            <header className="sw-page__head">
-              <Icon name="search" className="sw-page__icon" />
-              <div>
-                <h2>
-                  {results.length} result{results.length === 1 ? '' : 's'} for “{query.trim()}”
-                </h2>
-                <p>Across every section.</p>
-              </div>
-            </header>
-            <Clusters entries={results} rowProps={rowProps} />
+            <Groups entries={results} rowProps={rowProps} groupOf={(entry) => data.sections.find((item) => item.id === entry.section)?.title ?? 'Custom values'} />
           </section>
         ) : tab === 'overview' ? (
           <section className="sw-page">
-            <div className="sw-hero">
-              <Ring value={setCount} total={known.length} />
-              <div>
-                <h2>{attentionList.length ? `${attentionList.length} setting${attentionList.length === 1 ? '' : 's'} need attention` : 'All set'}</h2>
-                <p>
-                  {setCount} of {known.length} settings have a value. Features switch on as soon as their values are set; click one to go there.
-                </p>
-              </div>
-            </div>
-
-            <h3 className="sw-subtitle">
-              <Icon name="extension" />
-              Features
-            </h3>
-            <ul className="sw-features">
-              {data.features.map((feature) => {
-                const tone = feature.inUse ? (feature.missing.length ? 'warn' : 'on') : 'off'
-                return (
-                  <li key={feature.id}>
-                    <button type="button" className={`sw-feature sw-feature--${tone}`} onClick={() => jump(feature.missing[0] ?? feature.keys[0])}>
-                      <span className="sw-feature__top">
-                        <Icon name={tone === 'on' ? 'check_circle' : tone === 'warn' ? 'warning' : 'toggle_off'} />
-                        <small>{tone === 'on' ? 'On' : tone === 'warn' ? 'Incomplete' : 'Off'}</small>
-                      </span>
-                      <strong>{feature.title}</strong>
-                      <span className="sw-feature__meter">
-                        <span style={{ width: `${feature.total ? (feature.set / feature.total) * 100 : 0}%` }} />
-                      </span>
-                      <small>{tone === 'warn' ? `Missing ${feature.missing.join(', ')}` : `${feature.set}/${feature.total} set`}</small>
-                    </button>
-                  </li>
-                )
-              })}
-            </ul>
-
             {attentionList.length > 0 && (
-              <>
-                <h3 className="sw-subtitle">
-                  <Icon name="priority_high" />
-                  Needs attention
-                </h3>
-                <ul className="sw-todo">
+              <section className="sw-group">
+                <h2>Needs attention</h2>
+                <ul className="sw-list">
                   {attentionList.map((entry) => (
                     <li key={entry.key}>
-                      <button type="button" className={`sw-todo__item sw-tone--${entry.state}`} onClick={() => jump(entry.key)}>
-                        <Icon name={STATE_ICONS[entry.state]} />
-                        <span>
+                      <button type="button" className={`sw-link sw-tone--${entry.state}`} onClick={() => jump(entry.key)}>
+                        <span className="sw-link__text">
                           <strong>{entry.label}</strong>
-                          <small>{entry.reason || STATE_LABELS[entry.state]}</small>
+                          <small>{withCode(entry.reason || entry.description)}</small>
                         </span>
-                        <code>{entry.key}</code>
-                        <Icon name="chevron_right" />
+                        <StatusPill tone={entry.state} entry={{ state: entry.state }} />
                       </button>
                     </li>
                   ))}
                 </ul>
-              </>
+              </section>
             )}
+            <section className="sw-group">
+              <h2>Features</h2>
+              <ul className="sw-list sw-list--columns">
+                {data.features.map((feature) => {
+                  const tone = feature.inUse ? (feature.missing.length ? 'warn' : 'on') : 'off'
+                  return (
+                    <li key={feature.id}>
+                      <button type="button" className="sw-link" onClick={() => jump(feature.missing[0] ?? feature.keys[0])}>
+                        <span className="sw-link__text">
+                          <strong>{feature.title}</strong>
+                          <small>{tone === 'warn' ? `Missing ${feature.missing.join(', ')}` : feature.text}</small>
+                        </span>
+                        <span className={`sw-state sw-state--${tone}`}>{tone === 'on' ? 'On' : tone === 'warn' ? 'Incomplete' : 'Off'}</span>
+                      </button>
+                    </li>
+                  )
+                })}
+              </ul>
+            </section>
           </section>
         ) : section ? (
           <section className="sw-page" key={section.id}>
-            <header className="sw-page__head">
-              <Icon name={section.icon} className="sw-page__icon" />
-              <div>
-                <h2>{section.title}</h2>
-                <p>{section.text}</p>
-              </div>
-            </header>
-            <Clusters entries={known.filter((entry) => entry.section === section.id)} rowProps={rowProps} />
+            <Groups entries={known.filter((entry) => entry.section === section.id)} rowProps={rowProps} groupOf={featureTitle} />
           </section>
         ) : tab === 'custom' ? (
           <section className="sw-page">
-            <header className="sw-page__head">
-              <Icon name="data_object" className="sw-page__icon" />
-              <div>
-                <h2>Custom values</h2>
-                <p>Entries in .env that HomeSite doesn’t know (yet). They are never shown without 2FA.</p>
+            <Groups entries={custom} rowProps={rowProps} />
+            <section className="sw-group">
+              <h2>Add a value</h2>
+              <div className="sw-new">
+                <input
+                  className="is-mono"
+                  placeholder="NEW_VALUE_NAME"
+                  aria-label="Name"
+                  value={newName}
+                  onChange={(event) => setNewName(event.target.value.toUpperCase().replace(/[^A-Z0-9_]/g, '_'))}
+                />
+                <input
+                  type="password"
+                  {...NOT_A_LOGIN}
+                  placeholder="Value"
+                  aria-label="Value"
+                  disabled={!validNewName}
+                  value={drafts[newName] ?? ''}
+                  onChange={(event) => setDraft(newName, event.target.value || undefined)}
+                />
               </div>
-            </header>
-            <Clusters entries={custom} rowProps={rowProps} showTitles={false} />
-            <div className="sw-new">
-              <Icon name="add_circle" />
-              <input
-                className="is-mono"
-                placeholder="NEW_VALUE_NAME"
-                value={newName}
-                onChange={(event) => setNewName(event.target.value.toUpperCase().replace(/[^A-Z0-9_]/g, '_'))}
-              />
-              <input
-                type="password"
-                {...NOT_A_LOGIN}
-                placeholder="Value"
-                disabled={!validNewName}
-                value={drafts[newName] ?? ''}
-                onChange={(event) => setDraft(newName, event.target.value || undefined)}
-              />
-            </div>
+            </section>
           </section>
         ) : extra ? (
           <section className="sw-page">{extra.render()}</section>

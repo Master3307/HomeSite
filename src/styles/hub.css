@@ -2,7 +2,7 @@
  * /hub (src/pages/Hub.jsx, src/components/hub/*).
  *
  * Same language as the rest of the site: the purple gradient background,
- * soft glass panels (main.css .card), Google Sans Flex. Panels group
+ * the panels of /settings, Google Sans Flex. Panels group
  * content; inside them, lists are separated by hairlines, not more boxes.
  * Colour only where it means something (Discord status, errors, the
  * selected thing).
@@ -13,15 +13,15 @@
   --hub-text: var(--text-primary);
   --hub-soft: var(--text-secondary);
   --hub-faint: color-mix(in srgb, var(--text-primary) calc(55% + var(--quiet-lift, 0%)), transparent);
-  --hub-line: color-mix(in srgb, var(--text-primary) 9%, transparent);
+  --hub-line: color-mix(in srgb, var(--text-primary) 12%, transparent);
   --hub-hover: color-mix(in srgb, var(--text-primary) 6%, transparent);
   --hub-press: color-mix(in srgb, var(--text-primary) 10%, transparent);
-  --hub-panel: color-mix(in srgb, var(--text-primary) 3%, transparent);
+  --hub-panel: color-mix(in srgb, var(--bg-secondary) 70%, transparent);
   --hub-field: color-mix(in srgb, var(--bg-primary) 55%, transparent);
-  --hub-select: color-mix(in srgb, var(--accent) 72%, transparent);
-  --hub-shadow: 0 10px 30px rgba(0, 0, 0, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.047);
-  --hub-radius: 13px;
-  --hub-radius-small: 9px;
+  --hub-select: var(--accent);
+  --hub-shadow: inset 0 0 0 1px var(--hub-line);
+  --hub-radius: 16px;
+  --hub-radius-small: 11px;
   --hub-online: #23a55a;
   --hub-idle: #f0b232;
   --hub-dnd: #f23f43;
@@ -29,7 +29,7 @@
   --hub-bad: #ff8d9b;
   --hub-good: #7be3ad;
   --hub-mono: "JetBrainsMono Nerd Font Mono", "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
-  --hub-nav-width: 220px;
+  --hub-nav-width: 236px;
 
   /* the shared admin pieces (2FA code field, settings buttons) */
   --bk-surface: var(--hub-panel);
@@ -532,8 +532,11 @@
   width: 100%;
   height: 100%;
   border-radius: 50%;
-  background: var(--hub-press);
   object-fit: cover;
+}
+
+.hub-avatar__blank {
+  background: var(--hub-press);
 }
 
 .hub-avatar.has-status .hub-avatar__img {
@@ -574,10 +577,15 @@
   height: 40px;
   overflow: hidden;
   border-radius: 12px;
-  background: var(--hub-select);
-  color: #fff;
+  background: var(--hub-press);
+  color: var(--hub-text);
   font-size: 0.85rem;
   font-weight: 700;
+}
+
+/* Nothing behind a picture: what is see-through in it shows the page. */
+.hub-guild-icon:has(img) {
+  background: none;
 }
 
 .hub-guild-icon img {
@@ -606,8 +614,6 @@
   border-radius: var(--hub-radius);
   background: var(--hub-panel);
   box-shadow: var(--hub-shadow);
-  -webkit-backdrop-filter: blur(13px);
-  backdrop-filter: blur(13px);
 }
 
 .hub-panel h2,
@@ -750,7 +756,7 @@
   min-height: 0;
   /* The settings sections nest in here; short screens scroll the list, not the page. */
   overflow-y: auto;
-  scrollbar-width: thin;
+  scrollbar-width: none;
   margin-inline: -0.2rem;
   padding-inline: 0.2rem;
 }
@@ -761,8 +767,8 @@
   justify-content: flex-start;
   gap: 0.7rem;
   width: 100%;
-  min-height: 2.5rem;
-  padding: 0.4rem 0.65rem;
+  min-height: 2.2rem;
+  padding: 0.25rem 0.65rem;
   border: 0;
   border-radius: var(--hub-radius-small);
   background: none;
@@ -783,6 +789,16 @@
 .hub-nav__item.is-active {
   background: var(--hub-select);
   color: #fff !important;
+}
+
+.hub-nav__list .hub-nav__item--group {
+  margin-top: 0.55rem;
+}
+
+.hub-nav__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .hub-nav__item--small {
@@ -812,8 +828,8 @@
   gap: 1.1rem;
   width: 100%;
   min-width: 0;
-  max-width: 1320px;
-  padding: 1.6rem 1.75rem 3rem;
+  max-width: 2000px;
+  padding: 1.6rem clamp(1.25rem, 2.4vw, 2.75rem) 3rem;
 }
 
 .hub-pagehead h1 {
@@ -849,19 +865,12 @@
   min-width: 0;
 }
 
-.hub-welcome__hello {
-  margin: 0;
-  color: var(--hub-soft);
-  font-size: 1rem;
-}
-
 .hub-welcome h1 {
   margin: 0;
-  font-size: clamp(2.2rem, 5vw, 3.6rem);
-  font-weight: 850;
-  font-variation-settings: "wdth" 88;
-  line-height: 1;
-  letter-spacing: -0.035em;
+  font-size: 1.75rem;
+  font-weight: 750;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
   overflow-wrap: anywhere;
 }
 
@@ -869,7 +878,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.2rem 1.1rem;
-  margin: 0.55rem 0 0;
+  margin: 0.15rem 0 0;
   color: var(--hub-soft);
   font-size: 0.93rem;
 }
@@ -877,19 +886,6 @@
 .hub-welcome__meta > span {
   display: inline-flex;
   align-items: center;
-}
-
-.hub-welcome__side {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 0.5rem;
-  color: var(--hub-soft);
-  font-size: 0.86rem;
-}
-
-.hub-welcome__side p {
-  margin: 0;
 }
 
 /* ---------- overview ---------- */
@@ -930,7 +926,7 @@
   letter-spacing: -0.02em;
 }
 
-.hub-figure span {
+.hub-figure > span {
   font-size: 0.9rem;
 }
 
@@ -945,7 +941,7 @@
 
 .hub-columns {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1.1rem;
   align-items: start;
 }
@@ -1153,11 +1149,8 @@
   align-items: center;
   gap: 0.5rem;
   max-height: calc(100vh - 2rem);
-  padding: 0.75rem 0;
+  padding: 0.25rem 0;
   overflow-y: auto;
-  border-radius: var(--hub-radius);
-  background: var(--hub-panel);
-  box-shadow: var(--hub-shadow);
   scrollbar-width: none;
 }
 
@@ -1215,7 +1208,7 @@
 }
 
 .hub-rail__item.is-active > .material-symbols-outlined {
-  background: var(--hub-select);
+  background: color-mix(in srgb, var(--text-primary) 18%, transparent);
 }
 
 .hub-rail__line {
@@ -1259,10 +1252,22 @@
   flex: 0 1 420px;
 }
 
+.hub-member-group h3,
+.hub-member__name {
+  color: var(--role, inherit);
+}
+
+/* Dark role colours are lifted until they can be read; the hue stays. */
+@supports (color: oklch(from red l c h)) {
+  .hub-member-group h3,
+  .hub-member__name {
+    color: oklch(from var(--role, var(--text-primary)) max(l, 0.8) min(c, 0.15) h);
+  }
+}
+
 .hub-member-group h3 {
   margin: 0.6rem 0 0.25rem;
   padding: 0 0.5rem;
-  color: var(--role, var(--hub-soft));
   font-size: 0.86rem;
   font-weight: 650;
 }
@@ -1297,7 +1302,7 @@
 }
 
 .hub-member.is-offline {
-  opacity: 0.45;
+  opacity: 0.68;
 }
 
 .hub-member.is-offline:hover {
@@ -2702,6 +2707,17 @@
   cursor: pointer;
 }
 
+.hub-logs__source--row {
+  flex-direction: row;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.hub-logs__source--row span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .hub-logs__source:hover {
   background: var(--hub-hover);
 }
@@ -3004,21 +3020,9 @@
   gap: 0.75rem;
 }
 
-.hub-tables {
-  display: flex;
-  flex-direction: column;
-  gap: 0.8rem;
-}
-
-.hub-tables__names {
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
 .hub-grid-table {
   overflow: auto;
-  max-height: calc(100vh - 290px);
+  max-height: calc(100vh - 235px);
   border-radius: var(--hub-radius);
   background: var(--hub-panel);
   box-shadow: var(--hub-shadow);
@@ -3319,6 +3323,17 @@
 
 /* ---------- tablets ---------- */
 
+@media (max-width: 1500px) {
+  .hub-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* What happened, across both. */
+  .hub-column:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
 @media (max-width: 1180px) {
   .hub-figures {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -3489,14 +3504,6 @@
     gap: 0.8rem 1rem;
   }
 
-  .hub-welcome__side {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-  }
-
   .hub-columns {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -3652,16 +3659,8 @@
     margin: 6px;
   }
 
-  .hub-welcome .hub-avatar {
-    --size: 60px !important;
-  }
-
   .hub-welcome__text {
     flex: 1 1 0;
-  }
-
-  .hub-welcome h1 {
-    font-size: 2rem;
   }
 
   .hub-welcome__meta {

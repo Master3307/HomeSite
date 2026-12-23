@@ -1,4 +1,6 @@
+import RollingText from '../RollingText.jsx'
 import { Avatar, Empty, ErrorNote, Icon, duration, timeAgo } from './common'
+import { readable } from '/src/lib/fdcTime'
 
 /* /hub overview: what's happening right now, the services, the servers, recent website activity. */
 
@@ -82,7 +84,7 @@ export default function Overview({ data, error, onOpenTab }) {
       <section className="hub-figures" aria-label="Right now">
         {figures.map((figure) => (
           <div key={figure.label} className="hub-figure">
-            <strong>{figure.value ?? '–'}</strong>
+            <strong>{figure.value == null ? '–' : <RollingText text={figure.value} />}</strong>
             <span>{figure.label}</span>
             {figure.sub && <small>{figure.sub}</small>}
           </div>
@@ -90,6 +92,35 @@ export default function Overview({ data, error, onOpenTab }) {
       </section>
 
       <div className="hub-columns">
+        <div className="hub-column">
+          <section className="hub-panel">
+            <h2>Services</h2>
+            <Services services={data.services} />
+          </section>
+          <section className="hub-panel">
+            <div className="hub-panel__head">
+              <h2>Servers</h2>
+              <button type="button" className="hub-textbutton" onClick={() => onOpenTab('members')}>
+                Members
+              </button>
+            </div>
+            <ul className="hub-guilds">
+              {(discord.guilds ?? []).map((guild) => (
+                <li key={guild.id}>
+                  <span className="hub-guild-icon">{guild.icon ? <img src={guild.icon} alt="" /> : guild.name.slice(0, 2)}</span>
+                  <span className="hub-guilds__text">
+                    <strong>{guild.name}</strong>
+                    <small>
+                      {guild.online} of {guild.memberCount} online
+                    </small>
+                  </span>
+                  <span className="hub-meter" style={{ '--share': `${guild.memberCount ? (guild.online / guild.memberCount) * 100 : 0}%` }} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+
         <div className="hub-column">
           <section className="hub-panel">
             <h2>Playing now</h2>
@@ -127,32 +158,6 @@ export default function Overview({ data, error, onOpenTab }) {
 
         <div className="hub-column">
           <section className="hub-panel">
-            <h2>Services</h2>
-            <Services services={data.services} />
-          </section>
-          <section className="hub-panel">
-            <div className="hub-panel__head">
-              <h2>Servers</h2>
-              <button type="button" className="hub-textbutton" onClick={() => onOpenTab('members')}>
-                Members
-              </button>
-            </div>
-            <ul className="hub-guilds">
-              {(discord.guilds ?? []).map((guild) => (
-                <li key={guild.id}>
-                  <span className="hub-guild-icon">{guild.icon ? <img src={guild.icon} alt="" /> : guild.name.slice(0, 2)}</span>
-                  <span className="hub-guilds__text">
-                    <strong>{guild.name}</strong>
-                    <small>
-                      {guild.online} of {guild.memberCount} online
-                    </small>
-                  </span>
-                  <span className="hub-meter" style={{ '--share': `${guild.memberCount ? (guild.online / guild.memberCount) * 100 : 0}%` }} />
-                </li>
-              ))}
-            </ul>
-          </section>
-          <section className="hub-panel">
             <div className="hub-panel__head">
               <h2>On the website</h2>
               <button type="button" className="hub-textbutton" onClick={() => onOpenTab('live')}>
@@ -164,7 +169,7 @@ export default function Overview({ data, error, onOpenTab }) {
                 {data.recentActivity.map((entry) => (
                   <li key={entry.seq} className={entry.level === 'risky' ? 'is-risky' : ''}>
                     <p>
-                      <strong>{entry.actor?.name ?? 'Someone'}</strong> {entry.summary}
+                      <strong>{entry.actor?.name ?? 'Someone'}</strong> {readable(entry.summary)}
                     </p>
                     <time dateTime={entry.at}>{timeAgo(entry.at)}</time>
                   </li>

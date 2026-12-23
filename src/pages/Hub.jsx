@@ -19,6 +19,7 @@ import Database from '/src/components/hub/Database'
 import '/src/styles/backup.css'
 import '/src/styles/hub.css'
 import SiteLogo from '/src/components/SiteLogo'
+import { formatLocal } from '/src/lib/fdcTime'
 
 // xterm.js is big; only load it when the console is opened.
 const Console = lazy(() => import('/src/components/hub/Console'))
@@ -31,13 +32,13 @@ const Console = lazy(() => import('/src/components/hub/Console'))
 
 const TABS = [
   { id: 'overview', icon: 'space_dashboard', title: 'Overview', mobile: true },
-  { id: 'members', icon: 'groups', title: 'Members', mobile: true },
+  { id: 'members', group: true, icon: 'groups', title: 'Members', mobile: true },
   { id: 'live', icon: 'sensors', title: 'Live', mobile: true },
-  { id: 'commands', icon: 'terminal', title: 'Commands' },
+  { id: 'commands', group: true, icon: 'terminal', title: 'Commands' },
   { id: 'console', icon: 'keyboard', title: 'Console', mobile: true },
   { id: 'logs', icon: 'receipt_long', title: 'Logs' },
   { id: 'database', icon: 'database', title: 'Database' },
-  { id: 'settings', icon: 'tune', title: 'Settings' },
+  { id: 'settings', group: true, icon: 'tune', title: 'Settings' },
 ]
 
 const tabPath = (id) => (id === 'overview' ? '/hub' : `/hub/${id}`)
@@ -51,9 +52,6 @@ function Login({ session, onDone }) {
   const [code, setCode] = useState('')
   const [error, setError] = useState(null)
   const [busy, setBusy] = useState(false)
-  useEffect(() => {
-    if (session.twoFactorFreshUntil) markFresh(session.twoFactorFreshUntil)
-  }, [session.twoFactorFreshUntil])
   // A code from a moment ago (e.g. on the admin page) still counts: none asked.
   const needsCode = useNeedsCode(session.twoFactor)
 
@@ -146,7 +144,7 @@ function Login({ session, onDone }) {
         <button type="submit" className="hub-button hub-login__submit" disabled={busy || !session.configured}>
           {busy ? 'Checking…' : 'Unlock'}
         </button>
-        <Link to="/" className="hub-login__back">
+        <Link to="/" className="is-button hub-login__back">
           Back to the site
         </Link>
       </form>
@@ -161,7 +159,7 @@ function greeting() {
   return hour < 5 ? 'Good night' : hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'
 }
 
-function Welcome({ overview, session, onLogout }) {
+function Welcome({ overview }) {
   const viewer = overview?.viewer
   const owner = overview?.discord?.owner
   const ownerIsViewer = !viewer || viewer.discordUserId === owner?.id
@@ -184,17 +182,19 @@ function Welcome({ overview, session, onLogout }) {
   return (
     <header className="hub-welcome">
       {person?.discordId ? (
-        <a className="hub-welcome__avatar" href={userPageUrl(person.discordId)} title="Open the profile">
-          <Avatar src={person.avatar} decoration={person.decoration} status={member?.status} size={88} />
+        <a className="is-button hub-welcome__avatar" href={userPageUrl(person.discordId)} title="Open the profile">
+          <Avatar src={person.avatar} decoration={person.decoration} status={member?.status} size={56} />
         </a>
       ) : (
-        <span className="hub-welcome__avatar">
-          <Avatar src={person?.avatar} size={88} />
+        <span className="is-button hub-welcome__avatar">
+          <Avatar src={person?.avatar} size={56} />
         </span>
       )}
       <div className="hub-welcome__text">
-        <p className="hub-welcome__hello">{greeting()},</p>
-        <h1>{person?.name ?? 'welcome back'}</h1>
+        <h1>
+          {greeting()}
+          {person && `, ${person.name}`}
+        </h1>
         {person && (
           <p className="hub-welcome__meta">
             <span>{person.handle}</span>
@@ -206,22 +206,6 @@ function Welcome({ overview, session, onLogout }) {
               </span>
             )}
           </p>
-        )}
-      </div>
-      <div className="hub-welcome__side">
-        {session.viaDiscord ? (
-          <p>Unlocked by your Discord login on the site</p>
-        ) : (
-          <>
-            <p>
-              Unlocked with {session.twoFactor ? '2FA' : 'the hub key'} until{' '}
-              {new Date(session.expiresAt).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}
-            </p>
-            <button type="button" className="hub-button hub-button--quiet" onClick={onLogout}>
-              <Icon name="lock" />
-              Lock
-            </button>
-          </>
         )}
       </div>
     </header>
@@ -307,7 +291,7 @@ function NavLinks({ tab, onPick, only, slot = null }) {
       <Link
         to={tabPath(entry.id)}
         onClick={onPick}
-        className={`hub-nav__item${tab === entry.id ? ' is-active' : ''}`}
+        className={`hub-nav__item is-button${tab === entry.id ? ' is-active' : ''}${entry.group ? ' hub-nav__item--group' : ''}`}
         aria-current={tab === entry.id ? 'page' : undefined}
       >
         <Icon name={entry.icon} />
@@ -335,7 +319,10 @@ export default function Hub() {
 
   const checkSession = useCallback(async () => {
     try {
-      setSession(await loadHubSession())
+      const next = await loadHubSession()
+      // How long the code this was unlocked with still counts: no code field until then.
+      markFresh(next.twoFactorFreshUntil || 0)
+      setSession(next)
       setSessionError(null)
     } catch {
       setSessionError(new HubError('The account API is not reachable.'))
@@ -429,7 +416,7 @@ export default function Hub() {
   return (
     <div className={`hub hub--${tab}`}>
       {head}
-      <aside className="hub-nav">
+      <aside className="hub-nav" data-pane="">
         <div className="hub-nav__brand">
           <SiteLogo variant="icon" className="hub-nav__logo" />
           <span>Hub</span>
@@ -438,12 +425,20 @@ export default function Hub() {
           <NavLinks tab={tab} slot={<div ref={setSettingsNav} className="hub-nav__sub" />} />
         </nav>
         <div className="hub-nav__foot">
-          <Link to="/" className="hub-nav__item hub-nav__item--small">
+          <Link to="/" className="is-button hub-nav__item hub-nav__item--small">
             <Icon name="home" />
             <span>Back to the site</span>
           </Link>
-          <div className="hub-nav__theme">
-            <ThemeSwitch />
+          <div className="hub-nav__row">
+            <div className="hub-nav__theme">
+              <ThemeSwitch />
+            </div>
+            {!session.viaDiscord && (
+              <button type="button" className="hub-button hub-button--ghost" onClick={lock} title={`Unlocked with ${session.twoFactor ? '2FA' : 'the hub key'} until ${formatLocal(session.expiresAt, '', { hour: '2-digit', minute: '2-digit' })}`}>
+                <Icon name="lock" />
+                Lock
+              </button>
+            )}
           </div>
         </div>
       </aside>
@@ -462,7 +457,7 @@ export default function Hub() {
             <span className="hub-sheet__grip" />
             <nav className="hub-sheet__grid">
               <NavLinks tab={tab} only={(entry) => !entry.mobile} onPick={() => setMoreOpen(false)} />
-              <Link to="/" className="hub-nav__item">
+              <Link to="/" className="is-button hub-nav__item">
                 <Icon name="home" />
                 <span>Site</span>
               </Link>
@@ -486,11 +481,14 @@ export default function Hub() {
         {/* Phones (no sidebar): the house, back to the site. */}
         <SiteLogo variant="icon" className="hub-main__logo" />
         {tab === 'overview' ? (
-          <Welcome overview={data} session={session} onLogout={lock} />
+          <Welcome overview={data} />
         ) : (
-          <header className="hub-pagehead">
-            <h1>{current.title}</h1>
-          </header>
+          // The settings have their open section as the title.
+          tab !== 'settings' && (
+            <header className="hub-pagehead">
+              <h1>{current.title}</h1>
+            </header>
+          )
         )}
         <TabBoundary key={tab}>{content()}</TabBoundary>
         {/*

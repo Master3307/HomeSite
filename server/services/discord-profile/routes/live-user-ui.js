@@ -27,6 +27,18 @@ const ICONS = {
   chevron: "M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z",
 };
 
+/*
+ * The page's address on the gateway (API_ORIGIN) when it was opened on its old
+ * one (a sibling host, kept as an alias), else null. It logs in through the
+ * gateway, which refuses requests coming from the old address.
+ */
+export function currentAddress(hostname, path, address = siteConfig.origin("PROFILE_API_ORIGIN"), gateway = siteConfig.rawOrigin("API_ORIGIN")) {
+  if (!gateway || !hostname) return null;
+  const host = new URL(gateway).hostname;
+  const site = (name) => name.split(".").slice(-2).join(".");
+  return hostname !== host && host.includes(".") && site(hostname) === site(host) ? `${address}${path}` : null;
+}
+
 const icon = (name, size = 20) =>
   `<svg class="i" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[name]}"/></svg>`;
 
@@ -297,7 +309,16 @@ a:hover { text-decoration: underline; }
 
   const STATUS = { online: "Online", idle: "Idle", dnd: "Do not disturb", offline: "Offline", invisible: "Offline" };
   const KIND = { 0: "Playing", 1: "Streaming", 2: "Listening to", 3: "Watching", 4: "Custom status", 5: "Competing in" };
-  const fmtDate = (value) => (value ? new Date(value).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) : "—");
+  // The clock and time zone chosen on the site (src/lib/prefs.js), which this page shares its storage with.
+  const times = (() => {
+    try {
+      const { clock, timeZone } = JSON.parse(localStorage.getItem("homesite:prefs")) || {};
+      const chosen = { dateStyle: "medium", timeStyle: "short", ...(clock === "12" ? { hour12: true } : clock === "24" ? { hourCycle: "h23" } : {}), ...(timeZone && timeZone !== "auto" ? { timeZone } : {}) };
+      new Intl.DateTimeFormat(undefined, chosen);
+      return chosen;
+    } catch { return { dateStyle: "medium", timeStyle: "short" }; }
+  })();
+  const fmtDate = (value) => (value ? new Date(value).toLocaleString(undefined, times) : "—");
   function ago(value) {
     if (!value) return "";
     const seconds = Math.round((Date.now() - new Date(value)) / 1000);
@@ -471,6 +492,8 @@ a:hover { text-decoration: underline; }
 
 export function registerLiveUserUiRoute(app) {
   app.get(/^\/(\d{17,20})-ui\/?$/, async (req, res) => {
+    const moved = currentAddress(req.hostname, req.path);
+    if (moved) return res.redirect(302, moved);
     const id = req.params[0];
     if (privacy.isHidden(id)) return res.status(404).send("Unknown user");
     const authenticated = Boolean(await hubAccess(req));

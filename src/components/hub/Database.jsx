@@ -429,14 +429,27 @@ function Tables({ onLocked }) {
   const discordColumn = table?.columns.find((column) => column.name === 'discord_user_id')
 
   return (
-    <div className="hub-tables">
-      <div className="hub-filters hub-tables__names" role="tablist">
+    <div className="hub-logs">
+      <aside className="hub-logs__sources">
+        <ul>
+          {list?.tables.map((entry) => (
+            <li key={entry.name}>
+              <button type="button" aria-pressed={entry.name === name} className={`hub-logs__source hub-logs__source--row${entry.name === name ? ' is-active' : ''}`} onClick={() => setName(entry.name)}>
+                <span>{entry.name}</span>
+                <small>{entry.rows}</small>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </aside>
+      <div className="hub-logs__main">
+      <select className="hub-logs__picker" value={name ?? ''} onChange={(event) => setName(event.target.value)} aria-label="Table">
         {list?.tables.map((entry) => (
-          <button key={entry.name} type="button" role="tab" aria-selected={entry.name === name} className={`hub-filter${entry.name === name ? ' is-on' : ''}`} onClick={() => setName(entry.name)}>
-            {entry.name} <span className="hub-filter__count">{entry.rows}</span>
-          </button>
+          <option key={entry.name} value={entry.name}>
+            {entry.name} ({entry.rows})
+          </option>
         ))}
-      </div>
+      </select>
       <ErrorNote error={listError ?? error} />
       {table && (
         <>
@@ -502,6 +515,7 @@ function Tables({ onLocked }) {
           </div>
         </>
       )}
+      </div>
       {editing && table && (
         <div className="hub-modal" role="dialog" aria-modal="true" onClick={(event) => event.target === event.currentTarget && setEditing(null)}>
           <RowEditor

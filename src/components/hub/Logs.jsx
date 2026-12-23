@@ -80,7 +80,7 @@ export default function Logs({ onLocked }) {
     <div className="hub-logs">
       <aside className="hub-logs__sources">
         <div className="hub-logs__sources-head">
-          <strong>Logs</strong>
+          <strong>Sources</strong>
           <button type="button" className="hub-icon-button" title="Reload the list" onClick={reload}>
             <Icon name="refresh" />
           </button>
