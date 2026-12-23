@@ -1949,7 +1949,7 @@
             "playing": "playing",
             "listening": "listening",
             "bots": "bots",
-            "people": "people",
+            "people": "People",
             "servers": "servers",
             "of": "{{online}} of {{total}} online"
         },
@@ -2418,7 +2418,7 @@
         "ownLabel": "Own period: name",
         "ownFrom": "Own period: first day",
         "ownTo": "Own period: last day",
-        "picture": "Picture",
+        "picture": "Pictures",
         "decoration": "Avatar decoration",
         "username": "@name",
         "tag": "Server tag",
