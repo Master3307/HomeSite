@@ -453,6 +453,185 @@
 }
 
 /* =========================================================
+   Loading (CatLoading.jsx): a wheel whose line draws itself and
+   starts to turn. Once the cat is loaded it closes the line,
+   fills, draws a checkmark and goes; then the cat comes
+   ========================================================= */
+
+.loading-wheel {
+  --wheel: var(--text-primary);
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  animation: loading-wheel-in 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.25) 0.5s both;
+}
+.loading-wheel > svg {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: color-mix(in srgb, var(--wheel) 14%, transparent);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+}
+.loading-wheel > svg:first-child {
+  animation: loading-wheel-turn 0.9s linear infinite;
+}
+.loading-wheel__line {
+  stroke: color-mix(in srgb, var(--wheel) 75%, transparent);
+  stroke-dasharray: 28 100;
+  animation: loading-wheel-draw 0.8s cubic-bezier(0.3, 0, 0.2, 1) 0.55s backwards;
+}
+/* Goes on from another wheel. */
+.loading-wheel.is-running,
+.is-running .loading-wheel__line {
+  animation: none;
+}
+@keyframes loading-wheel-in {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+@keyframes loading-wheel-draw {
+  from {
+    stroke-dasharray: 0 100;
+  }
+}
+@keyframes loading-wheel-turn {
+  from {
+    transform: rotate(var(--turn, 0deg));
+  }
+  to {
+    transform: rotate(calc(var(--turn, 0deg) + 360deg));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loading-wheel,
+  .loading-wheel :is(svg, circle) {
+    animation: none;
+  }
+}
+:root.motion-reduce .loading-wheel,
+:root.motion-reduce .loading-wheel :is(svg, circle) {
+  animation: none;
+}
+.loading-wheel.loading-wheel--done {
+  --done: #fff;
+  --done-back: rgb(255 255 255 / 0.28);
+  animation: loading-wheel-leave 0.2s ease-in 1.25s forwards;
+}
+:root[data-theme="light"] .loading-wheel--done {
+  --done: var(--wheel);
+  --done-back: color-mix(in srgb, var(--wheel) 14%, transparent);
+}
+.loading-wheel--done::before {
+  content: "";
+  grid-area: 1 / 1;
+  width: 93%;
+  height: 93%;
+  border-radius: 50%;
+  background: var(--done-back);
+  animation: loading-wheel-fill 0.36s cubic-bezier(0.3, 0, 0.2, 1) 0.6s backwards;
+}
+.loading-wheel.loading-wheel--done > svg:first-child {
+  /* Starts as fast as it was turning (400° a second), then slows down. */
+  animation: loading-wheel-land 0.95s cubic-bezier(0.4, 0.63, 0.6, 1) forwards;
+}
+.loading-wheel--done .loading-wheel__line {
+  stroke: var(--done);
+  stroke-dasharray: 100 100;
+  animation: loading-wheel-close 0.95s cubic-bezier(0.45, 0, 0.4, 1);
+}
+/* The faint track would show through the filled circle. */
+.loading-wheel--done circle:first-child {
+  opacity: 0;
+  animation: loading-wheel-track 0.9s;
+}
+@keyframes loading-wheel-track {
+  from {
+    opacity: 1;
+  }
+}
+.loading-wheel__check {
+  animation: loading-wheel-check-in 0.4s cubic-bezier(0.3, 0, 0.3, 1) 0.8s backwards;
+}
+/* Only drawn at the end. */
+.loading-wheel:not(.loading-wheel--done) > .loading-wheel__check {
+  display: none;
+}
+.loading-wheel__check path {
+  stroke: var(--done);
+  stroke-width: 3.6;
+  stroke-linejoin: round;
+  stroke-dasharray: 100 100;
+  animation: loading-wheel-check 0.35s cubic-bezier(0.45, 0.1, 0.3, 1) 0.8s backwards;
+}
+/* Loaded before the wheel was to be seen: the finished circle comes with its checkmark. */
+.loading-wheel--done.loading-wheel--quick {
+  animation:
+    loading-wheel-in 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.25) backwards,
+    loading-wheel-leave 0.15s ease-in 0.5s forwards;
+}
+.loading-wheel--done.loading-wheel--quick::before,
+.loading-wheel--done.loading-wheel--quick > svg:first-child,
+.loading-wheel--quick.loading-wheel--done circle {
+  animation: none;
+}
+.loading-wheel--quick :is(.loading-wheel__check, .loading-wheel__check path) {
+  animation-delay: 0.06s;
+}
+@keyframes loading-wheel-land {
+  from {
+    transform: rotate(var(--turn, 0deg));
+  }
+  to {
+    transform: rotate(calc(var(--turn, 0deg) + 240deg));
+  }
+}
+@keyframes loading-wheel-close {
+  from {
+    stroke-opacity: 0.75;
+    stroke-dasharray: var(--line, 28) 100;
+  }
+  90% {
+    stroke-opacity: 0.75;
+    stroke-dasharray: 100 100;
+  }
+}
+@keyframes loading-wheel-fill {
+  from {
+    transform: scale(0);
+  }
+}
+/* Not there at all at first: a line without length still has round ends. */
+@keyframes loading-wheel-check {
+  from {
+    stroke-dashoffset: 100;
+    opacity: 0;
+  }
+  5% {
+    opacity: 1;
+  }
+}
+@keyframes loading-wheel-check-in {
+  from {
+    transform: scale(0.7) rotate(-14deg);
+  }
+  70% {
+    transform: scale(1.12) rotate(2deg);
+  }
+}
+@keyframes loading-wheel-leave {
+  to {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+
+/* =========================================================
    The site's one cat (SiteCat.jsx): in a page's CatHome, or at
    its own spot in the window, where it can be dragged to
    ========================================================= */
@@ -657,6 +836,10 @@
 .cat-home--cozy > :not(.cat-home__scene) {
   position: relative;
   pointer-events: auto;
+}
+/* On the home's front, clear of the card it stands on. */
+.cat-home--cozy .cat-counters.tap-counter {
+  top: calc(var(--lobby-cat-full) - 4px);
 }
 /* Clear of the bed's upper rim. */
 .cat-home--cozy > .cat-home__call {

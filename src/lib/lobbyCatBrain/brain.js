@@ -1,3 +1,4 @@
+import { isWrongRoom, roomOf } from "../catRooms.js";
 import { siteConfig } from "../siteConfig";
 import { getSavedGuestName } from "../lobby";
 import {
@@ -291,8 +292,18 @@ export function createLobbyCatBrain({ getT, getSelf, speak, ask, isBusy, birthda
     pageVisit.greeted = true;
     if (!isActive()) return; // Quiet until the first pet.
 
-    run("arrive");
-    run("context");
+    // The page it woke up on (notice below): first when something is wrong there, else after the hello.
+    // Something wrong is asked for here as well: that notice can come before the cat has loaded.
+    const here = roomOf(window.location.pathname);
+    if (isWrongRoom(here)) waitingRoom = { what: here, room: true };
+    const room = waitingRoom && { type: "site", detail: { ...waitingRoom, waited: true } };
+    waitingRoom = null;
+    const wrong = room && isWrongRoom(room.detail.what);
+    if (!wrong || !run("notice", room)) {
+      run("arrive");
+      run("context");
+      if (room && !wrong) run("notice", room);
+    }
     runAll("milestones");
     // Who celebrates today: only members can see that.
     if (birthdays && account) {
@@ -318,6 +329,7 @@ export function createLobbyCatBrain({ getT, getSelf, speak, ask, isBusy, birthda
 
   const dripTimer = setInterval(pumpDrip, DRIP_CHECK_MS);
   let hoverTimer = null;
+  let waitingRoom = null;
 
   return {
     /** Page opened: work out who this is and greet them (or not). */
@@ -437,7 +449,11 @@ export function createLobbyCatBrain({ getT, getSelf, speak, ask, isBusy, birthda
 
     /** Something happened on the page (see catNotice in lib/lobbyCat.js). */
     notice(type, detail) {
-      if (!pageVisit?.greeted || !isActive()) return;
+      if (!pageVisit?.greeted) {
+        if (type === "site" && detail?.room) waitingRoom = detail;
+        return;
+      }
+      if (!isActive()) return;
       session.lastActivityAt = Date.now();
       run("notice", { type, detail });
     },

@@ -33,7 +33,8 @@ const CLOSED = '.dash-widget, .site-search__form, .cat-host, .cat-home, dialog, 
 export function findPerches(element = document.getElementById('root'), found = [], pinned = null) {
   for (const child of element?.children ?? []) {
     const style = getComputedStyle(child)
-    const card = child.matches(CARDS)
+    // One that only holds others (`data-panes`) and isn't drawn itself is none.
+    const card = child.matches(CARDS) && !(child.dataset.panes !== undefined && style.boxShadow === 'none')
     // A card may just be fading in.
     if (['fixed', 'sticky'].includes(style.position)) {
       pinned?.push(child)

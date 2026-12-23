@@ -2,11 +2,10 @@ import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 
 import { changeWardrobe, loadWardrobe } from '/src/lib/bongo'
-import { tomorrowAt } from '/src/lib/fdcTime'
+import { formatLocal, tomorrowAt } from '/src/lib/fdcTime'
 import DateTimePicker from '/src/components/cult/DateTimePicker'
 import '/src/styles/fdc.css'
-import CatPicker from './CatPicker'
-import { BongoCat } from './BongoRender'
+import OutfitPicker from './OutfitPicker'
 import '/src/styles/bongo.css'
 import PresetGrid from './Presets'
 import { describeOutfit } from '/shared/bongo-design.mjs'
@@ -31,7 +30,7 @@ const SEASON_CLOTHES = { halloween: 'Halloween', advent: 'Advent', december: 'Ch
 
 const sourceText = (current) => {
   if (!current) return ''
-  const until = current.until ? new Date(current.until).toLocaleString(undefined, { weekday: 'short', hour: '2-digit', minute: '2-digit' }) : null
+  const until = current.until ? formatLocal(current.until, '', { weekday: 'short', hour: '2-digit', minute: '2-digit' }) : null
   switch (current.source) {
     case 'temporary':
       return `a temporary outfit until ${until}`
@@ -59,7 +58,6 @@ export default function LobbyWardrobe({ catalog, onClose, onChanged }) {
   const [customInterval, setCustomInterval] = useState('')
   const [outfitName, setOutfitName] = useState('')
   const [outfitList, setOutfitList] = useState('')
-  const [pose, setPose] = useState('up')
   // The tab is part of the address (?lobby=wardrobe / wardrobe-auto, set by the lobby cat).
   const [lobbyParam, setLobbyParam] = useUrlParam('lobby')
   const section = lobbyParam === 'wardrobe-auto' ? 'auto' : 'dress'
@@ -174,20 +172,7 @@ export default function LobbyWardrobe({ catalog, onClose, onChanged }) {
           <p className="bongo-dialog__status">{error ?? 'Loading…'}</p>
         ) : section === 'dress' ? (
           <div className="bw">
-            <aside className="bw-side">
-              <button
-                type="button"
-                className="bw-stage"
-                title="Click to make it tap"
-                onClick={() => {
-                  setPose((current) => (current === 'left' ? 'right' : 'left'))
-                  setTimeout(() => setPose('up'), 150)
-                }}
-              >
-                <BongoCat catalog={catalog} outfit={draft} pose={pose} width={176} />
-              </button>
-              <p className="bw-desc">{describeOutfit(catalog, draft)}</p>
-
+            <OutfitPicker catalog={catalog} value={draft} onChange={setDraft} extraTabs={extraTabs}>
               <button
                 type="button"
                 className="bongo-button bw-wear"
@@ -233,9 +218,7 @@ export default function LobbyWardrobe({ catalog, onClose, onChanged }) {
                   Save as preset
                 </button>
               )}
-            </aside>
-
-            <CatPicker catalog={catalog} mode="single" value={draft} onChange={(slot, id) => setDraft((current) => ({ ...current, [slot]: id }))} extraTabs={extraTabs} />
+            </OutfitPicker>
 
             {untilOn && (
               <section className="fdc bw-time" aria-label="Wear it until">

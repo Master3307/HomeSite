@@ -1,10 +1,12 @@
 import { lazy, memo, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useLocation } from "react-router";
 import twemoji from "@twemoji/api";
 import { getCurrentAccount } from "/src/lib/account";
 import { useAccountSettings } from "/src/lib/accountSettings";
 import { CAT_NOTICE_EVENT, CAT_SAY_EVENT } from "/src/lib/lobbyCat";
 import { catHomeLook, catState, catWhere } from "/src/lib/catPlace";
+import { areaOf } from "/src/lib/pageArea";
 import { enterCat } from "/src/lib/catEntrance";
 import { watchAway } from "/src/lib/catAway";
 import { fireworks } from "/src/lib/catEffects";
@@ -22,6 +24,8 @@ import { BongoCat, CAT_POSES } from "/src/components/bongo/BongoRender";
 import { outfitLayers, unionBounds } from "/shared/bongo-design.mjs";
 import { useUrlParam } from "/src/lib/urlState";
 import { countPet, countTap, GOODBYE_KEY } from "/src/lib/members";
+import { isCalm } from "/src/lib/catMoves";
+import { purr } from "/src/lib/sounds";
 import "/src/styles/LobbyCat.css";
 import "/src/styles/bongo.css";
 
@@ -29,6 +33,7 @@ import "/src/styles/bongo.css";
 const CatEmotes = memo(CatEmotesBar);
 // Only editors open it; loaded on demand.
 const LobbyWardrobe = lazy(() => import("/src/components/bongo/LobbyWardrobe"));
+const OwnOutfit = lazy(() => import("./OwnOutfit"));
 
 const CAT_WIDTH = 132;
 const CAT_WIDTH_SMALL = 108;
@@ -37,7 +42,8 @@ const LOBBY_STYLE_EVENT = "homesite:lobby-style";
 const CHRISTMAS_CLOTHES = new Set(["advent", "december", "christmas"]);
 
 /*
- * The lobby cat wears what editors chose (server: services/lobbyStyle.cjs)
+ * The lobby cat wears what editors chose (server: services/lobbyStyle.cjs),
+ * away from the cult's pages what its person chose (prefs.catOutfit),
  * and taps along with every click and key press on the site, left, right,
  * left … (lib/bongo.js installBongoTap). Without imported game assets the
  * cat isn't shown at all.
@@ -73,10 +79,14 @@ function useLobbyLook() {
     return () => clearTimeout(timer);
   }, [style, refresh]);
 
+  const { pathname } = useLocation();
+  // At work on the cult's pages, in the same clothes for everyone.
+  const atWork = areaOf(pathname) === "cult";
   // No Christmas clothes for those who switched Christmas off (Settings → Winter).
   const { prefs } = useAccountSettings();
   const plain = !prefs.winter.christmas && style?.usual && CHRISTMAS_CLOTHES.has(style.label);
-  return { catalog, loading, style: useMemo(() => (plain ? { ...style, outfit: style.usual } : style), [plain, style]) };
+  const outfit = (!atWork && prefs.catOutfit) || (plain && style.usual) || null;
+  return { catalog, loading, atWork, style: useMemo(() => (outfit && style?.available ? { ...style, outfit } : style), [outfit, style]) };
 }
 
 const TWEMOJI_OPTIONS = {
@@ -106,20 +116,28 @@ export function useLobbyCatAvailable() {
  *   children more buttons on it
  */
 export function LobbyCatView(props) {
-  const { catalog, loading, style } = useLobbyLook();
+  const { catalog, loading, atWork, style } = useLobbyLook();
   const available = Boolean(catalog && style?.available);
   const pictures = useMemo(
     () => (available ? ["up", "left", "right", "down"].flatMap((name) => outfitLayers(catalog, style.outfit, CAT_POSES[name])).map((layer) => textureUrl(catalog, layer.file)) : []),
     [available, catalog, style],
   );
   const drawable = useImagesReady(pictures) && available;
-  // Only for the first look: another outfit later on doesn't start it all over.
-  const [loaded, setLoaded] = useState(false);
-  if (drawable && !loaded) setLoaded(true);
+  // It keeps its clothes on until the next ones are there.
+  const [outfit, setOutfit] = useState(null);
+  if (drawable && outfit !== style.outfit) setOutfit(style.outfit);
+  // It comes once the wheel in its place is gone; loaded already, there is no wheel.
+  const [arrived, setArrived] = useState(drawable);
+  const arrive = useCallback(() => setArrived(true), []);
+  // When its pictures were asked for; never, if they were all there.
+  const asked = useRef(Infinity);
+  useEffect(() => {
+    if (available) asked.current = performance.now();
+  }, [available]);
   if (!available) return loading || (catalog && !style) ? <CatLoading width={props.width} /> : null;
   // Nothing starts before it can be seen: no entrance, no words, no taps.
-  if (!loaded) return <CatLoading width={props.width} />;
-  return <BobbingCatCard catalog={catalog} outfit={style.outfit} {...props} />;
+  if (!outfit || !arrived) return <CatLoading width={props.width} ready={Boolean(outfit)} asked={asked} onEnd={arrive} />;
+  return <BobbingCatCard catalog={catalog} outfit={outfit} atWork={atWork} {...props} />;
 }
 
 /** A still picture of it (the dash widget's preview): nothing to pet, no taps counted. */
@@ -159,11 +177,12 @@ const GOODBYE_LINES = [
   "Goodbye, stranger. Take care out there. 🐾",
 ];
 
-function BobbingCatCard({ catalog, outfit, width = null, bubble = "left", talk = true, idle = true, tap = true, flip = false, name = "", children = null }) {
+function BobbingCatCard({ catalog, outfit, atWork, width = null, bubble = "left", talk = true, idle = true, tap = true, flip = false, name = "", children = null }) {
   const { t } = useTranslation("lobby-code");
   const { t: tCat } = useTranslation("lobby-cat");
   const [pose, setPose] = useState("up");
   const [editor, setEditor] = useState(false);
+  const [dressing, setDressing] = useState(false);
   // ?lobby=wardrobe (or wardrobe-auto, its second tab): the wardrobe, for FDC editors.
   const [lobbyParam, setLobbyParam] = useUrlParam("lobby");
   const wardrobeOpen = Boolean(lobbyParam?.startsWith("wardrobe"));
@@ -358,6 +377,7 @@ function BobbingCatCard({ catalog, outfit, width = null, bubble = "left", talk =
 
   function petCat() {
     heart(hitboxRef.current);
+    purr();
     countPet();
     brainRef.current?.pet();
   }
@@ -368,7 +388,7 @@ function BobbingCatCard({ catalog, outfit, width = null, bubble = "left", talk =
 
     if (
       !element ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      isCalm()
     ) {
       return;
     }
@@ -507,13 +527,17 @@ function BobbingCatCard({ catalog, outfit, width = null, bubble = "left", talk =
       </div>
       {children}
       {idle && <CatEmotes catalog={catalog} parts={parts} bubble={bubble} pose={setPose} name={name} />}
-      {editor && (
-        <button type="button" className="cat-button cat-button--dress" onClick={() => setWardrobeOpen(true)} title="Dress the lobby cat">
+      {(editor || !atWork) && (
+        <button type="button" className="cat-button cat-button--dress" onClick={() => (atWork ? setWardrobeOpen(true) : setDressing(true))} title={atWork ? "Dress the lobby cat" : tCat("ui.dress", { name })} aria-label={atWork ? "Dress the lobby cat" : tCat("ui.dress", { name })}>
           <span className="material-symbols-outlined" aria-hidden="true">
             checkroom
           </span>
-          <span className="visually-hidden">Dress the lobby cat</span>
         </button>
+      )}
+      {dressing && (
+        <Suspense fallback={null}>
+          <OwnOutfit catalog={catalog} name={name} worn={outfit} onClose={() => setDressing(false)} />
+        </Suspense>
       )}
       {wardrobeOpen && editor && (
         <Suspense fallback={null}>

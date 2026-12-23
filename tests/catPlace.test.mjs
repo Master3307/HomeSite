@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { catAtHome, catOptionsOf, fromPlace, nearHome, placeOn, snapToCard, toPlace, widthInHome } from '../src/lib/catPlace.js'
+import { pageOf } from '../src/lib/pageArea.js'
+import { callCat, catAtHome, catState, setCatPage, catOptionsOf, fromPlace, nearHome, placeOn, snapToCard, toPlace, widthInHome } from '../src/lib/catPlace.js'
 
 const size = { width: 132, height: 90 }
 const desktop = { width: 1920, height: 1080 }
@@ -81,4 +82,19 @@ test('called it leaves its home, also where it may not roam by itself', () => {
   const home = { always: true }
   assert.equal(catAtHome({ place, home, movedHere: false, own: { roam: 'dash' } }), true)
   assert.equal(catAtHome({ place, home, movedHere: false, own: { roam: 'dash' }, visit: place }), false)
+})
+
+test('a called cat stays while the tabs of the hub are switched, and leaves with the page', () => {
+  assert.equal(pageOf('/hub/live'), pageOf('/hub'))
+  assert.notEqual(pageOf('/cult/members'), pageOf('/cult/birthdays'))
+  globalThis.document = { documentElement: { clientWidth: 1920 } }
+  globalThis.window = { innerHeight: 1080 }
+  setCatPage('/hub/overview')
+  callCat({ x: 400, y: 300 })
+  setCatPage('/hub/settings/backup')
+  assert.ok(catState().visit)
+  setCatPage('/maps')
+  assert.equal(catState().visit, null)
+  delete globalThis.document
+  delete globalThis.window
 })

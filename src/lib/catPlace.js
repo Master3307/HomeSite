@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from 'react'
 
+import { pageOf } from './pageArea.js'
+
 /*
  * Where the lobby cat is. There is one cat for the whole site
  * (components/cult/SiteCat.jsx); pages only offer it a home
@@ -124,7 +126,7 @@ function save(place, more) {
 export const catState = () => state
 export const setCatAvailable = (available) => set({ available })
 /** Another page: a visit is over. */
-export const setCatPage = (path) => path !== state.path && set({ path, visit: null })
+export const setCatPage = (path) => path !== state.path && set({ path, visit: pageOf(path) === pageOf(state.path) ? state.visit : null })
 /** The dash is open; returns how to take that back. */
 export function offerDash(dash) {
   set({ dash })

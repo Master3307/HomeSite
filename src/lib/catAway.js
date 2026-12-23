@@ -217,7 +217,7 @@ export function playActivity(kind, cat, stage, { pose, side: prefer = 1 }) {
 
 /**
  * Watches for quiet times. `notice(type, detail)` tells the cat's brain:
- * `woken`, `snowcat` (someone sees it), `snowcat-hit`, `cold`, `warm`.
+ * `woken`, `snowcat` (someone sees it), `snowcat-hit`, `snowcat-lost`, `cold`, `warm`.
  * Returns { stop, isAway }.
  */
 export function watchAway(cat, stage, { pose, side = 1, notice }) {
@@ -280,7 +280,11 @@ export function watchAway(cat, stage, { pose, side = 1, notice }) {
       const first = !mouse
       mouse = at
       if (first) return
-      if ((snow || doing || asleep || cold) && stage.closest('.cat-host')?.matches('.is-dragged')) drop()
+      if ((snow || doing || asleep || cold) && stage.closest('.cat-host')?.matches('.is-dragged')) {
+        const friend = snow?.ready
+        drop()
+        if (friend) notice('snowcat-lost')
+      }
     }
     if (event.type === 'keydown') typedAt = Date.now()
     last = Date.now()

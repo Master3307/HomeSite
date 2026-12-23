@@ -24,6 +24,7 @@
  * ask(…), levelName(level).
  */
 
+import { isWrongRoom } from "../catRooms.js";
 import { adventCandles, favoriteRoom, holidayOf, isUsualHour, noteRoom } from "./habits";
 
 const FRIEND_TRUST = 3;
@@ -59,6 +60,7 @@ const DAYS_KNOWN_MILESTONES = [7, 30, 100, 200, 365];
 const EVERYONE = ["guest", "user", "owner", "leader", "admin"];
 
 const SITE_REMARK_GAP_MS = 90_000;
+const ROOM_REMARK_GAP_MS = 30_000;
 const SITE_REMARK_CHANCE = 0.5;
 const MOVED_REMARK_GAP_MS = 45_000;
 
@@ -748,19 +750,26 @@ export const MODULES = {
     },
     {
       // Something done on the site (SiteCat.jsx): a remark now and then, about each thing once a visit.
-      // A room of its home (`room`) it shows someone for the first time always gets one.
+      // Every room of its home (`room`, lib/catRooms.js) gets its own; where something went wrong it speaks up at once.
       id: "site",
       run(ctx) {
         const what = ctx.event.detail?.what;
         const { session } = ctx;
         if (ctx.event.type !== "site") return false;
-        const first = Boolean(ctx.event.detail.room) && noteRoom(ctx.memory, what) === 1;
-        if (session.noticed.has(`site:${what}`) || ctx.busy()) return false;
-        if (ctx.now - Math.max(session.siteAt ?? 0, session.lastSpokeAt) < SITE_REMARK_GAP_MS || (!first && Math.random() > SITE_REMARK_CHANCE)) return false;
+        const wrong = isWrongRoom(what);
+        // Said once it's done with its hello (brain.js greet).
+        const waited = Boolean(ctx.event.detail.waited);
+        const room = Boolean(ctx.event.detail.room);
+        if (room && !wrong) noteRoom(ctx.memory, what);
+        if (session.noticed.has(`site:${what}`) || (!wrong && !waited && ctx.busy())) return false;
+        const quiet = ctx.now - Math.max(session.siteAt ?? 0, session.lastSpokeAt);
+        if (!wrong && !waited && (quiet < (room ? ROOM_REMARK_GAP_MS : SITE_REMARK_GAP_MS) || (!room && Math.random() > SITE_REMARK_CHANCE))) return false;
         session.siteAt = ctx.now;
         session.noticed.add(`site:${what}`);
-        const favorite = ctx.event.detail.room && favoriteRoom(ctx.memory) === what && ctx.daily("favorite-room");
-        ctx.say([favorite ? ctx.line("notice.favoriteRoom", { count: ctx.memory.rooms[what] }) : ctx.line(`notice.site.${what}`)], { priority: "low" });
+        const favorite = room && favoriteRoom(ctx.memory) === what && ctx.daily("favorite-room");
+        const line = favorite ? ctx.line("notice.favoriteRoom", { count: ctx.memory.rooms[what] }) : ctx.line(`notice.site.${what}`);
+        if (waited && !wrong) ctx.later([line], { priority: "low" });
+        else ctx.say([line], { priority: wrong ? "now" : "low" });
         return true;
       },
     },
@@ -806,7 +815,10 @@ export const MODULES = {
         const { type, detail } = ctx.event;
         if (type !== "called") return false;
         if (!detail.addWidget || ctx.memory.daily["dash-widget"] === ctx.today) {
-          ctx.say([ctx.line("notice.called.hello")], { priority: "low" });
+          // Then a word about where it was called to.
+          const seen = ctx.session.noticed.has(`site:${detail.room}`);
+          ctx.session.noticed.add(`site:${detail.room}`);
+          ctx.say([ctx.line("notice.called.hello"), ...(seen ? [] : [ctx.line(`notice.site.${detail.room}`)])], { priority: "low" });
           return true;
         }
         ctx.ask({
@@ -862,6 +874,15 @@ export const MODULES = {
       run(ctx) {
         if (ctx.event.type !== "snowcat" || ctx.busy()) return false;
         ctx.say([ctx.line("notice.snowcat")]);
+        return true;
+      },
+    },
+    {
+      // It fell apart because the cat was carried away: sad, but nobody is to blame.
+      id: "snowcat-lost",
+      run(ctx) {
+        if (ctx.event.type !== "snowcat-lost") return false;
+        ctx.say([ctx.line("notice.snowcatLost")], { priority: "now" });
         return true;
       },
     },

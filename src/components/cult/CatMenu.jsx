@@ -25,6 +25,7 @@ export default function CatMenu({ name, atHome, dragging, children }) {
   const trigger = useMenuTrigger(({ x, y }) => {
     if (dragging.current) return
     const emotes = document.querySelector('.cat-host .cat-button--emotes')
+    const dress = document.querySelector('.cat-host .cat-button--dress')
     setMenu({
       x,
       y,
@@ -32,6 +33,8 @@ export default function CatMenu({ name, atHome, dragging, children }) {
       items: [
         // Its button, which is there when the game's emojis are imported (CatEmotes.jsx).
         emotes && { label: t('ui.allEmotes'), icon: 'celebration', onSelect: () => emotes.click() },
+        // On /cult only for editors (LobbyCat.jsx).
+        dress && { label: dress.title, icon: 'checkroom', onSelect: () => dress.click() },
         { label: t('ui.settings', { name }), icon: 'tune', onSelect: settings },
         { label: t('ui.visitHome', { name }), icon: 'home', onSelect: visit },
         !atHome && { label: t('ui.sendHome', { name }), icon: 'pets', onSelect: sendCatHome },

@@ -9,6 +9,7 @@ import { findPerches, perchBox, perchKey, perchOf } from '../../lib/catPerch.js'
 import { createShakeMeter } from '../../lib/catShake.js'
 import { CAT_WIDTH, catAtHome, catState, catWhere, fromPlace, moveCat, nearHome, onCatLeaving, sendCatHome, setCatAvailable, setCatPage, snapToCard, toPlace, useCatPlace, widthInHome } from '../../lib/catPlace.js'
 import { loadLobbyStyle } from '../../lib/bongo.js'
+import { isWrongRoom, roomOf } from '../../lib/catRooms.js'
 import { catNotice } from '../../lib/lobbyCat.js'
 import CatLoading from './CatLoading.jsx'
 import { useCallCat } from './useCallCat.js'
@@ -51,7 +52,7 @@ function resize(host, change, grip) {
   const before = wrap.offsetWidth
   flushSync(change)
   const from = before / wrap.offsetWidth
-  if (from === 1 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  if (from === 1 || isCalm()) return
   wrap.animate([{ transform: `scale(${from})` }, { transform: 'none' }], { duration: 180, easing: 'ease-out' })
   wrap.style.transformOrigin = `${grip.x * 100}% ${grip.y * 100}%`
 }
@@ -95,26 +96,7 @@ function bubbleFor(place, width, view) {
   return right > left ? 'right' : 'left'
 }
 
-/* The rooms of its home, and what happens in them: for a remark now and then (lobbyCatBrain/modules.js "site"). */
-const PAGES = [
-  [/^\/(home|heim)?$/, 'home'],
-  [/^\/about/, 'about'],
-  [/^\/dash/, 'dash'],
-  [/^\/maps/, 'maps'],
-  [/^\/card/, 'card'],
-  [/^\/search/, 'search'],
-  [/^\/activity/, 'activity'],
-  [/^\/hub/, 'hub'],
-  [/^\/cult\/?$/, 'cult'],
-  [/^\/cult\/members/, 'members'],
-  [/^\/cult\/birthdays/, 'birthdays'],
-  [/^\/cult\/stats/, 'stats'],
-  [/^\/cult\/notifications/, 'notifications'],
-  [/^\/cult\/moderation/, 'moderation'],
-  [/^(\/cult)?\/privacy/, 'privacy'],
-  [/^(\/cult)?\/settings/, 'settings'],
-  [/^\/cult\/(user|profile|@)/, 'profile'],
-]
+/* What happens in the rooms of its home (lib/catRooms.js), for a remark (lobbyCatBrain/modules.js "site"). */
 const TYPING_KEYS = 80
 const TYPING_MS = 20_000
 /* This many pages within WANDER_MS: it can hardly keep up. */
@@ -128,9 +110,9 @@ function useSiteNotices(pathname) {
     trail.current = [...trail.current.filter((time) => now - time < WANDER_MS), now]
     const wandering = trail.current.length >= WANDER_PAGES
     if (wandering) trail.current = []
-    const what = wandering ? 'wander' : PAGES.find(([pattern]) => pattern.test(pathname))?.[1]
-    // The cat (and its voice) may still be loading right after a page change.
-    const timer = what && setTimeout(() => catNotice('site', { what, room: !wandering }), 4000)
+    const what = wandering ? 'wander' : roomOf(pathname)
+    // The cat (and its voice) may still be loading right after a page change. Something wrong: right away.
+    const timer = setTimeout(() => catNotice('site', { what, room: !wandering }), isWrongRoom(what) ? 700 : 4000)
     return () => clearTimeout(timer)
   }, [pathname])
   useEffect(() => {
@@ -182,7 +164,7 @@ function Cat({ state, atHome }) {
       const [cat] = partsOf(host)
       if (!cat?.querySelector('img') || cat.hasAttribute('data-moving') || cat.style.opacity === '0') return
       clearInterval(timer)
-      catNotice('called', { addWidget: catState().dash?.add })
+      catNotice('called', { addWidget: catState().dash?.add, room: roomOf(catState().path) })
     }, 400)
     return () => clearInterval(timer)
   }, [host, visiting])
