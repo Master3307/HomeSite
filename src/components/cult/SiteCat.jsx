@@ -335,7 +335,12 @@ function Cat({ state, atHome }) {
 
   // Another window size, or the cat just loaded: the same relative spot again.
   useEffect(() => {
-    const update = () => setView(viewOf())
+    // Only what changes something: transitions end all over the page, at every hover.
+    const update = () =>
+      setView((before) => {
+        const now = viewOf()
+        return before.width === now.width && before.height === now.height && !host.classList.contains('cat-host--card') ? before : now
+      })
     const observer = new ResizeObserver(update)
     observer.observe(host)
     // The page grew or its widgets moved: a card the cat sits on may be elsewhere now.

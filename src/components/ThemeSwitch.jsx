@@ -64,12 +64,12 @@ export default function ThemeSwitch() {
     const distance = Math.abs(target - start)
 
     const root = document.documentElement
-    // Animations off (Settings → Look → None): the theme just switches.
-    if (root.classList.contains('motion-none') || distance < 0.001) {
+    // Easy to draw, or no animations at all (Settings → Look): the theme just switches. Every step in between restyles the whole page.
+    if (root.classList.contains('motion-light') || distance < 0.001) {
       settle(target)
       return
     }
-    const fewer = root.classList.contains('motion-reduce') || window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const fewer = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
     const startedAt = performance.now()
     // Shorter for small distances (a drag released near the end), never sluggish; quick with fewer animations.

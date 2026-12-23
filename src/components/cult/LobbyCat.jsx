@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { lazy, memo, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import twemoji from "@twemoji/api";
 import { getCurrentAccount } from "/src/lib/account";
@@ -12,7 +12,7 @@ import { emote, heart, loadArt, party, setGameArt } from "/src/lib/catProps";
 import { loadTodaysBirthdays } from "/src/lib/birthdays";
 import { keyOf, moodFor } from "/src/lib/lobbyCatBrain/moods";
 import { createLobbyCatBrain } from "/src/lib/lobbyCatBrain/brain";
-import CatEmotes from "./CatEmotes";
+import CatEmotesBar from "./CatEmotes";
 import CatLoading from "./CatLoading";
 import { useBubbleFollow } from "./useBubbleFollow";
 import { useCatSpeech } from "./useCatSpeech";
@@ -25,6 +25,8 @@ import { countPet, countTap, GOODBYE_KEY } from "/src/lib/members";
 import "/src/styles/LobbyCat.css";
 import "/src/styles/bongo.css";
 
+// Not drawn again with every tap of its paws.
+const CatEmotes = memo(CatEmotesBar);
 // Only editors open it; loaded on demand.
 const LobbyWardrobe = lazy(() => import("/src/components/bongo/LobbyWardrobe"));
 
@@ -205,7 +207,7 @@ function BobbingCatCard({ catalog, outfit, width = null, bubble = "left", talk =
     };
   }, []);
 
-  const { box, scale, aboveLine } = catShape(catalog, outfit, catWidth);
+  const { box, scale, aboveLine } = useMemo(() => catShape(catalog, outfit, catWidth), [catalog, outfit, catWidth]);
   // How far its bongos hang down (a share of its width): its home seats it by that, also while it's away.
   const hang = (box.h * scale - aboveLine) / catWidth;
   useLayoutEffect(() => {
@@ -214,10 +216,12 @@ function BobbingCatCard({ catalog, outfit, width = null, bubble = "left", talk =
     document.documentElement.style.setProperty("--cat-width", `${catWidth}px`);
   }, [hang, catWidth]);
 
+  const entranceRef = useRef(null);
   const hitboxRef = useRef(null);
   const petRef = useRef(null);
   const animationRef = useRef(null);
   const bubbleRef = useRef(null);
+  const parts = useCallback(() => ({ cat: entranceRef.current, stage: hitboxRef.current }), []);
 
 
   // Speech queue + the brain that decides what to say (lib/lobbyCatBrain).
@@ -228,7 +232,6 @@ function BobbingCatCard({ catalog, outfit, width = null, bubble = "left", talk =
   const brainRef = useRef(null);
   const tCatRef = useRef(tCat);
   const nameRef = useRef(name);
-  const entranceRef = useRef(null);
   const awayRef = useRef(null);
   const birthdayRef = useRef(false);
 
@@ -503,7 +506,7 @@ function BobbingCatCard({ catalog, outfit, width = null, bubble = "left", talk =
         </div>
       </div>
       {children}
-      {idle && <CatEmotes catalog={catalog} parts={() => ({ cat: entranceRef.current, stage: hitboxRef.current })} bubble={bubble} pose={setPose} name={name} />}
+      {idle && <CatEmotes catalog={catalog} parts={parts} bubble={bubble} pose={setPose} name={name} />}
       {editor && (
         <button type="button" className="cat-button cat-button--dress" onClick={() => setWardrobeOpen(true)} title="Dress the lobby cat">
           <span className="material-symbols-outlined" aria-hidden="true">

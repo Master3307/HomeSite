@@ -86,7 +86,7 @@
     transform-origin: center bottom;
     animation:
       cat-idle-squish 2.4s
-      cubic-bezier(0.37, 0, 0.63, 1)
+      steps(3)
       infinite;
   }
 
@@ -139,10 +139,26 @@
     filter: var(--cat-shadow);
   }
 
+  /* Less than 2 px in all, so ten small steps a second look the same as sixty, and the window isn't drawn all over again for each frame. */
   @keyframes cat-idle-squish {
     0%,
     100% {
       transform: scaleY(1);
+    }
+
+    12.5%,
+    87.5% {
+      transform: scaleY(0.9956);
+    }
+
+    25%,
+    75% {
+      transform: scaleY(0.985);
+    }
+
+    37.5%,
+    62.5% {
+      transform: scaleY(0.9744);
     }
 
     50% {
@@ -1018,6 +1034,9 @@
 }
 .cat-hitbox.is-asleep .cat-idle-animation {
   animation: cat-sleep-breath 4.4s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+:root.motion-light .cat-hitbox.is-asleep .cat-idle-animation {
+  animation-timing-function: steps(12);
 }
 @keyframes cat-sleep-breath {
   0%,
