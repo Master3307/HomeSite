@@ -42,6 +42,12 @@ Visit our Discord Server and join ***The Cult of Black Cats!***
 
 [**Join Now!**](https://discord.gg/px86PYjcyB)
 
+## Lobby cat
+
+<img src="lobbycat.webp" width="220px" alt="The lobby cat playing its bongos">
+
+It lives on [the cult's page](https://home.master3307.org/cult), plays along and has opinions. Pet it, dress it up, and see what else it gets up to.
+
 ## Organization
 
 This Repo is organized by [The HomeSite Project](https://github.com/users/Master3307/projects/2).
