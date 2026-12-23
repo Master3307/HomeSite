@@ -4,6 +4,7 @@ import { afterTwoFactor, useNeedsCode } from '/src/lib/twoFactorGrace'
 
 import { analyzeBackup, applyBackup, exportBackup, loadBackupOverview } from '/src/lib/adminBackup'
 import { cleanCode } from '/src/lib/adminCode'
+import { formatLocal } from '/src/lib/fdcTime'
 import '/src/styles/backup.css'
 
 /*
@@ -20,6 +21,7 @@ const CATEGORY_ICONS = {
   logs: 'manage_history',
   data: 'database',
   env: 'key',
+  bongo: 'pets',
   other: 'folder',
 }
 
@@ -66,10 +68,10 @@ function bytes(value) {
 
 function when(ms, language) {
   if (!ms) return '—'
-  return new Intl.DateTimeFormat(language || undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(ms))
+  return formatLocal(ms, language)
 }
 
-function KeyField({ value, onChange, label, hint, autoFocus = false, login = false }) {
+function KeyField({ value, onChange, label, autoFocus = false, login = false }) {
   const { t } = useTranslation('backup')
   const id = useId()
   const [shown, setShown] = useState(false)
@@ -97,7 +99,6 @@ function KeyField({ value, onChange, label, hint, autoFocus = false, login = fal
           <span className="material-symbols-outlined" aria-hidden="true">{shown ? 'visibility_off' : 'visibility'}</span>
         </button>
       </div>
-      {hint && <small>{hint}</small>}
     </div>
   )
 }
@@ -155,6 +156,8 @@ export function ExportCard({ adminKey, twoFactor: twoFactorOn, onLocked }) {
     }
   }, [onLocked])
 
+  const files = (count) => t('files', { defaultValue_one: '{{count}} file', defaultValue: '{{count}} files', count })
+
   async function run(event) {
     event.preventDefault()
     if (!key || busy || (twoFactor && cleanCode(code).length !== 6)) return
@@ -177,7 +180,6 @@ export function ExportCard({ adminKey, twoFactor: twoFactorOn, onLocked }) {
   return (
     <section className="bk-card">
       <header>
-        <span className="bk-card__icon material-symbols-outlined" aria-hidden="true">cloud_download</span>
         <div>
           <h2>{t('export.title', { defaultValue: 'Export everything' })}</h2>
           <p>
@@ -191,41 +193,24 @@ export function ExportCard({ adminKey, twoFactor: twoFactorOn, onLocked }) {
 
       {overview && (
         <ul className="bk-groups">
-          {Object.entries(overview.groups).map(([group, info]) => (
+          {Object.entries(overview.groups).sort(([, a], [, b]) => b.bytes - a.bytes).map(([group, info]) => (
             <li key={group}>
               <span className="material-symbols-outlined" aria-hidden="true">{CATEGORY_ICONS[group] ?? 'folder'}</span>
               <strong>{t(`categories.${group}`, { defaultValue: group })}</strong>
-              <small>
-                {t('files', { defaultValue_one: '{{count}} file', defaultValue: '{{count}} files', count: info.files })} · {bytes(info.bytes)}
-              </small>
+              <small>{files(info.files)}</small>
+              <span className="bk-groups__size">{bytes(info.bytes)}</span>
             </li>
           ))}
         </ul>
       )}
 
-      {overview?.lastExportAt && (
-        <p className="bk-note">
-          {t('export.last', { defaultValue: 'Last export: {{time}}', time: when(overview.lastExportAt, i18n.language) })}
+      {overview ? (
+        <p className="bk-note bk-note--sum">
+          <strong>{t('total', { defaultValue: 'Everything: {{files}}, {{size}}', files: files(overview.totalFiles), size: bytes(Object.values(overview.groups).reduce((sum, info) => sum + info.bytes, 0)) })}</strong>
+          {overview.lastExportAt && <span>{t('export.last', { defaultValue: 'Last export: {{time}}', time: when(overview.lastExportAt, i18n.language) })}</span>}
         </p>
-      )}
-
-      {overview?.differences?.length > 0 && (
-        <details className="bk-warning">
-          <summary>
-            <span className="material-symbols-outlined" aria-hidden="true">schedule</span>
-            {t('export.differences', {
-              defaultValue: '{{count}} file(s) have a different creation time than recorded (copied or restored). Their recorded time is used.',
-              count: overview.differences.length,
-            })}
-          </summary>
-          <ul>
-            {overview.differences.slice(0, 50).map((entry) => (
-              <li key={entry.path}>
-                <code>{entry.path}</code> {when(entry.indexed, i18n.language)} → {when(entry.onDisk, i18n.language)}
-              </li>
-            ))}
-          </ul>
-        </details>
+      ) : (
+        !error && <div className="bk-groups bk-groups--loading" aria-hidden="true" />
       )}
 
       <form onSubmit={run} className="bk-actions">
@@ -234,15 +219,13 @@ export function ExportCard({ adminKey, twoFactor: twoFactorOn, onLocked }) {
           value={key}
           onChange={setKey}
           label={t('adminKey', { defaultValue: 'Admin key' })}
-          hint={t('export.keyHint', { defaultValue: 'Needed again for safety. It is also the password of the file (user name "admin").' })}
         />
-        <div className="bk-actions__go">
-          {twoFactor && <CodeField value={code} onChange={setCode} />}
-          <button type="submit" className="bk-button" disabled={!key || busy || (twoFactor && cleanCode(code).length !== 6)}>
-            <span className="material-symbols-outlined" aria-hidden="true">download</span>
-            {busy ? t('export.working', { defaultValue: 'Packing everything…' }) : t('export.button', { defaultValue: 'Download backup' })}
-          </button>
-        </div>
+        {twoFactor && <CodeField value={code} onChange={setCode} />}
+        <button type="submit" className="bk-button" disabled={!key || busy || (twoFactor && cleanCode(code).length !== 6)}>
+          <span className="material-symbols-outlined" aria-hidden="true">download</span>
+          {busy ? t('export.working', { defaultValue: 'Packing everything…' }) : t('export.button', { defaultValue: 'Download backup' })}
+        </button>
+        <p className="bk-note">{t('export.keyHint', { defaultValue: 'Needed again for safety. It is also the password of the file (user name "admin").' })}</p>
       </form>
 
       <BackupProgress progress={progress} />
@@ -351,7 +334,6 @@ export function ImportCard({ adminKey, twoFactor: twoFactorOn, onLocked }) {
     return (
       <section className="bk-card bk-card--done">
         <header>
-          <span className="bk-card__icon bk-card__icon--ok material-symbols-outlined" aria-hidden="true">task_alt</span>
           <div>
             <h2>{report.strategy === 'restore' ? t('import.restored', { defaultValue: 'Backup restored' }) : t('import.merged', { defaultValue: 'Backup merged' })}</h2>
             <p>{t('import.safety', { defaultValue: 'Safety backup of the previous state: {{file}}', file: report.safetyBackup })}</p>
@@ -380,7 +362,6 @@ export function ImportCard({ adminKey, twoFactor: twoFactorOn, onLocked }) {
   return (
     <section className="bk-card">
       <header>
-        <span className="bk-card__icon material-symbols-outlined" aria-hidden="true">cloud_upload</span>
         <div>
           <h2>{t('import.title', { defaultValue: 'Import a backup' })}</h2>
           <p>
@@ -397,19 +378,23 @@ export function ImportCard({ adminKey, twoFactor: twoFactorOn, onLocked }) {
           <label className={`bk-drop${file ? ' bk-drop--filled' : ''}`}>
             <input type="file" accept=".enc,application/octet-stream" onChange={(event) => setFile(event.target.files?.[0] ?? null)} />
             <span className="material-symbols-outlined" aria-hidden="true">{file ? 'draft' : 'upload_file'}</span>
-            <strong>{file ? file.name : t('import.choose', { defaultValue: 'Choose a backup file' })}</strong>
-            {file && <small>{bytes(file.size)}</small>}
+            <span>
+              <strong>{file ? file.name : t('import.choose', { defaultValue: 'Choose a backup file' })}</strong>
+              <small>{file ? bytes(file.size) : t('import.chooseHint', { defaultValue: 'homesite-backup-….tar.gz.enc, or drop it here' })}</small>
+            </span>
           </label>
-          <KeyField login value={key} onChange={setKey} label={t('adminKey', { defaultValue: 'Admin key' })} />
+          <div className="bk-actions">
+            <KeyField login value={key} onChange={setKey} label={t('adminKey', { defaultValue: 'Admin key' })} />
+            {otherKey && <KeyField value={backupKey} onChange={setBackupKey} label={t('import.backupKey', { defaultValue: 'Admin key of the backup' })} />}
+            <button type="submit" className="bk-button" disabled={!file || !key || busy}>
+              <span className="material-symbols-outlined" aria-hidden="true">fact_check</span>
+              {busy ? t('import.checking', { defaultValue: 'Checking…' }) : t('import.check', { defaultValue: 'Check backup' })}
+            </button>
+          </div>
           <label className="bk-check">
-            <input type="checkbox" checked={otherKey} onChange={(event) => setOtherKey(event.target.checked)} />
+            <button type="button" role="switch" aria-checked={otherKey} className={`sw-switch${otherKey ? ' is-on' : ''}`} onClick={() => setOtherKey(!otherKey)} />
             {t('import.otherKey', { defaultValue: 'The backup was made with a different admin key' })}
           </label>
-          {otherKey && <KeyField value={backupKey} onChange={setBackupKey} label={t('import.backupKey', { defaultValue: 'Admin key of the backup' })} />}
-          <button type="submit" className="bk-button" disabled={!file || !key || busy}>
-            <span className="material-symbols-outlined" aria-hidden="true">fact_check</span>
-            {busy ? t('import.checking', { defaultValue: 'Checking…' }) : t('import.check', { defaultValue: 'Check backup' })}
-          </button>
         </form>
       )}
 

@@ -77,7 +77,6 @@ const corsOptions = {
     "Content-Disposition",
     "Content-Length",
     "X-Backup-Files",
-    "X-Backup-Time-Differences",
   ],
   optionsSuccessStatus: 204,
 };

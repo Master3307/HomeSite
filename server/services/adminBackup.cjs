@@ -147,15 +147,14 @@ function registerAdminBackup(app, { getRequestSession, getDatabase, activity = n
         level: "risky",
         action: "backup-export",
         summary: `exported a full backup (${result.manifest.files.length} files)`,
-        details: { name: result.name, files: result.manifest.files.length, timeDifferences: result.differences.length },
+        details: { name: result.name, files: result.manifest.files.length },
       });
 
       res.set({
         "Content-Type": "application/octet-stream",
         "Content-Disposition": `attachment; filename="${result.name}"`,
         "X-Backup-Files": String(result.manifest.files.length),
-        "X-Backup-Time-Differences": String(result.differences.length),
-        "Access-Control-Expose-Headers": "Content-Disposition, X-Backup-Files, X-Backup-Time-Differences",
+        "Access-Control-Expose-Headers": "Content-Disposition, X-Backup-Files",
       });
       try {
         await pipeline(fsSync.createReadStream(result.file), res);
@@ -171,7 +170,7 @@ function registerAdminBackup(app, { getRequestSession, getDatabase, activity = n
    * step (collecting files / compressing / encrypting), then download the
    * file (with its size, for a download progress bar). Jobs live 30 minutes.
    */
-  const exportJobs = new Map(); // id -> { step, done, total, file, name, files, differences, error, at }
+  const exportJobs = new Map(); // id -> { step, done, total, file, name, files, error, at }
   const dropJob = async (id) => {
     const job = exportJobs.get(id);
     exportJobs.delete(id);
@@ -193,8 +192,8 @@ function registerAdminBackup(app, { getRequestSession, getDatabase, activity = n
       backup
         .createBackup({ adminKey: key, db: getDatabase?.() ?? null, reason: "export", onProgress: (progress) => Object.assign(job, progress) })
         .then((result) => {
-          Object.assign(job, { step: "Ready", file: result.file, name: result.name, files: result.manifest.files.length, differences: result.differences.length });
-          log({ level: "risky", action: "backup-export", summary: `exported a full backup (${result.manifest.files.length} files)`, details: { name: result.name, files: result.manifest.files.length, timeDifferences: result.differences.length } });
+          Object.assign(job, { step: "Ready", file: result.file, name: result.name, files: result.manifest.files.length });
+          log({ level: "risky", action: "backup-export", summary: `exported a full backup (${result.manifest.files.length} files)`, details: { name: result.name, files: result.manifest.files.length } });
         })
         .catch((error) => {
           console.error("[Backup] Export failed:", error);
@@ -211,8 +210,8 @@ function registerAdminBackup(app, { getRequestSession, getDatabase, activity = n
       res.set("Cache-Control", "no-store");
       const job = exportJobs.get(String(req.params.id));
       if (!job) throw httpError(404, "That export is gone. Start it again.");
-      const { step, done, total, name, files, differences, error } = job;
-      return { step, done, total, name, files, differences, error: error ?? null, ready: Boolean(job.file) };
+      const { step, done, total, name, files, error } = job;
+      return { step, done, total, name, files, error: error ?? null, ready: Boolean(job.file) };
     }),
   );
 

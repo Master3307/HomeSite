@@ -36,7 +36,7 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 /**
  * Packs the backup on the server (a job, polled for its step), then
  * downloads it. `onProgress({ step, done, total })` for the progress bar;
- * total 0 = unknown. Returns { name, bytes, files, timeDifferences }.
+ * total 0 = unknown. Returns { name, bytes, files }.
  */
 export async function exportBackup(key, code, onProgress = () => {}) {
   onProgress({ step: "Starting", done: 0, total: 0 });
@@ -74,7 +74,7 @@ export async function exportBackup(key, code, onProgress = () => {}) {
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 30_000);
 
-  return { name, bytes: blob.size, files: job.files ?? 0, timeDifferences: job.differences ?? 0 };
+  return { name, bytes: blob.size, files: job.files ?? 0 };
 }
 
 /* A job on the server (checking, applying), polled until it's done: its result. */

@@ -55,6 +55,9 @@ const EXCLUDED = [
   "node_modules/",
   "server/node_modules/",
   ".pnpm-store/",
+  // Package managers run with the checkout as their home: downloads, thousands of files.
+  ".cache/",
+  ".npm/",
   "dist/",
   "dist-ssr/",
   ".vite/",
@@ -227,28 +230,21 @@ async function loadTimes() {
 
 /**
  * Current info of every file, with its local creation time. The index keeps
- * the first creation time seen for unchanged content; `differences` lists
- * files whose creation time on disk no longer matches the index (copied,
- * restored or recreated files).
+ * the first creation time seen for unchanged content: a copied, restored or
+ * rewritten file gets a new one on disk, which can't be set back.
  */
 async function describeFiles(files) {
   const index = await loadTimes();
   const described = [];
-  const differences = [];
 
   for (const rel of files) {
     const stat = await fs.stat(safeJoin(rel));
     const sha256 = await sha256File(safeJoin(rel));
-    const onDisk = createdTime(stat);
     const known = index.files[rel];
 
-    let createdAt = onDisk;
-    if (known?.sha256 === sha256 && Number.isFinite(known.createdAt)) {
+    let createdAt = createdTime(stat);
+    if (known?.sha256 === sha256 && Number.isFinite(known.createdAt))
       createdAt = known.createdAt;
-      if (Math.abs(known.createdAt - onDisk) > 2000) {
-        differences.push({ path: rel, indexed: known.createdAt, onDisk });
-      }
-    }
 
     described.push({
       path: rel,
@@ -259,7 +255,7 @@ async function describeFiles(files) {
     });
   }
 
-  return { described, differences };
+  return described;
 }
 
 async function saveTimes(described, extra = {}) {
@@ -362,8 +358,8 @@ async function gitCommit() {
 
 /**
  * Builds an encrypted backup. `db`: the live accounts database (copied
- * consistently with SQLite's backup API). Returns { file, name, manifest,
- * differences }; the caller streams `file` and removes it.
+ * consistently with SQLite's backup API). Returns { file, name, manifest };
+ * the caller streams `file` and removes it.
  */
 async function createBackup({
   adminKey,
@@ -375,7 +371,7 @@ async function createBackup({
   const stage = await workDir("export");
   try {
     const files = await listFiles();
-    const { described, differences } = await describeFiles(files);
+    const described = await describeFiles(files);
     const exportedAt = Date.now();
 
     let copied = 0;
@@ -444,16 +440,16 @@ async function createBackup({
     onProgress({ step: "Encrypting", done: 0, total: 0 });
     await encryptFile(plain, output, passwordFor(adminKey));
 
-    return { file: output, name, manifest, differences };
+    return { file: output, name, manifest };
   } finally {
     await fs.rm(stage, { recursive: true, force: true });
   }
 }
 
-/** What would be in a backup (no contents), plus creation-time differences. */
+/** What would be in a backup (no contents). */
 async function overview() {
   const files = await listFiles();
-  const { described, differences } = await describeFiles(files);
+  const described = await describeFiles(files);
   const groups = {};
   for (const file of described) {
     const group = categoryOf(file.path);
@@ -465,8 +461,16 @@ async function overview() {
   return {
     groups,
     totalFiles: described.length,
-    differences,
     lastExportAt: index.lastExportAt ?? null,
+  };
+}
+
+/* Which side a file that differs is taken from, per choice on the import page. */
+function sidesOf({ status, backupTime, localTime, exportedAt }) {
+  if (status === "new") return { newest: "backup", sinceExport: "backup" };
+  return {
+    newest: backupTime > localTime ? "backup" : "local",
+    sinceExport: exportedAt && localTime > exportedAt ? "local" : "backup",
   };
 }
 
@@ -1019,8 +1023,12 @@ async function analyzeImport({ archive, password, localDb }) {
         continue;
       }
 
-      const newest = "backup";
-      const sinceExport = "backup";
+      const { newest, sinceExport } = sidesOf({
+        status,
+        backupTime,
+        localTime,
+        exportedAt,
+      });
       const mergeable =
         status === "differs" &&
         files.length === 1 &&
@@ -1033,8 +1041,8 @@ async function analyzeImport({ archive, password, localDb }) {
         bytes: files.reduce((sum, file) => sum + file.size, 0),
         category: categoryOf(files[0].path),
         backupTime,
-        localTime: 0,
-        // merge: combine known files, otherwise backup; restore: the backup.
+        localTime: localTime || null,
+        // merge: combine known files, otherwise newest/sinceExport; restore: the backup.
         defaults: {
           newest: mergeable ? "merge" : newest,
           sinceExport: mergeable ? "merge" : sinceExport,
@@ -1200,7 +1208,6 @@ function mergeAccounts(
   strategy = "merge",
 ) {
   const restore = strategy === "restore";
-  const treatLocalAsOld = strategy === "merge";
   const Database = require("better-sqlite3");
   const backup = new Database(backupPath, {
     readonly: true,
@@ -1318,12 +1325,11 @@ function mergeAccounts(
           }
           remap.set(user.id, id);
 
-          // Treat local profile state as old on merge; gaps are filled; earliest creation date stays.
+          // Newer profile wins; gaps are filled; the earliest creation date stays.
           const current = localDb
             .prepare("SELECT * FROM users WHERE id = ?")
             .get(id);
           const backupNewer =
-            treatLocalAsOld ||
             String(user.updated_at ?? "") > String(current.updated_at ?? "");
           const updates = {};
           for (const column of columns) {
@@ -1433,7 +1439,6 @@ function mergeAccounts(
             }
             if (local) {
               const newer =
-                treatLocalAsOld ||
                 String(row.updated_at ?? "") > String(local.updated_at ?? "")
                   ? row
                   : local;
@@ -1569,9 +1574,8 @@ async function applyImport({ planId, adminKey, localDb, choices, activity }) {
 
   // 2. Files, unit by unit.
   const written = [];
-  // strategy "merge" treats current local state as old so backup items win; "restore" takes the backup.
+  // strategy "merge" (another machine) uses mode newest | sinceExport; "restore" takes the backup.
   const strategy = choices?.strategy === "restore" ? "restore" : "merge";
-  const treatLocalAsOld = strategy === "merge";
   const mode =
     strategy === "restore"
       ? "restore"
@@ -1581,12 +1585,8 @@ async function applyImport({ planId, adminKey, localDb, choices, activity }) {
   report.strategy = strategy;
   for (const unit of plan.units) {
     if (unit.status === "identical") continue;
-    const defaultDecision = treatLocalAsOld
-      ? unit.mergeable
-        ? "merge"
-        : "backup"
-      : (unit.defaults?.[mode] ?? "local");
-    const decision = choices?.units?.[unit.id] ?? defaultDecision;
+    const decision =
+      choices?.units?.[unit.id] ?? unit.defaults?.[mode] ?? "local";
     const files = byUnit.get(unit.id) ?? [];
     if (decision === "merge" && files.length === 1 && MERGERS[files[0].path]) {
       const target = safeJoin(files[0].path);
@@ -1599,8 +1599,7 @@ async function applyImport({ planId, adminKey, localDb, choices, activity }) {
         await fs.writeFile(
           target,
           MERGERS[files[0].path](local, backup, {
-            backupNewer:
-              treatLocalAsOld || (unit.backupTime ?? 0) > (unit.localTime ?? 0),
+            backupNewer: (unit.backupTime ?? 0) > (unit.localTime ?? 0),
           }),
         );
         report.filesMerged.push(files[0].path);
@@ -1692,8 +1691,7 @@ async function applyImport({ planId, adminKey, localDb, choices, activity }) {
       const choice =
         choices?.env?.[entry.key] ??
         (entry.status === "backup-only" ||
-        ((strategy === "restore" || treatLocalAsOld) &&
-          entry.status === "differs")
+        (strategy === "restore" && entry.status === "differs")
           ? "backup"
           : "local");
       if (
@@ -1938,6 +1936,9 @@ async function revealEnv(name) {
 }
 
 module.exports = {
+  isExcluded,
+  sidesOf,
+  mergeAccounts,
   validateEnv,
   restartsFor,
   removeEnv,
