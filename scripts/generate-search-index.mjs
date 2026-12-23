@@ -60,6 +60,7 @@ const EXCLUDED_KEY_PATTERNS = [
   /^lobby-code:copy(Button|Status)\./,
   /^dash:settings\.(moveUp|moveDown|edit|delete|save|add|cancel|close)$/,
   /^maps:common\./,
+  /^settings:future\./, // a secret
 ]
 
 /**

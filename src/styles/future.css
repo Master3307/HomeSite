@@ -1,0 +1,265 @@
+/*
+ * The futuristic look (lib/future.js, components/Future.jsx): every card
+ * becomes a cut pane of glass with light on its edges, before a navigation
+ * dial that turns with the page, and a panel inside one is only cut. It only uses the shared colours (--accent,
+ * --bg-*, --text-*), so it follows every theme and accent colour, and finds
+ * cards by itself ([data-future]): never list a page's own classes here.
+ */
+.is-future body {
+  /* Light in the page's own colour: bright on dark pages, deep on light ones, as it comes from the text's colour. */
+  --future-line: color-mix(in oklab, var(--accent) 42%, var(--text-primary));
+  /* Its second colour, next to it on the wheel. */
+  --future-shift: oklch(from var(--future-line) l max(c, 0.11) calc(h - 62));
+}
+
+/* Behind the page, over its background; the snow falls in front of it. */
+.future-sky {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  contain: strict;
+  pointer-events: none;
+  background: radial-gradient(circle, color-mix(in srgb, var(--future-line) 15%, transparent) 1px, transparent 1.4px) 0 0 / 26px 26px;
+}
+.future-light {
+  position: absolute;
+  top: -230px;
+  left: -230px;
+  width: 460px;
+  height: 460px;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.5s;
+  -webkit-mask: radial-gradient(closest-side, #000, transparent);
+  mask: radial-gradient(closest-side, #000, transparent);
+}
+.future-light.is-on {
+  opacity: 1;
+}
+.future-light i {
+  position: absolute;
+  top: 230px;
+  left: 230px;
+  width: 100vw;
+  height: 100vh;
+  background: radial-gradient(circle, var(--future-shift) 1.1px, transparent 1.6px) 0 0 / 26px 26px;
+}
+.future-dial {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  color: var(--future-line);
+  opacity: 0.3;
+}
+.future-dial svg {
+  position: absolute;
+  translate: -50% -50%;
+  overflow: visible;
+}
+.future-dial svg:nth-child(even) {
+  color: var(--future-shift);
+}
+.future-dial__body {
+  fill: currentColor;
+}
+
+/* Cards: two cut corners, two with a bracket of light, and a light that follows the pointer. */
+:root.is-future body [data-future] {
+  border-radius: 4px;
+}
+:root.is-future body [data-future]:not([data-future="inner"]) {
+  border: 1px solid color-mix(in srgb, var(--future-line) 34%, transparent);
+  box-shadow: 0 18px 44px -26px color-mix(in srgb, var(--future-shift) 55%, transparent);
+}
+@supports (corner-shape: bevel) {
+  :root.is-future body [data-future] {
+    border-radius: 20px 3px;
+    corner-shape: bevel;
+  }
+  :root.is-future body [data-future="inner"] {
+    border-radius: 12px 3px;
+  }
+}
+:root.is-future body [data-future=""] {
+  --future-bracket: linear-gradient(var(--future-shift), var(--future-shift));
+  background:
+    var(--future-bracket) top right / 26px 2px,
+    var(--future-bracket) top right / 2px 26px,
+    var(--future-bracket) bottom left / 26px 2px,
+    var(--future-bracket) bottom left / 2px 26px,
+    radial-gradient(280px circle at var(--future-x, -400px) var(--future-y, 0), color-mix(in srgb, var(--future-shift) 17%, transparent), transparent),
+    linear-gradient(165deg, color-mix(in srgb, var(--future-line) 11%, transparent), transparent 46%),
+    color-mix(in srgb, var(--bg-primary) 66%, transparent);
+  background-repeat: no-repeat;
+  background-origin: border-box;
+}
+
+/* The header: a scale along its lower edge. */
+.is-future .head {
+  background-image:
+    linear-gradient(90deg, transparent, var(--future-shift), transparent),
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--future-line) 38%, transparent) 0 1px, transparent 1px 13px);
+  background-position: bottom;
+  background-size:
+    100% 1px,
+    100% 5px;
+  background-repeat: no-repeat;
+}
+
+/*
+ * Everything smaller with round corners is cut like the cards ([data-cut],
+ * found by Future.jsx; circles stay circles). Buttons answer the pointer with
+ * light along their edge, and what is chosen has a line of it underneath.
+ */
+:root.is-future body [data-cut]:not([data-future], [data-cut="edges"]) {
+  border-radius: 3px;
+}
+:root.is-future body :is([class*="segment"], [role="tablist"])::before {
+  border-radius: 3px;
+}
+:root.is-future body :is(button, [role="tab"], nav a):is([aria-selected="true"], [aria-pressed="true"], [aria-current]:not([aria-current="false"])):not(.future-rail *, .hub-nav *, [class*="avatar" i], [class*="swatch"], [class*="colo"], [class*="face"], [class*="dot"], .cat-hitbox, .is-round) {
+  box-shadow: inset 0 -2px 0 var(--future-shift);
+}
+@media (hover: hover) {
+  :root.is-future body :is(button, summary, select, [role="button"], [role="tab"], a[class*="button" i]):hover:not(:disabled, [aria-disabled="true"]):not([class*="avatar" i], [class*="swatch"], [class*="colo"], [class*="face"], [class*="dot"], .cat-hitbox, .is-round) {
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--future-line) 55%, transparent),
+      0 0 22px -7px var(--future-shift);
+  }
+}
+:root.is-future body :is(button, summary, select, a, [role="button"], [role="tab"]):focus-visible {
+  outline-color: var(--future-shift);
+}
+:root.is-future body :is(textarea, input)[data-cut]:focus-visible {
+  box-shadow: inset 0 -2px 0 var(--future-shift);
+}
+/* Switches: a block in a cut slot; sliders: a cut stone on their line. */
+:root.is-future body :is(input[role="switch"], .members-switch input, .image-editor__switch, .sw-switch, .bd-switch__knob),
+:root.is-future body :is(input[role="switch"], .members-switch input, .image-editor__switch, .sw-switch, .bd-switch__knob)::after {
+  border-radius: 3px;
+}
+:root.is-future body .theme-toggle-thumb {
+  border-radius: 4px;
+}
+/* What opens over the page: menus and dialogs. */
+:root.is-future body :is(dialog, [role="menu"], [role="listbox"], [class$="-menu"], [class$="__menu"], .picker-options, .accountMenu__list, .login-panel, .dash-dialog, .members-dialog, .hub-modal) {
+  border-radius: 4px;
+  border-color: color-mix(in srgb, var(--future-line) 40%, transparent);
+}
+:root.is-future body progress {
+  border-radius: 0;
+}
+@supports (corner-shape: bevel) {
+  :root.is-future body [data-cut]:not([data-future], [data-cut="edges"]) {
+    border-radius: 9px 3px;
+  }
+  :root.is-future body [data-cut] {
+    corner-shape: bevel;
+  }
+  :root.is-future body :is([class*="segment"], [role="tablist"])::before {
+    border-radius: 8px 2px;
+    corner-shape: bevel;
+  }
+  :root.is-future body [data-cut="s"]:not([data-future]) {
+    border-radius: 7px 2px;
+  }
+  :root.is-future body [data-cut="l"]:not([data-future]) {
+    border-radius: 16px 3px;
+  }
+  :root.is-future body :is(input[role="switch"], .members-switch input, .image-editor__switch, .sw-switch, .bd-switch__knob) {
+    border-radius: 8px 3px;
+    corner-shape: bevel;
+  }
+  :root.is-future body :is(input[role="switch"], .members-switch input, .image-editor__switch, .sw-switch, .bd-switch__knob)::after {
+    border-radius: 6px 2px;
+    corner-shape: bevel;
+  }
+  :root.is-future body .theme-toggle-thumb {
+    border-radius: 9px 3px;
+    corner-shape: bevel;
+  }
+  :root.is-future input[type="range"]::-webkit-slider-thumb {
+    corner-shape: bevel;
+  }
+  :root.is-future body :is(dialog, [role="menu"], [role="listbox"], [class$="-menu"], [class$="__menu"], .picker-options, .accountMenu__list, .login-panel, .dash-dialog, .members-dialog, .hub-modal) {
+    border-radius: 16px 3px;
+    corner-shape: bevel;
+  }
+}
+.is-future body :is(h1, h2) {
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+.is-future ::selection {
+  background: var(--future-shift);
+  color: var(--bg-primary);
+}
+
+/* It arrives in a shock wave and is pulled back into its switch (lib/future.js). */
+.future-lens {
+  position: fixed; /* holds the filter; its place in the transition is the ring of blur */
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+  view-transition-name: future-lens;
+}
+.future-hot {
+  position: fixed;
+  z-index: 100000;
+  width: 500px;
+  height: 500px;
+  margin: -250px 0 0 -250px;
+  pointer-events: none;
+  view-transition-name: future-hot; /* over both pages, never bent */
+}
+.future-hot circle {
+  fill: none;
+}
+.future-hot__glow {
+  stroke-opacity: 0.45;
+  filter: blur(9px);
+}
+:is(.future-arrives, .future-leaves)::view-transition {
+  pointer-events: none;
+}
+/* The new look fades in over the width of the front instead of being cut out. */
+@property --future-front {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+.future-arrives::view-transition-new(root),
+.future-leaves::view-transition-old(root) {
+  mask: radial-gradient(circle at var(--future-x) var(--future-y), #000 calc(var(--future-front) - 130px), transparent var(--future-front));
+}
+:is(.future-arrives, .future-leaves)::view-transition-group(future-lens) {
+  background: rgb(255 255 255 / 0.09);
+  -webkit-backdrop-filter: blur(9px);
+  backdrop-filter: blur(9px);
+  mask: radial-gradient(closest-side, transparent 66%, #000 86%, transparent);
+}
+:is(.future-arrives, .future-leaves)::view-transition-image-pair(future-lens) {
+  display: none;
+}
+:is(.future-arrives, .future-leaves)::view-transition-group(*),
+:is(.future-arrives, .future-leaves)::view-transition-old(*),
+:is(.future-arrives, .future-leaves)::view-transition-new(*) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+.future-leaves::view-transition-old(root) {
+  z-index: 1;
+}
+
+/* Its switch is heavy (`slam`): it gives way slowly and falls into its end. */
+.members-switch--heavy input::after {
+  transition: transform 0.34s cubic-bezier(0.75, 0, 0.95, 0.5);
+}
+.members-switch--heavy:active input::after {
+  transform: translateX(3px) scaleX(1.14);
+  transition: transform 0.45s cubic-bezier(0.1, 0.7, 0.3, 1);
+}
+.members-switch--heavy:active input:checked::after {
+  transform: translateX(15px) scaleX(1.14);
+}

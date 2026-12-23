@@ -1,0 +1,334 @@
+/*
+ * What the futuristic look (future.css) puts somewhere else: the title bar
+ * becomes three plates hanging from the window's edge, a rail on the left
+ * leads through the site (components/FutureRail.jsx), and pages use the whole
+ * width. Unlike future.css, this file is about certain pages; one without
+ * rules here simply keeps its layout.
+ */
+
+/* ---------- the title bar ---------- */
+@media (min-width: 1000px) {
+  :root.is-future {
+    --bar-gap: 2px; /* slim: the 40px controls fill it, without boxes of their own */
+  }
+  .is-future .head :is(.tit, h1, p.tit) {
+    font-size: 1.25rem;
+  }
+  .is-future :is(.head, .site-pickers:not(:empty), .login-below-head)::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border: 1px solid color-mix(in srgb, var(--future-line) 34%, transparent);
+    border-top: 0;
+    border-radius: var(--plate, 0 0 14px 14px);
+    background:
+      linear-gradient(var(--future-shift), var(--future-shift)) bottom center / var(--plate-light, 34%) 2px no-repeat border-box,
+      color-mix(in srgb, var(--bg-secondary) 62%, transparent);
+    -webkit-backdrop-filter: blur(13px);
+    backdrop-filter: blur(13px);
+    pointer-events: none;
+  }
+  .is-future .head {
+    right: 0;
+    width: max-content;
+    margin-inline: auto;
+    padding: 0 38px;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .is-future .site-pickers {
+    top: 0 !important;
+    left: 0 !important;
+    height: var(--bar-height);
+    padding: 0 24px 0 10px;
+    --plate: 0 0 14px 0;
+    --plate-light: 0;
+  }
+  .is-future .login-below-head {
+    top: 0;
+    right: 0;
+    height: var(--bar-height);
+    padding: 0 10px 0 24px;
+    --plate: 0 0 0 14px;
+    --plate-light: 0;
+  }
+  @supports (corner-shape: bevel) {
+    .is-future :is(.head, .site-pickers, .login-below-head)::before {
+      corner-shape: bevel;
+    }
+    .is-future .head {
+      --plate: 0 0 20px 20px;
+    }
+    .is-future .site-pickers {
+      --plate: 0 0 20px 0;
+    }
+    .is-future .login-below-head {
+      --plate: 0 0 0 20px;
+    }
+  }
+  /* The cult's way home belongs on its plate, not beside it. */
+  .is-future .head:has(.cult-main-link) {
+    padding-left: 74px;
+  }
+  .is-future .cult-main-link {
+    right: calc(100% + 4px);
+    width: 34px;
+    height: 34px;
+  }
+  /* On a plate they need no box of their own. */
+  :root.is-future :is(.picker .theme-toggle, .picker .picker-trigger, .login-below-head .loginButton, .login-below-head .accountMenu) {
+    border-color: transparent;
+    background-color: transparent;
+    box-shadow: none;
+  }
+  :root.is-future :is(.picker .picker-trigger, .login-below-head .loginButton, .login-below-head .accountMenu):hover {
+    background-color: color-mix(in srgb, var(--future-line) 13%, transparent);
+  }
+  /* The scale the plates hang from. */
+  .future-edge {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 999;
+    height: 6px;
+    pointer-events: none;
+    background:
+      linear-gradient(color-mix(in srgb, var(--future-line) 45%, transparent) 0 0) top / 100% 1px no-repeat,
+      repeating-linear-gradient(90deg, color-mix(in srgb, var(--future-line) 34%, transparent) 0 1px, transparent 1px 13px);
+  }
+}
+
+/* ---------- the rail ---------- */
+.future-rail {
+  display: none;
+}
+@media (min-width: 1200px) and (min-height: 480px) {
+  .future-rail {
+    --cell: 50px;
+    position: fixed;
+    top: 50%;
+    left: 0;
+    z-index: 998;
+    translate: 0 -50%;
+    display: grid;
+    padding: 16px 8px 16px 6px;
+    border: 1px solid color-mix(in srgb, var(--future-line) 34%, transparent);
+    border-left: 0;
+    border-radius: 0 14px 14px 0;
+    background: color-mix(in srgb, var(--bg-secondary) 52%, transparent);
+    -webkit-backdrop-filter: blur(13px);
+    backdrop-filter: blur(13px);
+  }
+  @supports (corner-shape: bevel) {
+    .future-rail {
+      border-radius: 0 20px 20px 0;
+      corner-shape: bevel;
+    }
+  }
+  /* Where one is: a light that slides along the window's edge. */
+  .future-rail::before {
+    content: "";
+    position: absolute;
+    top: 16px;
+    left: 0;
+    width: 3px;
+    height: var(--cell);
+    background: var(--future-shift);
+    box-shadow: 0 0 14px var(--future-shift);
+    transform: translateY(calc(var(--at) * var(--cell)));
+    transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .future-rail:not([style])::before {
+    opacity: 0;
+  }
+  .motion-reduce .future-rail::before {
+    transition: none;
+  }
+  .future-rail a {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 50px;
+    height: var(--cell);
+    color: color-mix(in srgb, var(--text-primary) calc(62% + var(--quiet-lift, 0%)), transparent);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .future-rail a:is(:hover, :focus-visible, [aria-current]) {
+    color: var(--text-primary);
+  }
+  .future-rail a:focus-visible {
+    outline: 2px solid var(--future-shift);
+    outline-offset: -4px;
+  }
+  .future-rail .material-symbols-outlined {
+    font-size: 1.45rem;
+  }
+  /* The name comes out of the rail. */
+  .future-rail a > span:last-child {
+    position: absolute;
+    left: calc(100% + 14px);
+    padding: 7px 14px;
+    border: 1px solid color-mix(in srgb, var(--future-line) 34%, transparent);
+    border-radius: 8px 2px;
+    corner-shape: bevel;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    font-size: 0.9rem;
+    font-weight: 600;
+    white-space: nowrap;
+    opacity: 0;
+    translate: -10px 0;
+    pointer-events: none;
+    transition:
+      opacity 0.16s,
+      translate 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .future-rail a:is(:hover, :focus-visible) > span:last-child {
+    opacity: 1;
+    translate: 0 0;
+  }
+  /* As much room on the right, so pages stay in the middle under the title. */
+  .is-future #root > div:has(> .future-rail) {
+    padding-inline: 76px;
+  }
+}
+
+/* ---------- the start page: a console with three gates ---------- */
+.is-future .home-places {
+  gap: 12px;
+  border: 0;
+}
+.is-future .home-place {
+  padding: 18px 20px 18px 12px;
+}
+@media (min-width: 900px) {
+  .is-future :is(.home-page .site-search, .home-hello, .home-about) {
+    max-width: 1080px;
+  }
+  .is-future .home-hello h2 {
+    font-size: clamp(3.4rem, 6.4vw, 5.6rem);
+    line-height: 1;
+  }
+  .is-future .home-hello__lead {
+    margin-top: 18px;
+    font-size: 1.2rem;
+  }
+  .is-future .home-places {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    margin-top: 44px;
+  }
+  .is-future .home-place {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    min-height: 250px;
+    padding: 28px 26px 26px;
+  }
+  .is-future .home-place__icon {
+    justify-self: start;
+    color: var(--future-shift);
+    font-size: 2.9rem !important;
+  }
+  .is-future .home-place__go {
+    grid-area: 1 / 2;
+  }
+  .is-future .home-place__text {
+    grid-column: 1 / -1;
+    align-self: end;
+    gap: 6px;
+  }
+  .is-future .home-place__text strong {
+    font-size: 1.45rem;
+    font-weight: 600;
+  }
+}
+
+/* ---------- /card: no card around the panes ---------- */
+@media (min-width: 1100px) {
+  .is-future .card.me-card {
+    max-width: 1300px;
+  }
+  .is-future .me-layout {
+    gap: 26px;
+  }
+  .is-future .me-main {
+    gap: 26px;
+  }
+  .is-future .me-main > .me-block {
+    padding: 26px 28px 28px;
+  }
+}
+
+/* ---------- the cult: sections as wide as the page, their text in a line above ---------- */
+@media (min-width: 1000px) {
+  .is-future .cult {
+    max-width: 1280px;
+  }
+  .is-future .cult-section:not(.cult-section--game) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 30px;
+  }
+  .is-future .cult-section:not(.cult-section--game) .cult-section__aside {
+    position: static;
+    display: grid;
+    grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+    column-gap: 56px;
+  }
+  .is-future .cult-section__aside > .cult-section__title {
+    grid-row: 1 / span 6;
+    font-size: 2.6rem;
+  }
+  .is-future .cult-section__aside > :not(.cult-section__title) {
+    grid-column: 2;
+  }
+  .is-future .fdc .fdc-options {
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  }
+}
+
+/* ---------- the dash: titles clear of the cut corner, time and search in one line ---------- */
+.is-future .dash-widget__title {
+  padding-left: max(0px, 19px - var(--dash-pad));
+}
+@media (min-width: 1100px) {
+  .is-future .dash--top-left > .dash-head:has(> .dash-top + *) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: end;
+    column-gap: 40px;
+  }
+}
+
+/* ---------- the hub: its navigation is a pane of its own, the page's name a console's head ---------- */
+.is-future .hub {
+  --hub-line: color-mix(in srgb, var(--future-line) 24%, transparent);
+}
+.is-future .hub-pagehead h1 {
+  font-size: 2.3rem;
+}
+.is-future .hub-pagehead {
+  padding-bottom: 14px;
+  background:
+    linear-gradient(var(--future-shift), var(--future-shift)) bottom left / 64px 2px no-repeat,
+    linear-gradient(color-mix(in srgb, var(--future-line) 30%, transparent) 0 0) bottom / 100% 1px no-repeat;
+}
+.is-future .hub-nav__item {
+  position: relative;
+}
+.is-future .hub-nav__item.is-active {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 80%, transparent), color-mix(in srgb, var(--accent) 25%, transparent));
+  box-shadow: inset 3px 0 0 var(--future-shift);
+}
+@media (min-width: 901px) {
+  .is-future .hub {
+    --hub-nav-width: 262px;
+  }
+  .is-future .hub-nav {
+    top: 14px;
+    height: calc(100dvh - 28px);
+    margin: 14px 0 14px 14px;
+  }
+}
