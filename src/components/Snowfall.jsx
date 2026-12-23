@@ -52,7 +52,7 @@ function flakeAt({ x, y, depth, sway }, time, width, height, speed = 1) {
 function snow(canvas, { amount, speed, size, opacity }) {
   const context = canvas.getContext('2d')
   const flakes = []
-  let frame = 0
+  let [frame, timer] = [0, 0]
   let colour = '#fff'
   let drawn = 0
   let shape = null
@@ -78,10 +78,12 @@ function snow(canvas, { amount, speed, size, opacity }) {
     while (flakes.length < count) flakes.push({ x: Math.random(), y: Math.random(), depth: Math.random() ** 1.6, sway: Math.random() })
     flakes.length = count
   }
+  // It falls less than a pixel in that time. Every picture means drawing the whole window again, which a device without a graphics card feels.
+  const next = () => (timer = setTimeout(() => (frame = requestAnimationFrame(draw)), 1000 / (isLight() ? 15 : 30) - 9))
   const draw = (now) => {
-    frame = requestAnimationFrame(draw)
+    next()
     // The theme switch fades: its colour is looked up now and then, not for every picture.
-    if (drawn++ % 20 === 0) tint()
+    if (drawn++ % 10 === 0) tint()
     const sharp = sharpness()
     const width = canvas.width / sharp
     const height = canvas.height / sharp
@@ -111,22 +113,23 @@ function snow(canvas, { amount, speed, size, opacity }) {
   window.addEventListener('resize', fit)
   return () => {
     cancelAnimationFrame(frame)
+    clearTimeout(timer)
     window.removeEventListener('resize', fit)
   }
 }
 
 export default function Snowfall() {
-  const { prefs } = useAccountSettings()
+  const { prefs, motionLevel } = useAccountSettings()
   const { snow: when, amount, speed, size, opacity, settle } = prefs.winter
   const canvas = useRef(null)
   const falls = when === 'on' || (when === 'auto' && isWinter())
   useEffect(() => {
     if (!falls || isCalm()) return undefined
     return snow(canvas.current, { amount, speed, size, opacity })
-  }, [falls, amount, speed, size, opacity, prefs.motion])
+  }, [falls, amount, speed, size, opacity, motionLevel])
   useEffect(() => {
     if (!falls || !settle || isCalm()) return undefined
     return pileUp(Math.sqrt(STEPS[amount - 1] * STEPS[speed - 1]))
-  }, [falls, settle, amount, speed, prefs.motion])
+  }, [falls, settle, amount, speed, motionLevel])
   return falls && createPortal(<canvas ref={canvas} className="snowfall" aria-hidden="true" />, document.body)
 }

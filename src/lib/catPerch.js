@@ -29,18 +29,22 @@ export function edgesOf(style, { width, height }) {
 const CARDS = '.dash-widget[data-widget], .site-search__form, .card, iframe'
 const CLOSED = '.dash-widget, .site-search__form, .cat-host, .cat-home, dialog, [role="dialog"], button, svg, canvas, iframe'
 
-/** Everything to sit on, as { element, edge }. Not in what stays in place or scrolls by itself: the cat wouldn't go along. */
-export function findPerches(element = document.getElementById('root'), found = []) {
+/** Everything to sit on, as { element, edge }. Not in what stays in place or scrolls by itself: the cat wouldn't go along. With `pinned` it stops at the outermost cards, and adds what stays in place to that list. */
+export function findPerches(element = document.getElementById('root'), found = [], pinned = null) {
   for (const child of element?.children ?? []) {
     const style = getComputedStyle(child)
     const card = child.matches(CARDS)
     // A card may just be fading in.
-    if (style.display === 'none' || style.visibility === 'hidden' || (style.opacity === '0' && !card) || ['fixed', 'sticky'].includes(style.position)) continue
+    if (['fixed', 'sticky'].includes(style.position)) {
+      pinned?.push(child)
+      continue
+    }
+    if (style.display === 'none' || style.visibility === 'hidden' || (style.opacity === '0' && !card)) continue
     const size = { width: child.offsetWidth, height: child.offsetHeight }
     const edges = card ? (size.width ? BOTH : []) : child.matches(CLOSED) ? [] : edgesOf(style, size)
     edges.forEach((edge) => found.push({ element: child, edge }))
     const scrolls = /auto|scroll/.test(style.overflowY) && child.scrollHeight > child.clientHeight
-    if (!scrolls && !child.matches(CLOSED)) findPerches(child, found)
+    if (!scrolls && !child.matches(CLOSED) && !(pinned && edges.length === 2)) findPerches(child, found, pinned)
   }
   return found
 }

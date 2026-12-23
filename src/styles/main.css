@@ -216,6 +216,10 @@ body::before {
   color: color-mix(in oklab, #fbfdff, #e9f1fb calc(var(--theme-progress, 1) * 100%));
   pointer-events: none;
 }
+.snow-pile--page {
+  /* Its own piece of a page change, fading and rising with the cards it lies on (its name: lib/snowPile.js). */
+  view-transition-class: snow;
+}
 .snow-pile--window {
   position: fixed;
   top: auto;
@@ -1651,10 +1655,12 @@ legend,
 ::view-transition-new(root) {
   animation: none;
 }
-::view-transition-old(.page-out) {
+::view-transition-old(.page-out),
+::view-transition-old(.snow) {
   animation: page-out 140ms ease-in both;
 }
-::view-transition-new(.page-in) {
+::view-transition-new(.page-in),
+::view-transition-new(.snow) {
   animation: page-in 240ms cubic-bezier(0.2, 0.7, 0.2, 1) 40ms both;
 }
 @keyframes page-out {

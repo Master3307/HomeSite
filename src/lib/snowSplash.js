@@ -3,7 +3,7 @@ import { findPerches } from './catPerch.js'
 import { isLight, isPinned, overWindow, sharpness } from './catMoves.js'
 import { layerUrl } from './catProps.js'
 import { lumpShape, startle } from './snowCat.js'
-import { leaveSnow } from './snowPile.js'
+import { followCards, leaveSnow } from './snowPile.js'
 
 /*
  * What a snowball does where it hits (lib/catEffects.js): snow flies off like
@@ -322,6 +322,7 @@ function messUp([x, y]) {
 
 /* A button or card gives way where it was hit and swings back; the smaller, the further. Added to its own transform, so quick hits add up. */
 function knock(element, [x, y]) {
+  followCards(1500)
   const box = element.getBoundingClientRect()
   const [across, down] = [(x - box.left) / box.width - 0.5, (y - box.top) / box.height - 0.5]
   const most = Math.min(44, Math.max(18, 5200 / box.width))
