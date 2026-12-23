@@ -9,10 +9,14 @@ import { i18nReady } from './lib/i18n.js'
 import { AccountSettingsProvider } from './lib/accountSettings.jsx'
 import Root from './Root.jsx'
 import { preloadPage } from './App.jsx'
+import { isWinter } from '../shared/seasons.mjs'
 import { installNativeMenuFallback } from './lib/nativeMenu.js'
 
 // Right-clicking twice on the same spot: the browser's own menu (lib/nativeMenu.js).
 installNativeMenuFallback()
+
+// /cult's winter colours (cult.css).
+document.documentElement.classList.toggle('is-winter', isWinter())
 
 /*
  * After a new build, an already-open page may ask for a code chunk that no

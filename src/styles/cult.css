@@ -19,6 +19,14 @@ body.cult-page {
   --text-secondary: color-mix(in oklab, #452827, #c0bfe6 var(--cult-dark)) !important;
 }
 
+/* Winter (December to February): a clear, cold night; by day, snow light. Someone's own colour (.has-accent, main.css) stays. */
+:root.is-winter:not(.has-accent) body.cult-page {
+  --bg-secondary: color-mix(in oklab, #eef3f8, #0a101b var(--cult-dark)) !important;
+  --bg-primary: color-mix(in oklab, #b3c6d9, #1b3a57 var(--cult-dark)) !important;
+  --text-primary: color-mix(in oklab, #17222f, #eef3f8 var(--cult-dark)) !important;
+  --text-secondary: color-mix(in oklab, #2f4255, #bcd0e4 var(--cult-dark)) !important;
+}
+
 /* Greens ("Active", online, winners, "Saved"): deep on paper, bright at night. */
 body.cult-page {
   --cult-green: color-mix(in oklab, #145a37, #6be0a4 var(--cult-dark));
@@ -252,6 +260,43 @@ body.cult-page .lobby-panel {
   transform: translateY(-100%);
 }
 
+/* December (Christmas.jsx): on the same line, across from the cat. */
+.christmas {
+  position: absolute;
+  bottom: 100%;
+  left: 4px;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  pointer-events: none;
+}
+.christmas__piece {
+  --px: calc(var(--zoom) * var(--christmas-size, 1) * 1px);
+  flex: none;
+  width: calc(var(--w) * var(--px));
+  height: calc(var(--h) * var(--px));
+  background-position: calc(var(--x) * var(--px) * -1) calc(var(--y) * var(--px) * -1);
+  background-size: calc(256 * var(--px));
+}
+.christmas__presents {
+  margin-left: calc(-57px * var(--christmas-size, 1));
+}
+.christmas__gifts {
+  margin-left: calc(-92px * var(--christmas-size, 1));
+}
+/* Their glow is wider than they are. */
+.christmas__candle {
+  margin-left: calc(-20px * var(--christmas-size, 1));
+}
+.christmas__gifts + .christmas__candle {
+  margin-left: calc(52px * var(--christmas-size, 1));
+}
+/* The same picture without its flame. */
+.christmas__candle--out {
+  clip-path: inset(46% 25% 0 18%);
+  filter: brightness(0.75);
+}
+
 /* =========================================================
    Responsive
    ========================================================= */
@@ -295,6 +340,10 @@ body.cult-page .lobby-panel {
 
   .cult-section.cult-section--game {
     padding-top: 28px;
+  }
+
+  .christmas {
+    --christmas-size: 0.8;
   }
 
   .cult-hero__intro .discordpic {

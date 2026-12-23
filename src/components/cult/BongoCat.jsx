@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import LobbyCode from './LobbyCode'
 import CatHome from './CatHome'
+import Christmas from './Christmas'
 import TapCounter from './TapCounter'
 
 const STEAM_WIDGET_URL =
@@ -33,6 +34,8 @@ export default function BongoCat() {
       </div>
 
       <TapCounter />
+
+      <Christmas />
 
       {/* Sits on the separator line above this section (see cult.css). */}
       <CatHome always />

@@ -1,5 +1,6 @@
 {
     "header": "Welcome, {{user}}!",
+    "headerChristmas": "Merry Christmas, {{user}}!",
     "stranger": "Stranger",
     "toHome": "Back to the main page",
     "lead": "A small server of black cat enjoyers who mostly hang out in Bongo Cat. Grab the lobby code, vote on this week's Friday Dress Code, and pet the cat while you're here.",

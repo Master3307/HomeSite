@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { getDiscordPicSrc } from '/src/lib/seasonalAssets'
 import { getCurrentAccount } from '/src/lib/account'
+import { holidayOf } from '/src/lib/lobbyCatBrain/habits'
 
 /** Hero intro of /cult: greeting and a short pitch. */
 /* "Welcome, {{user}}!" in any language, with the name in bold. */
@@ -57,7 +58,7 @@ export default function Cult() {
       />
 
       <h2 className="cult-hero__title">
-        <WelcomeLine text={t('header', { user: NAME_MARK })} name={user} />
+        <WelcomeLine text={t(holidayOf(new Date()) === 'christmas' ? 'headerChristmas' : 'header', { user: NAME_MARK })} name={user} />
       </h2>
       <p className="cult-lead">
         {t('lead')}
