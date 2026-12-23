@@ -1,8 +1,8 @@
 {
     "about": {
         "card": {
-            "line1": "This is my personal website that I work on!",
-            "line3": "View more…"
+            "line1": "A personal site, a Discord community and a start page, built and hosted by me.",
+            "line3": "More about the site"
         },
         "header": "À propos de ce site",
         "lead": "My personal website, and the place where I learn web development by building real things with it.",

@@ -11,7 +11,7 @@
     "clearRecent": "Clear",
     "voiceStop": "Stop listening",
     "loadError": "The search index could not be loaded.",
-    "discord": "Відхилити",
+    "discord": "Discord",
     "clear": "Clear search",
     "profiles": "Profiles",
     "onlyYou": "only you",
@@ -37,7 +37,7 @@
     "contacts": "Your contacts",
     "master": {
         "placeholder": "Search the web",
-        "search": "Крохмаль",
+        "search": "Пошук",
         "categories": "Kinds of results",
         "category": {
             "general": "Усе",
@@ -59,7 +59,7 @@
             "month": "Past month",
             "year": "Past year"
         },
-        "preferences": "Норма",
+        "preferences": "Налаштування",
         "safesearch": "Safe search",
         "safe": {
             "strict": "Strict",
@@ -88,7 +88,7 @@
         "about_many": "About {{formatted}} results",
         "didYouMean": "Did you mean",
         "nothing": "Nothing found. Try other words, another kind of result or a longer time.",
-        "previous": "Попередній день",
+        "previous": "Назад",
         "next": "Next",
         "page": "Page {{page}}",
         "pagesLabel": "Pages of results",

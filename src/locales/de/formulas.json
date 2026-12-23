@@ -349,7 +349,7 @@
             "vars": {
                 "A": "area",
                 "g": "base",
-                "h": "Gewicht"
+                "h": "Höhe"
             }
         },
         "trapezoid": {
@@ -359,7 +359,7 @@
                 "A": "area",
                 "a": "parallel side",
                 "c": "parallel side",
-                "h": "Gewicht"
+                "h": "Höhe"
             }
         },
         "kite": {
@@ -403,7 +403,7 @@
                 "V": "volume",
                 "a": "length",
                 "b": "width",
-                "c": "Gewicht"
+                "c": "Höhe"
             }
         },
         "prism": {
@@ -412,7 +412,7 @@
             "vars": {
                 "V": "volume",
                 "G": "base area (Grundfläche)",
-                "h": "Gewicht"
+                "h": "Höhe"
             }
         },
         "cylinder": {
@@ -421,7 +421,7 @@
             "vars": {
                 "V": "volume",
                 "r": "radius",
-                "h": "Gewicht"
+                "h": "Höhe"
             }
         },
         "pyramid": {
@@ -430,7 +430,7 @@
             "vars": {
                 "V": "volume",
                 "G": "base area",
-                "h": "Gewicht"
+                "h": "Höhe"
             }
         },
         "cone": {
@@ -439,7 +439,7 @@
             "vars": {
                 "V": "volume",
                 "r": "radius",
-                "h": "Gewicht"
+                "h": "Höhe"
             }
         },
         "sphere": {
@@ -480,7 +480,7 @@
                 "Z": "interest",
                 "K": "capital",
                 "p": "interest rate per year",
-                "t": "Tag"
+                "t": "Tage"
             }
         },
         "compound": {
@@ -675,7 +675,7 @@
                 "W": "work",
                 "m": "mass",
                 "g": "Ortsfaktor",
-                "h": "Gewicht"
+                "h": "Höhe"
             }
         },
         "kinetic": {
@@ -694,7 +694,7 @@
                 "E_pot": "potential energy",
                 "m": "mass",
                 "g": "Ortsfaktor",
-                "h": "Gewicht"
+                "h": "Höhe"
             }
         },
         "springEnergy": {
@@ -832,7 +832,7 @@
             "note": "The reciprocal of the period T.",
             "vars": {
                 "f": "frequency",
-                "T": "Zeitraum"
+                "T": "Periodendauer"
             }
         },
         "wave": {
@@ -1088,7 +1088,7 @@
             "name": "Tolerance (Toleranz)",
             "note": "Upper limit (Höchstmaß) minus lower limit (Mindestmaß).",
             "vars": {
-                "T": "Unverträglichkeit",
+                "T": "Toleranz",
                 "G_o": "upper limit of size",
                 "G_u": "lower limit of size"
             }
@@ -1253,7 +1253,7 @@
                 "V": "volume",
                 "n": "amount of substance",
                 "R": "gas constant",
-                "T": "Einheit"
+                "T": "Temperatur"
             }
         },
         "concentration": {

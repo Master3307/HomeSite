@@ -80,7 +80,7 @@
         "hub": "Hub",
         "manage": {
             "introDesigns": "Ändere Designs, Namen und Emoji. Neue Designs ersetzen die alten auf Discord und im Archiv.",
-            "open": "Verwaltung",
+            "open": "Verwalten",
             "title": "Manage poll",
             "done": "Fertig",
             "intro": "New images replace the old ones on Discord and in the archive. The bot keeps the option order and adds the number and emoji to the Discord copies only.",
@@ -107,7 +107,7 @@
             "errors": {
                 "designOrName": "Option {{number}} braucht eine gestaltete Katze oder einen Namen.",
                 "date": "Pick the day the FDC ended (today or earlier).",
-                "imageOrName": "Option {{number}} braucht eine gestaltete Katze oder einen Namen."
+                "imageOrName": "Option {{number}} braucht ein Bild oder einen Namen."
             },
             "done": "FDC {{date}} added to the archive",
             "doneNote": "{{options}} options and {{votes}} votes. You can still fix it from the archive (Edit, Add votes).",
@@ -133,9 +133,9 @@
             "image": "Image or GIF",
             "description": "Name and description",
             "emoji": "Reaction emoji",
-            "intro": "Der Bot schickt die Umfrage in den FDC-Kanal, pingt die FDC-Rolle und archiviert die Optionen. Gestalte für jede eine Katze; Nummer und Emoji fügt der Bot nur in der Discord-Kopie hinzu.",
+            "intro": "Der Bot schickt die Umfrage in den FDC-Kanal, pingt die FDC-Rolle und archiviert die Bilder. Wähl ein Bild, um es zuzuschneiden; Nummer und Emoji fügt der Bot nur in der Discord-Kopie hinzu.",
             "endsAt": "Voting ends",
-            "custom": "Anpassen",
+            "custom": "Eigene",
             "inHours": "in {{hours}} h",
             "cancel": "Abbrechen",
             "submit": "Send poll",
@@ -195,7 +195,7 @@
             "pick": "From image",
             "pickCancel": "Click the image…",
             "gifNote": "The preview shows the first frame. The bot applies your edit to every frame, so the GIF stays animated.",
-            "reset": "Zurückgesetzt.",
+            "reset": "Zurücksetzen",
             "cancel": "Abbrechen",
             "applying": "Wird gespeichert…"
         },
@@ -247,8 +247,8 @@
             "useThis": "Use this option",
             "recycledBy": "Recycled by {{name}}",
             "select": "Select",
-            "nSelected": "{{count}} Stimme",
-            "useFor": "Bild für Option {{number}} öffnen",
+            "nSelected": "{{count}} ausgewählt",
+            "useFor": "Für Option {{number}} verwenden",
             "moveTo": "Move to…",
             "deselect": "Deselect",
             "remove": "Remove from bin",
@@ -329,9 +329,9 @@
         "localAdmin": "Local admin session: new polls are saved on this device and can be sent once the server is reachable.",
         "drafts": {
             "title": "Drafts on this device",
-            "saved": "hinzugefügt am {{date}}",
+            "saved": "Gespeichert {{date}}",
             "endsAfter": "ends {{hours}} h after sending",
-            "endsAt": "hinzugefügt am {{date}}",
+            "endsAt": "endet {{date}}",
             "send": "Send",
             "delete": "Delete draft"
         },
@@ -355,7 +355,7 @@
             "remove": "Remove {{name}}",
             "source": "Where were these votes cast?",
             "saved": "Added to the results",
-            "save": "{{count}} Stimme",
+            "save": "{{count}} Stimmen speichern",
             "open": "Add votes",
             "included": "Includes {{count}} votes from {{sources}}."
         },

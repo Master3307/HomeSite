@@ -1,6 +1,6 @@
 {
     "submit": {
-        "descriptionLabel": "Порція (необов’язково)",
+        "descriptionLabel": "Опис (необов’язково)",
         "post": "Post code",
         "nameLabel": "What’s your name?",
         "sending": "Sending…",
@@ -44,7 +44,7 @@
     "lobbyCodeLabel": "Lobby code",
     "loadingPlaceholder": "Завантаження…",
     "petCatLabel": "Pet {{name}}",
-    "updatedAtLabel": "Оновлення",
+    "updatedAtLabel": "Оновлено",
     "noActiveLobbyPlaceholder": "No active lobby",
     "updatedByLabel": "Updated by",
     "unknownUser": "Unknown user",

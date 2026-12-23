@@ -1229,7 +1229,7 @@
         "powers": "Powers & logarithms",
         "triangles": "Triangles",
         "plane": "Plane figures",
-        "solids": "Solido",
+        "solids": "Solidi",
         "percent": "Percent & interest",
         "growth": "Growth",
         "motion": "Motion",
@@ -1279,7 +1279,7 @@
         "rhoWater": "Density of water (about 4 °C)",
         "pAmb": "Standard air pressure",
         "zero": "Absolute zero",
-        "bar": "A nudo",
+        "bar": "Bar",
         "kwh": "Kilowatt hour",
         "ps": "Metric horsepower (PS)"
     }

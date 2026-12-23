@@ -26,7 +26,7 @@
         "noResults": "Nichts gefunden für „{{query}}“."
     },
     "context": {
-        "whatsHere": "Was es hier gibt",
+        "whatsHere": "Was ist hier?",
         "from": "Directions from here",
         "to": "Directions to here",
         "addPlace": "Add a place here"
@@ -38,7 +38,7 @@
     },
     "place": {
         "droppedPin": "Dropped pin",
-        "loading": "Statistik wird geladen…",
+        "loading": "Details werden geladen…",
         "directions": "Directions",
         "favorite": "Favourite",
         "favorited": "Favourite",
@@ -57,7 +57,7 @@
         "nearby": "Also here"
     },
     "lists": {
-        "title": "Liste",
+        "title": "Listen",
         "saveTo": "Save to list",
         "empty": "No lists yet. Create one below.",
         "listEmpty": "This list is empty. Open a place and use Save to add it.",
@@ -73,7 +73,7 @@
         "showAll": "Show all on the map"
     },
     "saved": {
-        "title": "Gespeichert.",
+        "title": "Gespeichert",
         "favorites": "Favourites",
         "noFavorites": "Tap the heart on a place to keep it here.",
         "unfavorite": "Remove favourite",
@@ -130,7 +130,7 @@
         "directions": {
             "uturn": "make a U-turn",
             "sharp_right": "sharp right",
-            "right": "Hell",
+            "right": "right",
             "slight_right": "slight right",
             "straight": "straight",
             "slight_left": "slight left",
@@ -209,7 +209,7 @@
             "fileName": "File name on Commons",
             "description": "Description",
             "descriptionPlaceholder": "What does the photo show?",
-            "defaultDescription": "Hallo {{name}},",
+            "defaultDescription": "{{name}}",
             "license": "Lizenz",
             "licenses": {
                 "cc-by-sa-40": "CC BY-SA 4.0 (recommended)",
@@ -247,7 +247,7 @@
         },
         "allTags": "All tags ({{count}})",
         "key": "Key",
-        "value": "Werte",
+        "value": "Wert",
         "addTag": "Add tag",
         "removeTag": "Remove tag",
         "comment": "Changeset comment",
@@ -276,7 +276,7 @@
     },
     "osm": {
         "login": "Log in with OpenStreetMap",
-        "logout": "Ausloggen ➜",
+        "logout": "Ausloggen",
         "loginDone": "Logged in with OpenStreetMap.",
         "loginFailed": "OpenStreetMap login failed ({{error}}).",
         "devServer": "test server",
@@ -344,9 +344,9 @@
             "osmServerHelp": "Use the test server to try editing without changing the real map.",
             "servers": {
                 "production": "OpenStreetMap",
-                "dev": "Der Server"
+                "dev": "Testserver"
             },
-            "profile": "Mein Profil",
+            "profile": "OSM-Profil",
             "panoramaxHelp": "Open street-level photos. Log in with your OpenStreetMap account to upload.",
             "panoramaxConnected": "Uploading as {{name}}",
             "panoramaxInstance": "Panoramax server",
@@ -374,7 +374,7 @@
             "import": "Importieren",
             "imported": "Settings imported.",
             "importFailed": "Diese Datei ließ sich nicht importieren.",
-            "reset": "Alles löschen",
+            "reset": "Alles zurücksetzen",
             "resetConfirm": "Delete all map settings, favourites and lists in this browser?",
             "resetDone": "Map settings reset."
         }

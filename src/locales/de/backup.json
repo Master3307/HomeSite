@@ -10,8 +10,8 @@
         "button": "Download backup",
         "done": "Saved {{name}} ({{size}}, {{files}} files). Keep it somewhere safe."
     },
-    "files_one": "{{count}} Minute",
-    "files_other": "",
+    "files_one": "{{count}} Datei",
+    "files_other": "{{count}} Dateien",
     "adminKey": "Admin key",
     "import": {
         "restored": "Backup restored",
@@ -45,7 +45,7 @@
         "modeNewest": "Newest file wins",
         "modeSinceExport": "Backup wins, but keep my changes made after the backup",
         "identical": "{{count}} identical (nothing to do)",
-        "new": "{{count}} Minute",
+        "new": "{{count}} neu",
         "differs": "{{count}} different",
         "users": "Accounts ({{selected}} of {{count}} selected)",
         "usersNote": "Same Discord user on both sides: one account, the oldest ID is kept. Logins (sessions) are not imported; people just log in again.",
@@ -77,7 +77,7 @@
             "same": "identical"
         },
         "envStatus": {
-            "same": "Sesam",
+            "same": "gleich",
             "differs": "different",
             "backup-only": "only in backup",
             "local-only": "only here"

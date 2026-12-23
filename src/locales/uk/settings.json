@@ -85,7 +85,7 @@
         "motionAutoFull": "Measured on this device: it can take everything. If it stutters, it switches to \"Lighter\" by itself.",
         "motionAutoLight": "Measured on this device: \"Lighter\" suits it best.",
         "motionDevice": "Only for this device; not synced.",
-        "motionLighter": "Світла",
+        "motionLighter": "Легше",
         "uiSounds": "Button sounds",
         "uiSoundsText": "A tiny, very quiet tap when you press something.",
         "catSounds": "Cat sounds",
@@ -133,17 +133,17 @@
     "searchEmpty": "No setting matches “{{query}}”.",
     "tabs": {
         "general": "General",
-        "generalText": "Look, language, time, buttons, custom CSS",
+        "generalText": "Language, time, buttons, sounds and analytics.",
         "account": "Обліковий запис",
-        "accountText": "Profile, login, your data",
+        "accountText": "Your profile, how you log in and your data.",
         "notifications": "Notifications",
-        "notificationsText": "On the site, by email, as push",
+        "notificationsText": "What you hear about, on the site, by email or as push.",
         "dash": "Dash",
-        "dashText": "Your start page: look, layout, pages",
+        "dashText": "How your dash looks and works. Changes show on the dash right away and on your other devices a moment later.",
         "search": "Search",
-        "searchText": "Engines, tools, icons",
+        "searchText": "The search bar on your dash: engines, !keywords, the tools that answer as you type, and where website icons come from.",
         "about": "About",
-        "aboutText": "Who made this, help, legal",
+        "aboutText": "Who made this, help and the legal bits.",
         "look": "Look",
         "lookText": "Theme, colours, animations, snow and your own CSS."
     },
@@ -215,7 +215,7 @@
         "saving": "Saving …"
     },
     "winter": {
-        "title": "Переможець",
+        "title": "Зима",
         "text": "Snow on every page, and Christmas in the cult.",
         "snow": "Snowfall",
         "snowAuto": "In winter",
@@ -233,7 +233,7 @@
     },
     "future": {
         "title": "Futuristic look",
-        "unlocked": "Розблокувати",
+        "unlocked": "Розблоковано",
         "text": "You found it in the terminal. It goes with every theme and colour.",
         "keep": "Keep it on",
         "visit": "It's on until you reload the page. Switch this on to keep it."

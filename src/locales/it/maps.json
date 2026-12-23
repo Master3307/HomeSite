@@ -93,7 +93,7 @@
             "panoramaxConnect": "Connect Panoramax",
             "servers": {
                 "production": "OpenStreetMap",
-                "dev": "Il server"
+                "dev": "Server di prova"
             },
             "homesite": "HomeSite account",
             "osmServer": "Server",
@@ -154,7 +154,7 @@
             "tileFilters": {
                 "auto": "Auto",
                 "none": "Original",
-                "dark": "⚫ Nero",
+                "dark": "Scuro",
                 "dim": "Dimmed"
             },
             "tiles": "Map colours",
@@ -179,7 +179,7 @@
         "names": {
             "railways": "Railways",
             "hiking": "Hiking routes",
-            "light": "⚪ Bianco",
+            "light": "Chiaro",
             "topo": "Topographic",
             "labels": "Place labels",
             "cycling": "Cycling routes",
@@ -187,7 +187,7 @@
             "roads": "Roads",
             "cyclosm": "Cycling",
             "voyager": "Voyager",
-            "dark": "⚫ Nero",
+            "dark": "Scuro",
             "hybrid": "Hybrid",
             "satellite": "Satellite",
             "osm": "OpenStreetMap"
@@ -360,7 +360,7 @@
         "nearby": "Also here"
     },
     "osm": {
-        "logout": "Esci ➜",
+        "logout": "Esci",
         "devServer": "test server",
         "notConfigured": "OpenStreetMap login isn't set up on this site yet (missing VITE_OSM_CLIENT_ID).",
         "loginFailed": "OpenStreetMap login failed ({{error}}).",
@@ -376,7 +376,7 @@
     },
     "context": {
         "from": "Directions from here",
-        "whatsHere": "Cosa c'è qui",
+        "whatsHere": "Cosa c'è qui?",
         "addPlace": "Add a place here",
         "to": "Directions to here"
     }

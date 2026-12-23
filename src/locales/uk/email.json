@@ -50,7 +50,7 @@
     "password": {
         "subject": "Confirm your new password",
         "intro": "Here is your code to set a password for logging in with your email:",
-        "title": "Задати новий пароль"
+        "title": "Задати пароль"
     },
     "footer": {
         "why": "You get this email because of your notification settings.",

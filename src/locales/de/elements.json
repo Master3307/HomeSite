@@ -21,8 +21,8 @@
         "bp": "Boiling point",
         "year": "Discovered"
     },
-    "colour": "Farbe",
-    "temperature": "Einheit",
+    "colour": "Färben nach",
+    "temperature": "Temperatur",
     "categories": {
         "alkali": "Alkali metals",
         "alkaline": "Alkaline earth metals",
@@ -51,13 +51,13 @@
         "f": "f block"
     },
     "groups": "Group",
-    "period": "Zeitraum",
+    "period": "Periode",
     "mainGroup": "Main group {{n}}",
     "fRows": {
         "lanthanides": "Lanthanoids",
         "actinides": "Actinoids"
     },
-    "noData": "ohne Datum",
+    "noData": "keine Daten",
     "ancient": "known since ancient times",
     "legendLow": "low",
     "legendHigh": "high",
@@ -73,8 +73,8 @@
         "molar": "Molar mass",
         "category": "Group of elements",
         "group": "Group",
-        "period": "Zeitraum",
-        "block": "Uhrzeit",
+        "period": "Periode",
+        "block": "Block",
         "state": "Standard state",
         "protons": "Protons",
         "electrons": "Electrons",
@@ -122,7 +122,7 @@
         "C": "Carbon",
         "N": "Nitrogen",
         "O": "Oxygen",
-        "F": "Fluorid",
+        "F": "Fluor",
         "Ne": "Neon",
         "Na": "Sodium",
         "Mg": "Magnesium",

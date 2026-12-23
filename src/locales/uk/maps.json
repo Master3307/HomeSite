@@ -277,7 +277,7 @@
     },
     "osm": {
         "login": "Log in with OpenStreetMap",
-        "logout": "Вийти ➜",
+        "logout": "Вийти",
         "loginDone": "Logged in with OpenStreetMap.",
         "loginFailed": "OpenStreetMap login failed ({{error}}).",
         "devServer": "test server",

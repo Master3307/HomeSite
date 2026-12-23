@@ -184,7 +184,7 @@
             "date": "Date",
             "zoneHint": "The time zone and the 12 / 24 h default are in",
             "zoneLink": "your settings",
-            "greeting": "Вітання!",
+            "greeting": "Вітання",
             "showGreeting": "Show a greeting",
             "showName": "With your name",
             "greetingText": "Own greeting",
@@ -511,7 +511,7 @@
             "smarthome": "Smart home",
             "uptime": "Uptime",
             "mediacal": "Media calendar",
-            "downloads": "Завантажити",
+            "downloads": "Завантаження",
             "system": "Системна",
             "api": "Custom JSON",
             "files": "Files",
@@ -519,7 +519,7 @@
             "containers": "Containers",
             "messages": "Messages",
             "stats": "Service stats",
-            "sync": "Синхронізація…",
+            "sync": "Syncthing",
             "food": "Food",
             "notes": "Notes and tasks"
         },
@@ -567,7 +567,7 @@
             "headerValue": "Header value",
             "tokenId": "API token ID",
             "secret": "Token secret",
-            "endpoint": "Довкілля",
+            "endpoint": "ID середовища",
             "topics": "Topics (comma-separated)",
             "dailyFolder": "Folder of the daily notes",
             "attachments": "Folder for pictures and files",
@@ -875,7 +875,7 @@
         },
         "todo": {
             "name": "To-do",
-            "text": "A checklist, synced with your account.",
+            "text": "Tasks with dates, importance and subjects, synced with your account.",
             "placeholder": "Add a task",
             "add": "Add",
             "remove": "Remove “{{text}}”",
@@ -1021,9 +1021,9 @@
         "hackernews": {
             "name": "Hacker News",
             "text": "Top, new, best, Ask and Show HN stories.",
-            "points_one": "",
-            "points_few": "{{count}} голос",
-            "points_many": "{{count}} голос",
+            "points_one": "{{count}} бал",
+            "points_few": "{{count}} бали",
+            "points_many": "{{count}} балів",
             "comments_one": "{{count}} comment",
             "comments_few": "{{count}} comments",
             "comments_many": "{{count}} comments"
@@ -1110,11 +1110,11 @@
                 "unavailable": "Unavailable",
                 "unknown": "Unknown",
                 "open": "Open",
-                "closed": "Закрити",
+                "closed": "Закрито",
                 "home": "Home",
                 "not_home": "Away",
                 "locked": "Заблоковано",
-                "unlocked": "Розблокувати",
+                "unlocked": "Розблоковано",
                 "playing": "Playing",
                 "paused": "Paused",
                 "idle": "Idle"
@@ -1129,11 +1129,11 @@
             "text": "Upcoming episodes and movies from Sonarr and Radarr.",
             "nothing": "Nothing coming up in the next {{days}} days.",
             "today": "Today",
-            "have": "Завантажити",
+            "have": "Завантажено",
             "missing": "Not downloaded yet"
         },
         "downloads": {
-            "name": "Завантажити",
+            "name": "Завантаження",
             "text": "qBittorrent speeds and torrents, or the Sonarr / Radarr queue.",
             "nothing": "Nothing downloading."
         },
@@ -1148,8 +1148,8 @@
         },
         "discord": {
             "name": "Discord status",
-            "text": "The site owner's live Discord card: status, games and music.",
-            "login": "Log in with Discord to show your own status here.",
+            "text": "Your own live Discord card: status, games, music and your place on the server.",
+            "login": "Log in with Discord to show your own card here.",
             "join": "Join the Discord server to show your status and what you’re doing: the bot only sees people on the server.",
             "joinButton": "Join the server",
             "unavailable": "Your Discord profile can’t be loaded right now.",
@@ -1220,7 +1220,7 @@
         },
         "lobbycat": {
             "name": "Lobby cat",
-            "text": "The cult's lobby cat: taps along with your clicks, can be petted and talks. Sits on a widget, a search box or the search bar.",
+            "text": "The cult's lobby cat: taps along with your clicks, can be petted and talks. This is its home: drag the cat anywhere, on cards too, and send it back whenever you like.",
             "where_widget": "The lobby cat sits here",
             "where_search": "The lobby cat sits on the search bar at the top",
             "where_searchbox": "The lobby cat sits on a search box",
@@ -1304,7 +1304,7 @@
             }
         },
         "sync": {
-            "name": "Синхронізація…",
+            "name": "Syncthing",
             "text": "Your Syncthing folders and how far they are in sync.",
             "devices": "{{connected}} of {{total}} devices connected",
             "states": {
@@ -1320,7 +1320,7 @@
         },
         "timer": {
             "name": "Timer",
-            "text": "A countdown timer (with a soft chime) or a stopwatch. It keeps running across reloads.",
+            "text": "Several timers at once, a stopwatch with laps, and focus rounds with breaks. They ring in the background too, with a notification if you allow it.",
             "start": "Start",
             "pause": "Pause",
             "reset": "Reset",
@@ -1374,7 +1374,7 @@
         },
         "progress": {
             "name": "Progress",
-            "text": "How much of the day, week, month and year has passed.",
+            "text": "How much of the day, week, month, year or your own period has passed.",
             "day": "Today",
             "week": "This week",
             "month": "This month",
@@ -1403,7 +1403,7 @@
             "noGraph": "Write a function such as sin x, x^2 - 3 or y = 2x + 1 to see it here.",
             "keypad": "Insert",
             "symbols": "Symbols and functions",
-            "symbolSearch": "Search symbols: root, fraction, pi…",
+            "symbolSearch": "Search every symbol: root, fraction, km, ≤…",
             "noSymbols": "Nothing found.",
             "groups": {
                 "structure": "Building blocks",
@@ -1521,7 +1521,7 @@
         },
         "cat": {
             "name": "Random cat",
-            "text": "A new cat picture now and then. Click it for another one.",
+            "text": "Cat pictures and GIFs. Click for another one, keep the best with the heart.",
             "another": "Another cat",
             "alt": "A random cat",
             "back": "The one before",
@@ -1973,7 +1973,7 @@
         "date": "Date",
         "timeZone": "Time zone",
         "showZone": "Show the place's name",
-        "numbers": "Numbers on the face",
+        "numbers": "Points, pets and taps",
         "label": "Label",
         "zones": "Time zones",
         "showOffset": "Show the difference to here",
@@ -2048,7 +2048,7 @@
         "user": "Who and where",
         "media": "What",
         "stats": "Library size",
-        "entities": "Записи",
+        "entities": "Об’єкти",
         "entitySearch": "Find an entity",
         "entityList": "Pick from Home Assistant",
         "history": "Results to keep",
@@ -2251,7 +2251,7 @@
             "slide": "Slide",
             "zoom": "Slow zoom",
             "inorder": "In order",
-            "everywhere": "Anywhere on the site",
+            "everywhere": "On the dash and the cult pages",
             "dash": "Only on the dash",
             "cushion": "Cushion",
             "basket": "Rope bed",
@@ -2350,7 +2350,7 @@
         "keypad": "Maths keys",
         "alternatives": "Other forms (fraction, scientific, more answers)",
         "marks": "Mark zeros and solutions on the graph",
-        "backdrop": "Blurred cover behind the player",
+        "backdrop": "Behind it",
         "upNext": "Show what plays next",
         "coin": {
             "search": "Search coins: name or symbol",
@@ -2466,7 +2466,7 @@
         "clock_seconds": "Clock with seconds",
         "alignLeft": "Align left",
         "alignCenter": "Centre",
-        "refresh": "Оновлення",
+        "refresh": "Оновити",
         "details": "Open details",
         "options": "Options",
         "toPage": "Move to another page"
@@ -2513,7 +2513,7 @@
         "play": "Play",
         "pause": "Pause",
         "next": "Next",
-        "previous": "Попередній день",
+        "previous": "Назад",
         "shuffle": "Shuffle",
         "shufflePlay": "Shuffle",
         "volume": "Volume",
@@ -2539,7 +2539,7 @@
         "group": "Group by",
         "sort": "Sort by",
         "groups": {
-            "none": "Групи продуктів",
+            "none": "Без груп",
             "artist": "Artist",
             "album": "Album",
             "source": "Джерело"
@@ -2592,7 +2592,7 @@
         "songsAdded": "{{count}} songs added.",
         "login": "Log in to keep a music library.",
         "sources": {
-            "upload": "завантажена",
+            "upload": "Завантажено",
             "builtin": "Built in",
             "link": "Link",
             "youtube": "YouTube",
@@ -2610,7 +2610,7 @@
             "songs": "Songs",
             "albums": "Albums",
             "artists": "Artists",
-            "sources": "Джерело",
+            "sources": "Джерела",
             "liked": "Liked"
         },
         "view": "View",

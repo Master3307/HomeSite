@@ -36,8 +36,8 @@
         "next": "Next celebration: {{date}}"
     },
     "title": "Birthdays",
-    "inDays_zero": "in {{count}} day",
-    "inDays_one": "in {{count}} days",
+    "inDays_zero": "in {{count}} days",
+    "inDays_one": "in {{count}} day",
     "inDays_other": "in {{count}} days",
     "banner": {
         "makeOne": "Pick your birthday dress code",

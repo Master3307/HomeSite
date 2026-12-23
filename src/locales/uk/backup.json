@@ -19,7 +19,7 @@
             "differs": "different",
             "local-only": "only here",
             "backup-only": "only in backup",
-            "same": "Кунжут"
+            "same": "однаково"
         },
         "applyMerge": "Merge backup",
         "new": "{{count}} new",

@@ -1,6 +1,6 @@
 {
     "submit": {
-        "descriptionLabel": "Portion (optional)",
+        "descriptionLabel": "Beschreibung (optional)",
         "post": "Post code",
         "nameLabel": "What’s your name?",
         "sending": "Sending…",
@@ -44,7 +44,7 @@
     "lobbyCodeLabel": "Lobby code",
     "loadingPlaceholder": "Wird geladen…",
     "petCatLabel": "Pet {{name}}",
-    "updatedAtLabel": "Updates",
+    "updatedAtLabel": "Aktualisiert",
     "noActiveLobbyPlaceholder": "No active lobby",
     "updatedByLabel": "Updated by",
     "unknownUser": "Unknown user",

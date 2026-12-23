@@ -154,7 +154,7 @@
             "tileFilters": {
                 "auto": "Auto",
                 "none": "Original",
-                "dark": "⚫ Donkel",
+                "dark": "Donkel",
                 "dim": "Dimmed"
             },
             "tiles": "Map colours",
@@ -179,7 +179,7 @@
         "names": {
             "railways": "Railways",
             "hiking": "Hiking routes",
-            "light": "⚪ Hell",
+            "light": "Hell",
             "topo": "Topographic",
             "labels": "Place labels",
             "cycling": "Cycling routes",
@@ -187,7 +187,7 @@
             "roads": "Roads",
             "cyclosm": "Cycling",
             "voyager": "Voyager",
-            "dark": "⚫ Donkel",
+            "dark": "Donkel",
             "hybrid": "Hybrid",
             "satellite": "Satellite",
             "osm": "OpenStreetMap"
@@ -359,7 +359,7 @@
         "nearby": "Also here"
     },
     "osm": {
-        "logout": "Auslogga ➜",
+        "logout": "Auslogga",
         "devServer": "test server",
         "notConfigured": "OpenStreetMap login isn't set up on this site yet (missing VITE_OSM_CLIENT_ID).",
         "loginFailed": "OpenStreetMap login failed ({{error}}).",

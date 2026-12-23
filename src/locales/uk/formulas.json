@@ -349,7 +349,7 @@
             "vars": {
                 "A": "area",
                 "g": "base",
-                "h": "Вага"
+                "h": "висота"
             }
         },
         "trapezoid": {
@@ -359,7 +359,7 @@
                 "A": "area",
                 "a": "parallel side",
                 "c": "parallel side",
-                "h": "Вага"
+                "h": "висота"
             }
         },
         "kite": {
@@ -403,7 +403,7 @@
                 "V": "volume",
                 "a": "length",
                 "b": "width",
-                "c": "Вага"
+                "c": "висота"
             }
         },
         "prism": {
@@ -412,7 +412,7 @@
             "vars": {
                 "V": "volume",
                 "G": "base area (Grundfläche)",
-                "h": "Вага"
+                "h": "висота"
             }
         },
         "cylinder": {
@@ -421,7 +421,7 @@
             "vars": {
                 "V": "volume",
                 "r": "radius",
-                "h": "Вага"
+                "h": "висота"
             }
         },
         "pyramid": {
@@ -430,7 +430,7 @@
             "vars": {
                 "V": "volume",
                 "G": "base area",
-                "h": "Вага"
+                "h": "висота"
             }
         },
         "cone": {
@@ -439,7 +439,7 @@
             "vars": {
                 "V": "volume",
                 "r": "radius",
-                "h": "Вага"
+                "h": "висота"
             }
         },
         "sphere": {
@@ -675,7 +675,7 @@
                 "W": "work",
                 "m": "mass",
                 "g": "Ortsfaktor",
-                "h": "Вага"
+                "h": "висота"
             }
         },
         "kinetic": {
@@ -694,7 +694,7 @@
                 "E_pot": "potential energy",
                 "m": "mass",
                 "g": "Ortsfaktor",
-                "h": "Вага"
+                "h": "висота"
             }
         },
         "springEnergy": {
@@ -1088,7 +1088,7 @@
             "name": "Tolerance (Toleranz)",
             "note": "Upper limit (Höchstmaß) minus lower limit (Mindestmaß).",
             "vars": {
-                "T": "Непереносимість",
+                "T": "допуск",
                 "G_o": "upper limit of size",
                 "G_u": "lower limit of size"
             }

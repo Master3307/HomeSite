@@ -1,18 +1,18 @@
 {
     "intro": [
         [
-            "I'm LobbyCat, by the way.",
-            "I keep watch over the lobby code, right below me.",
+            "I'm {{cat}}, by the way.",
+            "This whole site is my home. You can look around, but wipe your paws.",
             "And I really, really like pets. Just so you know."
         ],
         [
-            "Oh! I should introduce myself. I'm LobbyCat.",
-            "That lobby code under me? Mine to guard. Freshest one in the cult.",
-            "Payment for my services: pets. Many pets."
+            "Oh! I should introduce myself. I'm {{cat}}.",
+            "I live here. All of it, every page. I also guard the cult's lobby code, that's my day job.",
+            "Rent is paid in pets. You pay it, not me."
         ],
         [
-            "Hi, I'm LobbyCat. Official guardian of the lobby code.",
-            "Need the current code? It's always right below me.",
+            "Hi, I'm {{cat}}. Welcome to my home.",
+            "You can drag me anywhere, I'll sit where you put me. I might judge the spot.",
             "Need a cat to pet? Also right here. Convenient, huh?"
         ]
     ],
@@ -157,7 +157,7 @@
         "greet": [
             "Boss! You're back.",
             "There's my human!",
-            "Welcome home, boss. The lobby is all yours.",
+            "Welcome home, boss. The place is all yours. Except my spot.",
             "Oh, it's you! Best part of my day.",
             "Boss! I fixed nothing and broke nothing. Great day.",
             "*salutes with one paw* Boss on deck!"
@@ -183,11 +183,11 @@
             "Boss pets: the best patch notes."
         ],
         "idle": [
-            "All quiet in the lobby, boss.",
-            "Status report: lobby code guarded, pets needed.",
-            "No bugs today. I checked. Mostly.",
-            "Boss, have you thought about giving me a bigger part of the site?",
-            "Boss, quick idea: a bigger cat. On every page.",
+            "All quiet in the house, boss.",
+            "Status report: rooms checked, pets needed.",
+            "No bugs today. I checked. Mostly. I ate one.",
+            "Remember when I only had one page, boss? Look at me now.",
+            "Boss, quick idea: a bigger cat.",
             "I ran a full check on the lobby code. It's still a lobby code.",
             "Boss, I think I could learn to commit code. git commit -m \"meow\".",
             "I walked over your keyboard once, boss. You shipped it.",
@@ -204,17 +204,17 @@
         "meet": [
             [
                 "W-wait. {{name}}?! THE {{name}}? Our cult leader is here?!",
-                "I'm LobbyCat! I guard the lobby code for you. Faithfully. Every single day.",
+                "I'm {{cat}}! I guard the lobby code for you. Faithfully. Every single day.",
                 "Please notice me. Just a little. Okay, a lot."
             ],
             [
                 "Is that… is that {{name}}?! *straightens fur in a panic*",
-                "Hello, great leader! I'm LobbyCat, keeper of your lobby code!",
+                "Hello, great leader! I'm {{cat}}, keeper of your lobby code!",
                 "If you need anything, anything at all, I'm right here. Always."
             ],
             [
                 "{{name}}! The leader of the cult, right in front of me!",
-                "I'm LobbyCat. I've been practicing this moment for weeks.",
+                "I'm {{cat}}. I've been practicing this moment for weeks.",
                 "…I forgot the rest. Hi! I love you! Er, the cult! I love the cult!"
             ]
         ],
@@ -225,7 +225,7 @@
         ],
         "greet": [
             "{{name}}! Our glorious leader has returned!",
-            "Fox! Fox! Over here! Hi! It's me, LobbyCat!",
+            "Fox! Fox! Over here! Hi! It's me, {{cat}}!",
             "*sits up perfectly straight* Welcome back, {{name}}.",
             "All hail {{name}}! …Did you see me? I'm right here.",
             "The leader is back! Everybody look busy! …Everybody is me."
@@ -453,7 +453,7 @@
         "You know what? We're {{level}}. It's official."
     ],
     "levels": [
-        "Незнайомецю",
+        "незнайомці",
         "acquaintances",
         "familiar faces",
         "friends",
@@ -599,7 +599,7 @@
         ],
         "weekend": [
             "It's the weekend! More time for pets.",
-            "Weekend mode: on. Lobby code: guarded. Cat: available.",
+            "Weekend mode: on. House: guarded. Cat: available.",
             "Weekend! Perfect for long Bongo Cat sessions.",
             "No school, no work, just pets. Weekends are great."
         ],
@@ -654,14 +654,14 @@
             "This site has a lot of rooms. I've napped in all of them.",
             "I'm not asleep. I'm just… resting my eyes.",
             "Every page here belongs to me. Other people only do the typing.",
-            "In Bongo Cat I tap along to every key you press. Here I just watch.",
-            "If you see Cultbot, tell it I said hi.",
-            "I counted the stars in the background. There are a lot.",
+            "If you see Cultbot, tell it I said hi. And that it owes me a fish.",
+            "I counted the stars in the background once. Then I forgot. Then I napped.",
+            "My ears are doing that thing again. They do it when I'm happy.",
             "Fun fact: cats sleep up to 16 hours a day. I'm working on it.",
             "Fun fact: a group of cats is called a clowder. A group of us is called a cult.",
             "I've been thinking about fish. That's all. Just fish.",
             "I sharpened my claws on the footer. Don't tell anyone.",
-            "Sometimes I wonder what's on the other pages of this site. Probably no cats.",
+            "Somebody keeps moving the scrollbar. It's so tempting.",
             "I checked behind every button. No mice. One loose semicolon.",
             "You can drag me, you know. I'm very portable. And very pretty from every side.",
             "Right-click me and you get a menu. I don't know why. I would've put fish in it.",
@@ -674,7 +674,7 @@
             "*bats at your cursor*",
             "*stretches very, very long*",
             "*chases own tail, catches it, looks embarrassed*",
-            "*knocks the lobby code a tiny bit to the left*",
+            "*nudges a button a tiny bit to the left*",
             "*turns into a loaf*",
             "*does a big yawn*",
             "*pounces on an invisible mouse*",
@@ -769,7 +769,7 @@
             ],
             "newYear": [
                 "New year, new naps.",
-                "I don't like fireworks. I like the part after, when it's quiet."
+                "I like fireworks best when they're mine. Then I know when to cover my ears."
             ],
             "halloween": [
                 "*tries to look spooky, looks fluffy*",
@@ -1321,7 +1321,7 @@
             ],
             "options": {
                 "yes": "Yes!",
-                "notYet": "Не вказано",
+                "notYet": "Ще ні",
                 "what": "What's that?"
             },
             "answers": {
@@ -1331,14 +1331,14 @@
                     "Yay! I hope your outfit wins."
                 ],
                 "notYet": [
-                    "It's right below the lobby code! Go go go!",
-                    "There's still time! Scroll down, it's right there.",
+                    "The poll is on the cult page! Go go go!",
+                    "There's still time! It's on the cult page, I'll come with you.",
                     "Don't forget! The cult's fashion depends on you."
                 ],
                 "what": [
-                    "Every Thursday the cult votes on one outfit, and on Friday every cat wears it. Scroll down!",
+                    "Every Thursday the cult votes on one outfit, and on Friday every cat wears it. It's on the cult page!",
                     "The Friday Dress Code! We vote on an outfit, then all our cats wear it on Friday.",
-                    "It's our weekly fashion vote. Pick an outfit below, and on Friday everyone dresses up."
+                    "It's our weekly fashion vote. Pick an outfit on the cult page, and on Friday everyone dresses up."
                 ]
             }
         },
@@ -1450,7 +1450,7 @@
             "options": {
                 "daily": "Every day",
                 "sometimes": "Sometimes",
-                "notYet": "Не вказано"
+                "notYet": "Ще ні"
             },
             "answers": {
                 "daily": [
@@ -1464,8 +1464,8 @@
                     "Every bongo counts!"
                 ],
                 "notYet": [
-                    "It's free on Steam, right next to me! Join us.",
-                    "Not yet? Oh, you're in for a treat. It's right there on the page.",
+                    "It's free on Steam! Join us.",
+                    "Not yet? Oh, you're in for a treat. There's a link on the cult page.",
                     "Try it! I'll be waiting in the lobby."
                 ]
             }
@@ -1701,7 +1701,7 @@
             ],
             "notYet": [
                 "Still haven't tried Bongo Cat? It's free, I'm just saying.",
-                "Bongo Cat is still waiting for you. Right there, next to me.",
+                "Bongo Cat is still waiting for you. It's on the cult page.",
                 "One day you'll bongo. I believe in you."
             ]
         },

@@ -1,7 +1,7 @@
 {
     "discord": {
         "streak": "Sērija",
-        "loading": "…",
+        "loading": "Loading…",
         "listening": "Klausās mūziku",
         "playing": "Spēlē spēli",
         "unavailable": "Discord profils nav pieejams:",

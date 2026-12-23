@@ -3,8 +3,8 @@
         "listening": "Hört sich Musik an",
         "playing": "Spielt ein Spiel",
         "loading": "Lade…",
-        "failed": "Fehler beim laden des Profils",
-        "unavailable": "Discord Profil nicht verfügbar:",
+        "failed": "Fehler beim Laden des Profils",
+        "unavailable": "Discord-Profil nicht verfügbar:",
         "streak": "Streak",
         "on": {
             "desktop": "Online on the computer",
@@ -15,7 +15,7 @@
         "boosting": "Boosting since {{date}}"
     },
     "widget": {
-        "label": "Mein Discord-Server",
+        "label": "Discord-Server",
         "fallbackName": "Kult der schwarzen Katzen",
         "online": "online",
         "members": "members",

@@ -12,12 +12,12 @@
     },
     "views": {
         "verbose": {
-            "hint": "Tutto, con resto esatto",
+            "hint": "Tutto, con le modifiche esatte",
             "label": "Dettagliato"
         },
         "risky": {
             "label": "Rischioso",
-            "hint": "Eliminazione, creazione e modifica dei sondaggi conclusi"
+            "hint": "Eliminare e creare sondaggi, modificare quelli conclusi"
         },
         "normal": {
             "label": "Normale",
@@ -32,7 +32,7 @@
     "more": "Mostra le voci precedenti",
     "level": "Livello",
     "search": "Cerca persone, azioni, date…",
-    "editorsOnly": "Solo gli amministratori possono visualizzare il registro delle attività.",
+    "editorsOnly": "Solo i redattori possono visualizzare il registro delle attività.",
     "someone": "Qualcuno",
     "empty": "Non è stato registrato nulla finora.",
     "loading": "Caricamento…",

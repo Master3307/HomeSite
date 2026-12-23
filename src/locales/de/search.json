@@ -58,7 +58,7 @@
             "month": "Past month",
             "year": "Past year"
         },
-        "preferences": "Referenz",
+        "preferences": "Einstellungen",
         "safesearch": "Safe search",
         "safe": {
             "strict": "Strict",
@@ -86,7 +86,7 @@
         "about_other": "About {{formatted}} results",
         "didYouMean": "Did you mean",
         "nothing": "Nothing found. Try other words, another kind of result or a longer time.",
-        "previous": "Vorheriger Tag",
+        "previous": "Zurück",
         "next": "Next",
         "page": "Page {{page}}",
         "pagesLabel": "Pages of results",

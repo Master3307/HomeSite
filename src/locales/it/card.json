@@ -22,8 +22,8 @@
             "nodedotjs": "JavaScript sul server: il bot di Discord, l’API dell’account e il servizio dei profili funzionano tutti su Node.",
             "vite": "Lo strumento di compilazione: ricariche istantanee mentre lavoro, pacchetti leggeri per te.",
             "html5": "La struttura alla base di tutto, mantenuta semplice e accessibile.",
-            "css3": "Tutti gli aspetti grafici: i temi, le finestre, le animazioni. Nessun framework, tutto realizzato a mano.",
-            "sqlite": "Il database dei conti. Un unico file, veloce e facile da sottoporre a backup.",
+            "css3": "Tutto l'aspetto grafico: i temi, l'effetto vetro, le animazioni. Nessun framework, tutto realizzato a mano.",
+            "sqlite": "Il database degli account. Un unico file, veloce e facile da salvare in un backup.",
             "git": "Ogni modifica apportata a questo sito viene salvata su Git e da lì viene automaticamente implementata.",
             "linux": "Il sistema operativo su cui girano il mio PC e il mio server domestico.",
             "archlinux": "CachyOS, una distribuzione basata su Arch ottimizzata per la velocità, sul mio PC.",
@@ -40,13 +40,13 @@
         "modrinth": "Mod di Minecraft",
         "nexusmods": "Mod di gioco",
         "spotify": "Cosa ascolto",
-        "twitch": "Fa' stream, a volte",
+        "twitch": "Stream, a volte",
         "wakatime": "Statistiche di programmazione"
     },
     "setup": {
         "title": "La mia configurazione",
         "cpu": "Processore",
-        "gpu": "Grafiche",
+        "gpu": "Grafica",
         "ram": "Memoria",
         "board": "Scheda madre",
         "displays": "Schermi",
@@ -54,9 +54,9 @@
         "softwareName": "CachyOS con KDE Plasma",
         "canvasLabel": "{{name}} in 3D",
         "loading": "Preparazione dell'illuminazione…",
-        "drag": "Trascina per ruotare, trascina verso destra per spostarti, Ctrl + rotellina per ingrandire/ridurre",
+        "drag": "Trascina per ruotare, trascina con il tasto destro per spostare, Ctrl + rotellina per ingrandire/ridurre",
         "facts": {
-            "cores": "6 nuclei, 12 threads",
+            "cores": "6 core, 12 thread",
             "clock": "3,7 GHz, fino a 4,6 GHz",
             "socket": "Zen 3 su AM4, 65 W",
             "vram": "8 GB GDDR6",
@@ -79,7 +79,7 @@
             "kbLight": "Tasti RGB e una barra luminosa",
             "mouseButtons": "12 pulsanti laterali",
             "mouseDpi": "Fino a 12.400 DPI",
-            "padSize": "32 × 27 cm, rilegatura in tela",
+            "padSize": "32 × 27 cm, tessuto",
             "micPatterns": "Quattro diagrammi polari",
             "micMute": "Tocca per disattivare l'audio",
             "ssdSize": "2 TB, NVMe",
@@ -101,7 +101,7 @@
                 "thisPage": "Questa pagina",
                 "webgl": "Disegnato da",
                 "webglUnknown": "Il tuo browser lo tiene per sé",
-                "frames": "Telaio disegnati finora"
+                "frames": "Fotogrammi disegnati finora"
             },
             "product": "Nome del prodotto",
             "plasma": "Versione di KDE Plasma",
@@ -115,7 +115,7 @@
                 "about": "Informazioni su questo sistema",
                 "energy": "Energia",
                 "devices": "Dispositivi",
-                "graphics": "Grafiche",
+                "graphics": "Grafica",
                 "network": "Rete"
             },
             "systemVersion": "Versione del sistema",
@@ -129,7 +129,7 @@
                 "power": "Fonte di alimentazione",
                 "powerValue": "Mains",
                 "battery": "Batteria",
-                "batteryValue": "Nessuno, è un desktop",
+                "batteryValue": "Nessuna, è un desktop",
                 "profile": "Profilo energetico",
                 "profileValue": "Prestazioni",
                 "note": "La persona che se ne sta lì davanti vive di caffè."
@@ -154,8 +154,8 @@
                 "ethernet": "Ethernet",
                 "wireless": "Wireless",
                 "loopback": "Loopback",
-                "up": "Su",
-                "down": "Giù",
+                "up": "Attiva",
+                "down": "Non attiva",
                 "connection": "Connessione",
                 "public": "Indirizzo pubblico",
                 "location": "Ubicazione",
@@ -223,7 +223,7 @@
                 "Cooling": "WINDFORCE, tre ventole, rotazione alternata",
                 "Outputs": "2 × HDMI 2.1a, 2 × DisplayPort 1.4a",
                 "Power": "1 × 8 pin",
-                "Length": "28,1 cm, due fessure"
+                "Length": "28,1 cm, due slot"
             },
             "ram": {
                 "Kit": "Kingston FURY Beast DDR4, nero",

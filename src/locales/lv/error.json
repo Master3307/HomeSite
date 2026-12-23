@@ -1,7 +1,7 @@
 {
     "templateTitle": "Kļūda",
     "403": "Izskatās, ka jums nav atļauts piekļūt šai lapai — piekļuve liegta.",
-    "504": "It seems like there was an error on the server – Gateway Timeout.",
+    "504": "It may be busy. Try again in a moment.",
     "template": "Izskatās, ka radās kļūda.",
     "back": "Back",
     "404": "Izskatās, ka esat atradis lapu, kas neeksistē — lapa nav atrasta.",

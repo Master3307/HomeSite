@@ -111,7 +111,7 @@
         "mentions": "The bot's messages that mention you"
     },
     "account": {
-        "login": "Unisciti al server Discord",
+        "login": "Accedi con Discord",
         "title": "Your account",
         "text": "Profile, privacy, email and deleting your data need a login."
     },
@@ -133,17 +133,17 @@
     "searchEmpty": "No setting matches “{{query}}”.",
     "tabs": {
         "general": "General",
-        "generalText": "Look, language, time, buttons, custom CSS",
+        "generalText": "Language, time, buttons, sounds and analytics.",
         "account": "Account",
-        "accountText": "Profile, login, your data",
+        "accountText": "Your profile, how you log in and your data.",
         "notifications": "Notifiche",
-        "notificationsText": "On the site, by email, as push",
+        "notificationsText": "What you hear about, on the site, by email or as push.",
         "dash": "Dash",
-        "dashText": "Your start page: look, layout, pages",
+        "dashText": "How your dash looks and works. Changes show on the dash right away and on your other devices a moment later.",
         "search": "Search",
-        "searchText": "Engines, tools, icons",
+        "searchText": "The search bar on your dash: engines, !keywords, the tools that answer as you type, and where website icons come from.",
         "about": "About",
-        "aboutText": "Who made this, help, legal",
+        "aboutText": "Who made this, help and the legal bits.",
         "look": "Aspetto",
         "lookText": "Theme, colours, animations, snow and your own CSS."
     },
@@ -210,7 +210,7 @@
         "placeHelp": "Drag to move it, zoom with the wheel, two fingers or the slider. What's inside the circle is kept.",
         "animatedHint": "Animated pictures keep moving. Drag to move it, zoom with the wheel or the slider.",
         "zoom": "Zoom",
-        "cancel": "Cancella",
+        "cancel": "Annulla",
         "save": "Use this picture",
         "saving": "Saving …"
     },

@@ -19,11 +19,11 @@
         "close": "Chiudi",
         "add": "Aggiungi",
         "save": "Salva",
-        "cancel": "Cancella",
+        "cancel": "Annulla",
         "edit": "Modifica",
         "delete": "Elimina",
-        "moveUp": "Vai su",
-        "moveDown": "vai giù",
+        "moveUp": "Sposta su",
+        "moveDown": "Sposta giù",
         "resetPart": "Torna alle impostazioni predefinite di questa scheda",
         "tabs": {
             "look": "Aspetto",
@@ -41,8 +41,8 @@
             "full": "Completo",
             "glass": "Vetro",
             "solid": "Solido",
-            "outline": "Schema",
-            "bare": "A nudo",
+            "outline": "Contorno",
+            "bare": "Essenziale",
             "none": "Nessuno",
             "soft": "Morbido",
             "strong": "Forte",
@@ -184,7 +184,7 @@
             "date": "Date",
             "zoneHint": "The time zone and the 12 / 24 h default are in",
             "zoneLink": "your settings",
-            "greeting": "Saluti!",
+            "greeting": "Saluto",
             "showGreeting": "Show a greeting",
             "showName": "With your name",
             "greetingText": "Own greeting",
@@ -224,7 +224,7 @@
             }
         },
         "search": {
-            "providers": "Motore di ricerca",
+            "providers": "Motori di ricerca",
             "providersHelp": "The dot picks the default. Hidden engines still work with their !keyword.",
             "builtin": "built in",
             "makeDefault": "Make default",
@@ -237,7 +237,7 @@
             "urlHelp": "Put %s where the search words go, e.g. https://example.com/search?q=%s",
             "keyword": "Keyword (optional)",
             "keywordHelp": "Type !keyword before your search to use this engine once.",
-            "preview": "Anteprima",
+            "preview": "Anteprima:",
             "behaviour": "While searching",
             "newTab": "Open results in a new tab",
             "siteResults": "Also find pages of this site",
@@ -250,7 +250,7 @@
             "calcOn": "Calculator in the search",
             "calcOnHint": "Sums, equations, unit conversions (1m, 5 ft to cm, 20 °C in F) and graphs right in the results. Enter copies the top answer.",
             "calcAngle": "Angles in",
-            "calcGraph": "Grafiche",
+            "calcGraph": "Grafici",
             "history": "Remember recent searches",
             "historyHint": "Kept only in this browser, shown when you click into the empty search bar and among the suggestions. Turning this off forgets them.",
             "fromList": "Add from list",
@@ -511,7 +511,7 @@
             "smarthome": "Smart home",
             "uptime": "Uptime",
             "mediacal": "Media calendar",
-            "downloads": "Scarica",
+            "downloads": "Download",
             "system": "Sistema",
             "api": "Custom JSON",
             "files": "Files",
@@ -670,7 +670,7 @@
             "links": "Links",
             "info": "News & data",
             "integrations": "Integrazioni",
-            "site": "Il sito",
+            "site": "Questo sito",
             "advanced": "Advanced"
         },
         "needs": {
@@ -681,7 +681,7 @@
         "empty": "Nothing on this page. Press Edit to add widgets.",
         "phoneLayout": "You're arranging the phone layout; the desktop layout stays as it is.",
         "onlyOnce": "Already on your dash",
-        "setUp": "Configurazione"
+        "setUp": "Configura"
     },
     "editor": {
         "look": "Look of this widget",
@@ -690,8 +690,8 @@
             "inherit": "Like the rest",
             "glass": "Vetro",
             "solid": "Solido",
-            "outline": "Schema",
-            "bare": "A nudo"
+            "outline": "Contorno",
+            "bare": "Essenziale"
         },
         "accent": "Accent colour",
         "accentReset": "Use the dash's",
@@ -875,7 +875,7 @@
         },
         "todo": {
             "name": "To-do",
-            "text": "A checklist, synced with your account.",
+            "text": "Tasks with dates, importance and subjects, synced with your account.",
             "placeholder": "Add a task",
             "add": "Add",
             "remove": "Remove “{{text}}”",
@@ -963,7 +963,7 @@
             "someDown_other": ""
         },
         "site": {
-            "name": "Il sito",
+            "name": "Questo sito",
             "text": "Shortcuts into the site."
         },
         "feed": {
@@ -1110,7 +1110,7 @@
                 "unavailable": "Unavailable",
                 "unknown": "Sconosciuto",
                 "open": "Open",
-                "closed": "Chiudi",
+                "closed": "Chiuso",
                 "home": "Home",
                 "not_home": "Away",
                 "locked": "Locked",
@@ -1129,11 +1129,11 @@
             "text": "Upcoming episodes and movies from Sonarr and Radarr.",
             "nothing": "Nothing coming up in the next {{days}} days.",
             "today": "Today",
-            "have": "Scarica",
+            "have": "Scaricato",
             "missing": "Not downloaded yet"
         },
         "downloads": {
-            "name": "Scarica",
+            "name": "Download",
             "text": "qBittorrent speeds and torrents, or the Sonarr / Radarr queue.",
             "nothing": "Nothing downloading."
         },
@@ -1148,8 +1148,8 @@
         },
         "discord": {
             "name": "Discord status",
-            "text": "The site owner's live Discord card: status, games and music.",
-            "login": "Log in with Discord to show your own status here.",
+            "text": "Your own live Discord card: status, games, music and your place on the server.",
+            "login": "Log in with Discord to show your own card here.",
             "join": "Join the Discord server to show your status and what you’re doing: the bot only sees people on the server.",
             "joinButton": "Entra nel server",
             "unavailable": "Your Discord profile can’t be loaded right now.",
@@ -1170,11 +1170,11 @@
             "name": "Notifiche",
             "text": "Your latest notifications on this site.",
             "login": "Log in to see your notifications.",
-            "unread_one": "{{count}} nuovi",
-            "unread_many": "",
-            "unread_other": "{{count}} nuovi",
+            "unread_one": "{{count}} non letta",
+            "unread_many": "{{count}} non lette",
+            "unread_other": "{{count}} non lette",
             "allRead": "All read",
-            "none": "Notifiche",
+            "none": "Nessuna notifica.",
             "readAll": "Mark all read",
             "markRead": "Mark as read",
             "remove": "Remove"
@@ -1220,7 +1220,7 @@
         },
         "lobbycat": {
             "name": "Lobby cat",
-            "text": "The cult's lobby cat: taps along with your clicks, can be petted and talks. Sits on a widget, a search box or the search bar.",
+            "text": "The cult's lobby cat: taps along with your clicks, can be petted and talks. This is its home: drag the cat anywhere, on cards too, and send it back whenever you like.",
             "where_widget": "The lobby cat sits here",
             "where_search": "The lobby cat sits on the search bar at the top",
             "where_searchbox": "The lobby cat sits on a search box",
@@ -1320,7 +1320,7 @@
         },
         "timer": {
             "name": "Timer",
-            "text": "A countdown timer (with a soft chime) or a stopwatch. It keeps running across reloads.",
+            "text": "Several timers at once, a stopwatch with laps, and focus rounds with breaks. They ring in the background too, with a notification if you allow it.",
             "start": "Start",
             "pause": "Pause",
             "reset": "Reset",
@@ -1374,7 +1374,7 @@
         },
         "progress": {
             "name": "Progress",
-            "text": "How much of the day, week, month and year has passed.",
+            "text": "How much of the day, week, month, year or your own period has passed.",
             "day": "Today",
             "week": "This week",
             "month": "This month",
@@ -1403,7 +1403,7 @@
             "noGraph": "Write a function such as sin x, x^2 - 3 or y = 2x + 1 to see it here.",
             "keypad": "Insert",
             "symbols": "Symbols and functions",
-            "symbolSearch": "Search symbols: root, fraction, pi…",
+            "symbolSearch": "Search every symbol: root, fraction, km, ≤…",
             "noSymbols": "Nothing found.",
             "groups": {
                 "structure": "Building blocks",
@@ -1521,7 +1521,7 @@
         },
         "cat": {
             "name": "Random cat",
-            "text": "A new cat picture now and then. Click it for another one.",
+            "text": "Cat pictures and GIFs. Click for another one, keep the best with the heart.",
             "another": "Another cat",
             "alt": "A random cat",
             "back": "The one before",
@@ -1973,7 +1973,7 @@
         "date": "Date",
         "timeZone": "Time zone",
         "showZone": "Show the place's name",
-        "numbers": "Numbers on the face",
+        "numbers": "Points, pets and taps",
         "label": "Label",
         "zones": "Time zones",
         "showOffset": "Show the difference to here",
@@ -2027,7 +2027,7 @@
         "count": "How many",
         "points": "Points",
         "comments": "Comments",
-        "domain": "Sito",
+        "domain": "Siti",
         "coins": "Coins",
         "currency": "Currency",
         "sparkline": "7-day line",
@@ -2036,7 +2036,7 @@
         "edition": "Edition",
         "motd": "Message of the day",
         "players": "Players",
-        "integration": "Integrazioni",
+        "integration": "Integrazione",
         "integrations": "Integrazioni",
         "integrationOf": "{{kind}} integration",
         "integrationChoose": "Choose one…",
@@ -2251,7 +2251,7 @@
             "slide": "Slide",
             "zoom": "Slow zoom",
             "inorder": "In order",
-            "everywhere": "Anywhere on the site",
+            "everywhere": "On the dash and the cult pages",
             "dash": "Only on the dash",
             "cushion": "Cushion",
             "basket": "Rope bed",
@@ -2350,7 +2350,7 @@
         "keypad": "Maths keys",
         "alternatives": "Other forms (fraction, scientific, more answers)",
         "marks": "Mark zeros and solutions on the graph",
-        "backdrop": "Blurred cover behind the player",
+        "backdrop": "Behind it",
         "upNext": "Show what plays next",
         "coin": {
             "search": "Search coins: name or symbol",
@@ -2443,13 +2443,13 @@
         }
     },
     "menu": {
-        "widget": "Ampio",
+        "widget": "Widget",
         "board": "Board",
         "page": "Page",
         "top": "Top of the page",
         "topSettings": "Customize the top…",
         "more": "More",
-        "rename": "nome",
+        "rename": "Rinomina",
         "doubleClick": "Double-click",
         "openLink": "Apri in una nuova scheda",
         "copyLink": "Copy link",
@@ -2481,7 +2481,7 @@
         "saved": "Saved as graph.png"
     },
     "image": {
-        "title": "immagine",
+        "title": "Immagine",
         "alt": "The image you added",
         "close": "Remove the image",
         "pasted": "Pasted image",
@@ -2504,7 +2504,7 @@
         "readError": "The text couldn't be read.",
         "noText": "No text found.",
         "translateTo": "Translate to",
-        "translate": "Traduzione",
+        "translate": "Traduci",
         "translated": "Traduzione"
     },
     "music": {
@@ -2571,7 +2571,7 @@
         "fromQueue": "From the queue ({{count}})",
         "create": "Create",
         "playlistsEmpty": "No playlists yet.",
-        "rename": "nome",
+        "rename": "Rinomina",
         "removePlaylist": "Delete the playlist",
         "fromPlaylist": "Remove from the playlist",
         "tracks": "{{count}} tracks",
@@ -2665,7 +2665,7 @@
         "manage": "Manage",
         "shuffleAll": "Shuffle everything",
         "addAll": "Add all songs",
-        "addingAll": "Sto mettendo via tutto…",
+        "addingAll": "Aggiungo tutto…",
         "libraryFull": "Your library is full ({{limit}} songs); the rest weren’t added.",
         "formatsOwner": "mp3, m4a, aac, ogg, opus, flac, wav, webm · any size, as many as you like",
         "folderMore": "That’s the most one import takes (500); add the subfolders one by one for more.",
