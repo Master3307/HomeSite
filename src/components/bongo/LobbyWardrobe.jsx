@@ -27,6 +27,8 @@ const MODES = [
   { id: 'randomOutfits', icon: 'shuffle', label: 'Random presets', text: 'Cycles through saved presets.' },
 ]
 
+const SEASON_CLOTHES = { halloween: 'Halloween', advent: 'Advent', december: 'Christmas', christmas: 'Christmas', newYear: 'New Year', winter: 'winter' }
+
 const sourceText = (current) => {
   if (!current) return ''
   const until = current.until ? new Date(current.until).toLocaleString(undefined, { weekday: 'short', hour: '2-digit', minute: '2-digit' }) : null
@@ -35,6 +37,8 @@ const sourceText = (current) => {
       return `a temporary outfit until ${until}`
     case 'winner':
       return `the FDC winner (${current.label}) until midnight`
+    case 'season':
+      return `its ${SEASON_CLOTHES[current.label] ?? 'seasonal'} clothes`
     case 'random':
       return `a random look, next change ${until}`
     case 'randomOutfits':
@@ -336,6 +340,13 @@ export default function LobbyWardrobe({ catalog, onClose, onChanged }) {
               <span>
                 <strong>Wear the FDC winner</strong>
                 <small>From 10:00 to midnight on result day, the winning design is worn.</small>
+              </span>
+            </label>
+            <label className="bongo-switch-row">
+              <input type="checkbox" checked={wardrobe.wearSeason ?? false} disabled={busy} onChange={(event) => run({ action: 'season', enabled: event.target.checked })} />
+              <span>
+                <strong>Dress for the season</strong>
+                <small>{wardrobe.seasonSkipped ? 'Halloween, Advent, Christmas, New Year and winter. Waiting for the next season, since someone picked another look in this one.' : 'Halloween, Advent, Christmas, New Year and winter, a new look every day. Picking another look pauses it until the next season.'}</small>
               </span>
             </label>
           </div>

@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRe
 import { useTranslation } from "react-i18next";
 import twemoji from "@twemoji/api";
 import { getCurrentAccount } from "/src/lib/account";
+import { useAccountSettings } from "/src/lib/accountSettings";
 import { CAT_NOTICE_EVENT, CAT_SAY_EVENT } from "/src/lib/lobbyCat";
 import { catHomeLook, catState, catWhere } from "/src/lib/catPlace";
 import { enterCat } from "/src/lib/catEntrance";
@@ -31,6 +32,7 @@ const CAT_WIDTH = 132;
 const CAT_WIDTH_SMALL = 108;
 const TAP_MS = 110;
 const LOBBY_STYLE_EVENT = "homesite:lobby-style";
+const CHRISTMAS_CLOTHES = new Set(["advent", "december", "christmas"]);
 
 /*
  * The lobby cat wears what editors chose (server: services/lobbyStyle.cjs)
@@ -69,7 +71,10 @@ function useLobbyLook() {
     return () => clearTimeout(timer);
   }, [style, refresh]);
 
-  return { catalog, loading, style };
+  // No Christmas clothes for those who switched Christmas off (Settings → Winter).
+  const { prefs } = useAccountSettings();
+  const plain = !prefs.winter.christmas && style?.usual && CHRISTMAS_CLOTHES.has(style.label);
+  return { catalog, loading, style: useMemo(() => (plain ? { ...style, outfit: style.usual } : style), [plain, style]) };
 }
 
 const TWEMOJI_OPTIONS = {

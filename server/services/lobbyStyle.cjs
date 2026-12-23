@@ -16,9 +16,11 @@ const { httpError } = require("./http.cjs");
  *   randomLists     outfit lists the "random outfits" mode uses ([] = all)
  *   temporary       { outfit, until } worn for everyone until a moment
  *   wearWinner      the winning FDC design is worn 10:00-24:00 on result day
+ *   wearSeason      clothes for Halloween, Advent, Christmas, New Year and winter (SEASONAL)
+ *   seasonSkipped   the season someone picked another look in: its clothes stay away until the next one
  *   lists           shared outfit lists: [{ id, name, outfits: [{ id, name, outfit }] }]
  *
- * Order: temporary > birthday > FDC winner > mode. On someone's birthday
+ * Order: temporary > birthday > FDC winner > season > mode. On someone's birthday
  * celebration (services/birthday.cjs) the cat wears their birthday dress
  * code all day, if they designed one.
  */
@@ -38,6 +40,8 @@ const defaults = () => ({
   randomLists: [],
   temporary: null,
   wearWinner: true,
+  wearSeason: true,
+  seasonSkipped: null,
   lists: [],
   updatedAt: null,
   updatedBy: null,
@@ -182,6 +186,46 @@ async function birthdayOutfit(now) {
   return null;
 }
 
+/* ---------- the season's clothes ---------- */
+
+/* [skin, hat, bongos] by item id (null skin = default cat); one look a day, in turn. */
+const SEASONAL = {
+  halloween: [["228", "273"], ["1166", "1180"], ["411", "193"]], // Halloween + Witches Hat, Witching Cat, Skeleton + Pumpkin
+  advent: [["776", "743", "1570"]], // Sundays: Christmas scarf, warm Santa hat, Advent Wreath
+  december: [["751", "756", "1574"], ["746", "732", "1573"], ["776", "743", "1574"], ["777", "756", "1572"]], // sweater + antlers, lights + star, scarf + Santa hat, reindeer
+  christmas: [["778", "204", "1573"]], // Santa
+  newYear: [[null, "823"]], // fireworks
+  winter: [["570", "223", "1542"], ["717", "1551", "1542"], ["1520", "578", "1541"], ["718", "729", "1544"]], // scarves, mittens, winter hats
+};
+
+/** `{ key, name }`: `key` is one Halloween or one whole winter, `name` a list of SEASONAL. Null outside of both. */
+async function seasonOf(date) {
+  const { isWinter, seasonFor } = await import(path.join(__dirname, "..", "..", "shared", "seasons.mjs"));
+  const [year, month, day] = [date.getFullYear(), date.getMonth(), date.getDate()];
+  if (seasonFor(date) === "halloween") return { key: `halloween-${year}`, name: "halloween" };
+  if (!isWinter(date)) return null;
+  const key = `winter-${month === 11 ? year : year - 1}`;
+  if ((month === 11 && day === 31) || (month === 0 && day === 1)) return { key, name: "newYear" };
+  if (month !== 11 || day > 26) return { key, name: "winter" };
+  if (day >= 24) return { key, name: "christmas" };
+  return { key, name: date.getDay() === 0 ? "advent" : "december" };
+}
+
+/** Today's seasonal look; looks whose clothes aren't imported are left out, missing bongos become the usual ones. */
+async function seasonalOutfit(state, now) {
+  const date = new Date(now);
+  const season = state.wearSeason ? await seasonOf(date) : null;
+  if (!season || season.key === state.seasonSkipped) return null;
+  const looks = SEASONAL[season.name]
+    .map(([skin, hat, bongos]) => ({ wanted: { skin, hat }, outfit: cleanOutfit({ skin, hat, bongos }) }))
+    .filter(({ wanted, outfit }) => outfit.skin === wanted.skin && outfit.hat === wanted.hat)
+    .map(({ outfit }) => ({ ...outfit, bongos: outfit.bongos ?? DEFAULT_OUTFIT.bongos }));
+  if (!looks.length) return null;
+  const today = Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86_400_000);
+  const until = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1).getTime();
+  return { outfit: looks[today % looks.length], source: "season", until, label: season.name };
+}
+
 /* ---------- what the cat wears now ---------- */
 
 /** `{ outfit, source, until, label }`; `until`: when to ask again (ms) or null. */
@@ -206,7 +250,15 @@ async function resolve(now = Date.now()) {
   return resolveMode(state, now);
 }
 
+/** The season's clothes, else the mode's; `usual`: what it wears for those without Christmas (Settings → Winter). */
 async function resolveMode(state, now) {
+  const season = await seasonalOutfit(state, now);
+  const usual = everyday(state, now);
+  if (!season) return usual;
+  return { ...season, until: Math.min(season.until, usual.until ?? Infinity), usual: usual.outfit };
+}
+
+function everyday(state, now) {
   const interval = Math.max(1, state.intervalMinutes) * 60_000;
   const slot = Math.floor(now / interval);
   const until = (slot + 1) * interval;
@@ -225,7 +277,7 @@ async function resolveMode(state, now) {
  *   wear            { outfit, until? }        until: ISO time -> temporary
  *   endTemporary
  *   mode            { mode, intervalMinutes?, randomLists? }
- *   winner          { enabled }
+ *   winner | season { enabled }
  *   addList         { name }                  renameList { id, name }   deleteList { id }
  *   addOutfit       { listId, name, outfit }  renameOutfit { listId, id, name }
  *   deleteOutfit    { listId, id }
@@ -251,6 +303,7 @@ async function change(body, actor) {
         summary = `dressed the lobby cat until ${until.toISOString()}`;
       } else {
         state.outfit = outfit;
+        state.seasonSkipped = (await seasonOf(new Date()))?.key ?? null;
         state.mode = "outfit";
         state.temporary = null;
         summary = "dressed the lobby cat";
@@ -264,6 +317,7 @@ async function change(body, actor) {
     case "mode": {
       if (!MODES.has(body.mode)) throw httpError(400, "Unknown mode.");
       state.mode = body.mode;
+      state.seasonSkipped = (await seasonOf(new Date()))?.key ?? null;
       if (body.intervalMinutes !== undefined) {
         const minutes = Math.round(Number(body.intervalMinutes));
         if (!Number.isFinite(minutes) || minutes < 1 || minutes > 7 * 24 * 60) throw httpError(400, "Pick 1 minute to 7 days.");
@@ -276,6 +330,11 @@ async function change(body, actor) {
     case "winner":
       state.wearWinner = Boolean(body.enabled);
       summary = `${state.wearWinner ? "turned on" : "turned off"} the FDC winner outfit`;
+      break;
+    case "season":
+      state.wearSeason = Boolean(body.enabled);
+      state.seasonSkipped = null;
+      summary = `${state.wearSeason ? "turned on" : "turned off"} the lobby cat's seasonal clothes`;
       break;
     case "addList": {
       if (state.lists.length >= MAX_LISTS) throw httpError(400, `At most ${MAX_LISTS} lists.`);
@@ -332,4 +391,4 @@ async function change(body, actor) {
   return { state, summary };
 }
 
-module.exports = { read, resolve, change, cleanOutfit, latestWinner, FILE };
+module.exports = { read, resolve, seasonalOutfit, change, cleanOutfit, latestWinner, FILE };
