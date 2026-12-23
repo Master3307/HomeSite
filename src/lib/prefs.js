@@ -5,7 +5,7 @@
  *   clock     auto | 12 | 24       how times are written
  *   timeZone  auto | IANA zone     which clock times are shown in
  *   accent    #rrggbb | null       tints the site in your colour (kept moody)
- *   motion    full | reduce | none all animations, fewer (small ones stay) or none at all
+ *   motion    full | light | reduce | none: all animations, the same but easier to draw, fewer (small ones stay), none at all; each step has the savings of the one before
  *   blockInsights  true: Cloudflare's page analytics send nothing (index.html, early script)
  *   loudSounds false: loud sounds (the calculator's explosion) stay muted; on by default
  *   notify    { moderation | reports: { site, email } } (server/services/moderation.cjs)
@@ -20,7 +20,7 @@ export const PREF_KEYS = ['clock', 'timeZone', 'accent', 'motion', 'loudSounds',
 /* Safe search is strict until someone chooses otherwise. */
 export const SEARCH_DEFAULTS = { safesearch: 'strict', language: 'auto', newTab: false, suggest: true, infobox: true, thumbnails: true, hiddenTabs: [] }
 const DEFAULT_PREFS = { clock: 'auto', timeZone: 'auto', accent: null, motion: 'full', loudSounds: true, blockInsights: false, notify: {}, chrome: { themeSwitch: true, languageSwitch: true, account: 'full' }, search: SEARCH_DEFAULTS }
-const MOTIONS = ['full', 'reduce', 'none']
+const MOTIONS = ['full', 'light', 'reduce', 'none']
 /* Master Search tabs that can be hidden ("all" always stays). */
 const SEARCH_TABS = ['images', 'videos', 'news', 'maps', 'music', 'science', 'it', 'files', 'social']
 const cleanSearch = (raw) => {
@@ -77,6 +77,7 @@ export function applyPrefs(prefs) {
   if (typeof document === 'undefined') return
   const root = document.documentElement
   // "none" also sets motion-reduce, so every check for fewer animations applies too.
+  root.classList.toggle('motion-light', prefs.motion !== 'full')
   root.classList.toggle('motion-reduce', prefs.motion === 'reduce' || prefs.motion === 'none')
   root.classList.toggle('motion-none', prefs.motion === 'none')
   root.classList.remove('motion-full')

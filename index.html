@@ -58,6 +58,7 @@ have fun and enjoy!
           }
           const prefs = JSON.parse(localStorage.getItem("homesite:prefs") || "{}");
           // Animations: "none" switches them off before anything moves.
+          if (["light", "reduce", "none"].includes(prefs.motion)) root.classList.add("motion-light");
           if (prefs.motion === "reduce" || prefs.motion === "none") root.classList.add("motion-reduce");
           if (prefs.motion === "none") root.classList.add("motion-none");
           // The member's own colour (main.css :root.has-accent), so it doesn't flash in late.

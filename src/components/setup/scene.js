@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 
+import { isLight, sharpness } from '../../lib/catMoves.js'
 import { BUILDERS } from './builders.js'
 
 /*
@@ -49,7 +50,7 @@ function themeProgress() {
 export function createViewer(canvas, { info = [], reducedMotion = false, onReady, onZoom, onPick, onHover } = {}) {
   const phone = window.matchMedia?.('(pointer: coarse)').matches ?? false
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' })
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, phone ? 2 : 2.5))
+  renderer.setPixelRatio(sharpness(phone ? 2 : 2.5))
   renderer.outputColorSpace = THREE.SRGBColorSpace
   renderer.toneMapping = THREE.NeutralToneMapping
   renderer.toneMappingExposure = 0.92
@@ -66,7 +67,7 @@ export function createViewer(canvas, { info = [], reducedMotion = false, onReady
   // Key light (soft shadows), a cool rim from behind, a low fill.
   const key = new THREE.DirectionalLight('#fff8f0', 2.2)
   key.castShadow = true
-  key.shadow.mapSize.set(phone ? 1024 : 2048, phone ? 1024 : 2048)
+  key.shadow.mapSize.setScalar(phone || isLight() ? 1024 : 2048)
   key.shadow.radius = 6
   key.shadow.blurSamples = 16
   scene.add(key, key.target)

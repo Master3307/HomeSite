@@ -12,12 +12,14 @@
         "colour": "Your colour",
         "defaultColour": "The site's own colour",
         "anyColour": "Any colour",
-        "motion": "Animations",
+        "motion": "Animations & performance",
         "motionAll": "All",
+        "motionLighter": "Lighter",
         "motionFewer": "Fewer",
         "motionNone": "None",
         "motionHint": {
             "full": "Everything moves as intended.",
+            "light": "Everything still moves, but is easier to draw: no blurred glass, fewer flying letters and less snow, simpler 3D. Good for slower devices.",
             "reduce": "Only small, quick animations. Nothing loops or bounces.",
             "none": "No animations at all: every change happens at once."
         },

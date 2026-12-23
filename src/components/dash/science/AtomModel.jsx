@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { sharpness } from '../../../lib/catMoves.js'
 
 /*
  * A Bohr model of an atom in 3D: the nucleus (protons red, neutrons grey,
@@ -46,7 +47,7 @@ export default function AtomModel({ element, size = 220, interactive = false, cl
       const width = container.clientWidth || size
       const height = container.clientHeight || size
       const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' })
-      renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1))
+      renderer.setPixelRatio(sharpness())
       renderer.setSize(width, height)
       renderer.outputColorSpace = THREE.SRGBColorSpace
       container.appendChild(renderer.domElement)

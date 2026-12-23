@@ -199,6 +199,7 @@ function GeneralTab({ loggedIn }) {
           onChange={(motion) => setPrefs({ motion })}
           options={[
             ['full', t('look.motionAll'), 'animation'],
+            ['light', t('look.motionLighter'), 'speed'],
             ['reduce', t('look.motionFewer'), 'motion_mode'],
             ['none', t('look.motionNone'), 'block'],
           ]}

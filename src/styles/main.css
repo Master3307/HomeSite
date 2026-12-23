@@ -1442,7 +1442,6 @@ img.discord-emoji {
   border-radius: 2px;
 }
 
-
 .cult-card {
   position: relative;
   width: 95%;
@@ -1688,6 +1687,12 @@ legend,
   position: relative;
   display: block;
   height: 1lh;
+}
+/* Wrong digits above the real one, after a snowball (lib/snowSplash.js). */
+.roll__digit > .roll__wrong {
+  position: absolute;
+  inset: auto 0 100%;
+  height: auto;
 }
 .roll__digit > [data-old]::before {
   content: attr(data-old);
@@ -2193,11 +2198,37 @@ legend,
 }
 
 /*
- * Animations (Settings → Look): all (default) | fewer | none.
+ * Animations (Settings → Look): all (default) | lighter | fewer | none.
+ * Lighter: everything moves, but nothing is blurred and effects have fewer
+ * pieces (`isLight`, lib/catMoves.js); `motion-light` is set for the next two, too.
  * Fewer: small, quick transitions stay; looping decoration stops (loading
  * spinners keep turning). None: nothing moves, every change is instant.
  * JS checks `motion-reduce` (set for both) before animating.
  */
+:root.motion-light *,
+:root.motion-light *::before,
+:root.motion-light *::after,
+:root.motion-light *::backdrop {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+/* What lies over other things and was only readable through its blur: the header is the page's own gradient (body::before). */
+:root.motion-light .head {
+  background: linear-gradient(to bottom, var(--bg-secondary) 0%, var(--bg-primary) 80%) fixed;
+}
+:root.motion-light :is(.accountMenu, .login-panel, .login-below-head .loginButton, .picker select, .picker .theme-toggle, .sci-dialog__card, .hub-login__card) {
+  background-color: color-mix(in srgb, var(--bg-secondary) 94%, transparent);
+}
+:root.motion-light .picker {
+  --lang-surface: color-mix(in srgb, var(--bg-secondary) 94%, transparent);
+}
+:root.motion-light .maps {
+  --maps-glass: var(--maps-glass-strong);
+}
+/* Over a picture of one's own the dash's glass needs more colour. */
+:root.motion-light .dash--backdrop {
+  --dash-glass-share: 72%;
+}
 :root.motion-reduce {
   scroll-behavior: auto;
 }
@@ -2270,9 +2301,6 @@ legend,
     transform: translateY(-1px);
     filter: brightness(1.08) drop-shadow(0 6px 14px rgb(84 22 164 / 0.35));
   }
-}
-.site-logo:active {
-  transform: scale(0.96);
 }
 :root.motion-reduce .site-logo {
   transition: none;

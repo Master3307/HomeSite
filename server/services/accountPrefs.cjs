@@ -8,7 +8,7 @@
  *   clock             auto | 12 | 24
  *   timeZone          auto | an IANA zone ("Europe/Berlin")
  *   accent            #rrggbb (tints the site) or null
- *   motion            auto | reduce | full
+ *   motion            full | light | reduce | none
  *   customCss         the user's own CSS (max 20 000 characters)
  *   customCssEnabled  boolean
  *   blockInsights     boolean: stop Cloudflare's page analytics from sending anything
@@ -21,7 +21,7 @@
 
 const CLOCKS = new Set(["auto", "12", "24"]);
 // "auto" is from older versions (now "full").
-const MOTION = new Set(["auto", "full", "reduce", "none"]);
+const MOTION = new Set(["auto", "full", "light", "reduce", "none"]);
 const THEMES = new Set(["dark", "light", "system"]);
 const HEX = /^#[0-9a-f]{6}$/i;
 const MAX_CSS = 20_000;
