@@ -306,3 +306,29 @@ export async function scanExport(io, { onProgress = () => {}, signal } = {}) {
   const plan = planImport({ items, sprites, textureNames: io.textureNames, fontNames: io.fontNames ?? [] })
   return { items, sprites: plan.sprites ?? sprites, plan }
 }
+
+/**
+ * What importing `plan` would change: `upload` are the files the server
+ * doesn't have like this, `newFiles` those of them it has no version of.
+ * Cosmetics as `{ id, name, slot, files, old }` (`old`: the catalog's item).
+ */
+export function importChanges(catalog, plan, upload, newFiles) {
+  const sent = new Set(upload)
+  const fresh = new Set(newFiles)
+  const items = new Map((catalog?.items ?? []).map((item) => [item.id, item]))
+  const themes = new Map((catalog?.themes ?? []).map((theme) => [theme.id, theme]))
+  const planned = plan.items.map(({ item, slot, files }) => ({ id: item.id, name: item.name, slot, files, old: items.get(item.id) ?? null }))
+  const sheets = new Set((plan.sprites ?? []).filter((sprite) => sent.has(sprite.file)).map(themeOfSprite))
+  const looks = plan.themes.map(({ id, name, icon }) => ({ id, name, icon, old: themes.get(id) ?? null }))
+  const seen = new Set(planned.map((item) => item.id))
+  return {
+    items: {
+      added: planned.filter((item) => !item.old),
+      updated: planned.filter((item) => item.old && (item.old.name !== item.name || Object.values(item.files).some((file) => sent.has(file)))),
+    },
+    themes: { added: looks.filter((theme) => !theme.old), updated: looks.filter((theme) => theme.old && (sheets.has(theme.id) || sent.has(theme.icon))) },
+    files: { added: upload.filter((file) => fresh.has(file)), changed: upload.filter((file) => !fresh.has(file)) },
+    // Not in this export any more: they stay available.
+    kept: [...items.values()].filter((item) => !item.retired && !seen.has(item.id)),
+  }
+}

@@ -312,6 +312,16 @@ function registerBongo(app, { getRequestSession, canEdit, isAdmin, activity }) {
     }),
   );
 
+  app.get(
+    "/bongo/admin/files",
+    readLimiter,
+    route(async (req, res) => {
+      res.set("Cache-Control", "no-store");
+      requireAdmin(req);
+      return assets.listFiles();
+    }),
+  );
+
   app.post(
     "/bongo/admin/import/start",
     express.json({ limit: "8mb" }),
@@ -340,7 +350,8 @@ function registerBongo(app, { getRequestSession, canEdit, isAdmin, activity }) {
         level: "risky",
         action: "bongo-import",
         summary: `imported the Bongo Cat assets (${report.added} new, ${report.updated} updated, ${report.changedFiles} textures)`,
-        details: report,
+        // The lists stay in the import history.
+        details: { ...report, changes: undefined },
       });
       return report;
     }),

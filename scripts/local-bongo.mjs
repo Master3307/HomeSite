@@ -23,6 +23,13 @@ export function localBongo() {
           res.setHeader("Cache-Control", "no-cache");
           return res.end(JSON.stringify(catalog));
         }
+        // The names behind the pictures this serves anyway (hub → Bongo Cat → Files).
+        if (pathname === `${base}/admin/files`) {
+          return assets.listFiles().then((files) => {
+            res.setHeader("Content-Type", "application/json");
+            res.end(JSON.stringify(files));
+          }, next);
+        }
         if (!pathname.startsWith(`${base}/t/`)) return next();
         const file = assets.texturePath(decodeURIComponent(pathname.slice(base.length + 3)));
         if (!file) return next();

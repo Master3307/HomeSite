@@ -166,6 +166,7 @@ export const saveDesigns = (pollId, changes) => post(`/fdc/polls/${encodeURIComp
 /* ---------- importing the game's assets (admins) ---------- */
 
 export const loadAssetStatus = (headers) => get('/bongo/admin/status', headers)
+export const loadAssetFiles = (headers) => get('/bongo/admin/files', headers)
 export const removeAssets = (headers) => post('/bongo/admin/remove', { confirm: true }, headers)
 
 const ITEM_FILE = /(?:^|\/)Assets\/MonoBehaviour\/(\d+ - [^/]+\.asset)$/
@@ -212,11 +213,13 @@ export function inspectFolder(fileList) {
 
 /**
  * Scans the export with the same rules as the server
- * (shared/bongo-assets.mjs), uploads what the server doesn't have yet.
- * `onProgress({ step, done, total })`. Returns `{ plan, report }`.
+ * (shared/bongo-assets.mjs) and asks it which files it doesn't have like
+ * this yet; no file is sent. `onProgress({ step, done, total })`. The answer
+ * is for `installAssets` (or `cancelImport`), with `changes` (importChanges)
+ * and `fileOf(name)`.
  */
-export async function importAssets(folder, { headers = {}, onProgress = () => {}, signal } = {}) {
-  const { scanExport } = await import('/shared/bongo-assets.mjs')
+export async function compareAssets(folder, catalog, { headers = {}, onProgress = () => {}, signal } = {}) {
+  const { importChanges, scanExport } = await import('/shared/bongo-assets.mjs')
   const text = (map) => (name) => map.get(name)?.text() ?? Promise.resolve(null)
   const scan = await scanExport(
     {
@@ -247,7 +250,14 @@ export async function importAssets(folder, { headers = {}, onProgress = () => {}
   }
 
   const plan = await post('/bongo/admin/import/start', { items: scan.items, sprites: scan.sprites, files }, headers)
-  onProgress({ step: plan.upload.length ? 'Uploading files' : 'Nothing new to upload', done: 0, total: plan.upload.length, plan })
+  return { plan, fileOf, changes: importChanges(catalog, scan.plan, plan.upload, plan.newFiles ?? []) }
+}
+
+export const cancelImport = ({ plan }, headers) => post(`/bongo/admin/import/${plan.sessionId}/cancel`, {}, headers).catch(() => {})
+
+/** Uploads what `compareAssets` found and installs it: the import's report. */
+export async function installAssets({ plan, fileOf }, { headers = {}, onProgress = () => {}, signal } = {}) {
+  onProgress({ step: 'Uploading files', done: 0, total: plan.upload.length })
 
   // A few uploads at a time.
   let next = 0
@@ -263,15 +273,15 @@ export async function importAssets(folder, { headers = {}, onProgress = () => {}
       })
       await json(response)
       uploaded += 1
-      onProgress({ step: 'Uploading files', done: uploaded, total: plan.upload.length, plan })
+      onProgress({ step: 'Uploading files', done: uploaded, total: plan.upload.length })
     }
   }
   try {
     await Promise.all(Array.from({ length: 6 }, worker))
-    onProgress({ step: 'Installing', done: plan.upload.length, total: plan.upload.length, plan })
-    return { plan, report: await post(`/bongo/admin/import/${plan.sessionId}/finish`, {}, headers) }
+    onProgress({ step: 'Installing', done: 0, total: 0 })
+    return await post(`/bongo/admin/import/${plan.sessionId}/finish`, {}, headers)
   } catch (error) {
-    await post(`/bongo/admin/import/${plan.sessionId}/cancel`, {}, headers).catch(() => {})
+    await cancelImport({ plan }, headers)
     throw error
   }
 }

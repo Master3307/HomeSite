@@ -191,7 +191,7 @@ function readCatalog() {
 function publicCatalog() {
   const catalog = readCatalog();
   if (!catalog) return null;
-  const { hashes: _hashes, ...rest } = catalog;
+  const { hashes: _hashes, history: _history, ...rest } = catalog;
   return rest;
 }
 
@@ -206,6 +206,35 @@ function status() {
     counts: catalog.counts,
     textures: Object.keys(catalog.hashes ?? {}).length,
     history: catalog.history ?? [],
+  };
+}
+
+/** Every imported file with its size (the hub's file browser). */
+async function listFiles() {
+  const names = Object.keys(readCatalog()?.hashes ?? {});
+  const files = await Promise.all(names.map(async (name) => ({ name, bytes: (await fsp.stat(path.join(TEXTURES, name)).catch(() => null))?.size ?? 0 })));
+  return { files };
+}
+
+/* What an import changed, by id and file name; one that changed more says only how much (`files.more`). */
+const MAX_LISTED = 1000;
+function changesOf(previous, catalog, items) {
+  const [old, now] = [previous.hashes ?? {}, catalog.hashes];
+  const differs = (file) => old[file] !== now[file];
+  const before = new Map((previous.themes ?? []).map((theme) => [theme.id, theme]));
+  const files = {
+    added: Object.keys(now).filter((name) => !old[name]),
+    changed: Object.keys(now).filter((name) => old[name] && differs(name)),
+    removed: Object.keys(old).filter((name) => !now[name]),
+  };
+  const more = Object.values(files).reduce((sum, list) => sum + Math.max(0, list.length - MAX_LISTED), 0);
+  return {
+    items,
+    themes: {
+      added: catalog.themes.filter((theme) => !before.has(theme.id)).map((theme) => theme.id),
+      updated: catalog.themes.filter((theme) => before.has(theme.id) && [theme.icon, ...Object.values(theme.parts).map((part) => part.file)].some((file) => file && differs(file))).map((theme) => theme.id),
+    },
+    files: { ...Object.fromEntries(Object.entries(files).map(([kind, list]) => [kind, list.slice(0, MAX_LISTED)])), more },
   };
 }
 
@@ -409,8 +438,8 @@ async function install({ plan, source, hashes, label }) {
     const previousItems = new Map((previous?.items ?? []).map((item) => [item.id, item]));
     const catalogItems = [];
     const seen = new Set();
-    let added = 0;
-    let updated = 0;
+    const added = [];
+    const updated = [];
     for (const { item, slot, files: layers } of plan.items) {
       const rarity = item.tags.find((tag) => tag.startsWith("quality:"))?.slice(8) ?? null;
       const event = item.tags.find((tag) => tag.startsWith("event:"))?.slice(6) ?? null;
@@ -425,8 +454,8 @@ async function install({ plan, source, hashes, label }) {
         addedAt: previousItems.get(item.id)?.addedAt ?? now,
       };
       const before = previousItems.get(item.id);
-      if (!before) added += 1;
-      else if (JSON.stringify({ ...before, addedAt: 0, retired: undefined }) !== JSON.stringify({ ...entry, addedAt: 0 }) || Object.values(layers).some((file) => oldHashes[file] !== fileHashes[file])) updated += 1;
+      if (!before) added.push(item.id);
+      else if (JSON.stringify({ ...before, addedAt: 0, retired: undefined }) !== JSON.stringify({ ...entry, addedAt: 0 }) || Object.values(layers).some((file) => oldHashes[file] !== fileHashes[file])) updated.push(item.id);
       catalogItems.push(entry);
       seen.add(item.id);
     }
@@ -451,7 +480,7 @@ async function install({ plan, source, hashes, label }) {
     counts.themes = themes.length;
     counts.fonts = (plan.fonts ?? []).length;
     const version = sha256(Buffer.from(JSON.stringify(fileHashes))).slice(0, 12);
-    const report = { at: now, label, added, updated, kept, changedFiles, counts, skipped: plan.skipped.length, skippedItems: plan.skipped.slice(0, 20).map((entry) => entry.name) };
+    const report = { at: now, label, added: added.length, updated: updated.length, kept, changedFiles, counts, skipped: plan.skipped.length, skippedItems: plan.skipped.slice(0, 20).map((entry) => entry.name) };
 
     const catalog = {
       format: 2,
@@ -470,6 +499,8 @@ async function install({ plan, source, hashes, label }) {
       hashes: fileHashes,
       history: [report, ...(previous?.history ?? [])].slice(0, 20),
     };
+    // The first import has nothing to compare with: everything is new.
+    if (previous) report.changes = changesOf(previous, catalog, { added, updated });
     await fsp.writeFile(path.join(next, "catalog.json"), JSON.stringify(catalog));
 
     // Swap: textures, then the catalog (the catalog decides what is served).
@@ -608,6 +639,8 @@ async function startUpload({ items: rawItems, files, sprites: rawSprites }) {
     sessionId: id,
     upload,
     total: needed.size,
+    // Those it has no version of yet; the others of `upload` changed.
+    newFiles: upload.filter((name) => !previous?.hashes?.[name]),
     unchanged: needed.size - upload.length,
     slots,
     newItems,
@@ -661,6 +694,8 @@ module.exports = {
   readCatalog,
   publicCatalog,
   status,
+  listFiles,
+  changesOf,
   texturePath,
   importFromFolder,
   startUpload,
