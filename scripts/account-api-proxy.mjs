@@ -88,7 +88,7 @@ function restoreCookieHeader(header) {
 
 export function accountApiProxy({ targets, frontendOrigin }) {
   const candidates = targets.map((target) => target.replace(/\/$/, ""));
-  let active = null;
+  let active;
   let checkedAt = 0;
 
   async function pickTarget() {
@@ -99,7 +99,7 @@ export function accountApiProxy({ targets, frontendOrigin }) {
     for (const target of candidates) {
       try {
         const response = await fetch(`${target}/health`, {
-          signal: AbortSignal.timeout(1500),
+          signal: AbortSignal.timeout(6000),
         });
         if (response.ok) {
           next = target;
@@ -110,7 +110,7 @@ export function accountApiProxy({ targets, frontendOrigin }) {
       }
     }
 
-    if (next !== active || !checkedAt) {
+    if (next !== active) {
       console.log(
         next
           ? `[account-api proxy] ${ACCOUNT_API_PROXY_PREFIX} -> ${next}`
@@ -118,8 +118,9 @@ export function accountApiProxy({ targets, frontendOrigin }) {
       );
     }
 
-    active = next;
-    checkedAt = Date.now();
+    // Nothing answered (a busy moment is enough): the last one is tried anyway, and the next request asks again right away.
+    active = next ?? active;
+    checkedAt = next ? Date.now() : 0;
     return active;
   }
 
