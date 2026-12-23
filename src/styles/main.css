@@ -208,6 +208,23 @@ body::before {
   color: color-mix(in oklab, #7f9cc4, #fff calc(var(--theme-progress, 1) * 100%));
   pointer-events: none;
 }
+.snowfall i {
+  position: absolute;
+  top: -24px;
+  border-radius: 50%;
+  background: currentColor;
+}
+/* The game's snowflake; by its brightness, so its brown outline stays away. */
+.snowfall .snowfall__crystal {
+  border-radius: 0;
+  -webkit-mask: var(--crystal) center / contain no-repeat;
+  mask: var(--crystal) center / contain no-repeat luminance;
+}
+@media (prefers-reduced-motion: reduce) {
+  .snowfall {
+    display: none;
+  }
+}
 /* What of it settles (lib/snowPile.js): on the cards, and along the window's bottom behind them. */
 .snow-pile {
   position: absolute;
