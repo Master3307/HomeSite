@@ -9,5 +9,13 @@
     "504": "Čini se da je došlo do pogreške na poslužitelju – Isteklo je vrijeme za pristupnik.",
     "back": "Natrag",
     "home": "Idi na početnu stranicu",
-    "reload": "Osvježi stranicu"
+    "reload": "Osvježi stranicu",
+    "title403": "You can't go in here",
+    "title404": "There's nothing here",
+    "title500": "The server stumbled",
+    "title502": "The server isn't answering",
+    "title503": "The server is taking a break",
+    "title504": "The server took too long",
+    "code": "Error {{code}}",
+    "imageAlt": "A confused face"
 }

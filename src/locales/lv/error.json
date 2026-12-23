@@ -3,11 +3,19 @@
     "403": "Izskatās, ka jums nav atļauts piekļūt šai lapai — piekļuve liegta.",
     "504": "It seems like there was an error on the server – Gateway Timeout.",
     "template": "Izskatās, ka radās kļūda.",
-    "back": "Go Back",
+    "back": "Back",
     "404": "Izskatās, ka esat atradis lapu, kas neeksistē — lapa nav atrasta.",
     "500": "Izskatās, ka serverī radās kļūda – iekšēja servera kļūda.",
-    "reload": "Reload Page",
+    "reload": "Read",
     "503": "Izskatās, ka serverī radās kļūda – pakalpojums nav pieejams.",
-    "home": "Go Home",
-    "502": "Izskatās, ka serverī radās kļūda – nederīga vārteja."
+    "home": "Home",
+    "502": "Izskatās, ka serverī radās kļūda – nederīga vārteja.",
+    "title403": "You can't go in here",
+    "title404": "There's nothing here",
+    "title500": "The server stumbled",
+    "title502": "The server doesn’t answer",
+    "title503": "The server is taking a break",
+    "title504": "The server took too long",
+    "code": "Error {{code}}",
+    "imageAlt": "A confused face"
 }

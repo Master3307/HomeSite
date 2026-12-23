@@ -7,7 +7,15 @@
     "502": "Do war a Fehler afn Server – Schlecht's Gateway.",
     "503": "Schaut so aus, als hättst an Fehla dawischt. – Dienst ned Verfügbar.",
     "504": "Schaut so aus, als hättst an Fehla dawischt – Gateway Timeout.",
-    "back": "Z'ruck",
-    "home": "Geh hoam",
-    "reload": "Nei Lodn"
+    "back": "Back",
+    "home": "Home",
+    "reload": "Read",
+    "title403": "You can't go in here",
+    "title404": "There's nothing here",
+    "title500": "The server stumbled",
+    "title502": "The server doesn’t answer",
+    "title503": "The server is taking a break",
+    "title504": "The server took too long",
+    "code": "Error {{code}}",
+    "imageAlt": "A confused face"
 }

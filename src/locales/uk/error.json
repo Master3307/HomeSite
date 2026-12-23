@@ -7,7 +7,15 @@
     "502": "Схоже, на сервері сталася помилка — помилковий шлюз.",
     "503": "Схоже, на сервері сталася помилка — сервіс недоступний.",
     "504": "Схоже, на сервері сталася помилка — вичерпано час очікування шлюзу.",
-    "reload": "Оновити сторінку",
-    "back": "Назад",
-    "home": "На головну"
+    "reload": "Read",
+    "back": "Back",
+    "home": "Home",
+    "title403": "You can't go in here",
+    "title404": "There's nothing here",
+    "title500": "The server stumbled",
+    "title502": "The server doesn’t answer",
+    "title503": "The server is taking a break",
+    "title504": "The server took too long",
+    "code": "Error {{code}}",
+    "imageAlt": "A confused face"
 }

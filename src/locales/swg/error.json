@@ -7,7 +7,15 @@
     "502": "S sieht so aus, als wär auf em Server a Fehler aufdreta – Bad Gateway.",
     "503": "S sieht so aus, als wär auf em Server a Fehler aufdreta – Dienscht net verfügbar.",
     "504": "S sieht so aus, als wär auf em Server a Fehler aufdreta – Gateway Timeout.",
-    "back": "Zruck",
-    "home": "Zur Schtartseit",
-    "reload": "Seit nei lada"
+    "back": "Back",
+    "home": "Home",
+    "reload": "Read",
+    "title403": "You can't go in here",
+    "title404": "There's nothing here",
+    "title500": "The server stumbled",
+    "title502": "The server doesn’t answer",
+    "title503": "The server is taking a break",
+    "title504": "The server took too long",
+    "code": "Error {{code}}",
+    "imageAlt": "A confused face"
 }

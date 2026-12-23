@@ -7,7 +7,15 @@
     "502": "Es scheint, als wäre auf dem Server ein Fehler aufgetreten – Bad Gateway.",
     "503": "Es scheint, als wäre auf dem Server ein Fehler aufgetreten – Dienst nicht verfügbar.",
     "504": "Es scheint, als wäre auf dem Server ein Fehler aufgetreten – Gateway Timeout.",
-    "back": "Zurück",
-    "home": "Zur Startseite",
-    "reload": "Seite neu laden"
+    "back": "Back",
+    "home": "Home",
+    "reload": "Read",
+    "title403": "You can't go in here",
+    "title404": "There's nothing here",
+    "title500": "The server stumbled",
+    "title502": "The server doesn’t answer",
+    "title503": "The server is taking a break",
+    "title504": "The server took too long",
+    "code": "Error {{code}}",
+    "imageAlt": "A confused face"
 }
