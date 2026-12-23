@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 
+import { savesData } from './device'
 import { ACCOUNT_API_URL, accountFetch, getCurrentAccount } from './account'
 import { indexCatalog } from '/shared/bongo-design.mjs'
 
@@ -39,6 +40,8 @@ const GAME_FONTS = { Nunito: 'Bongo Nunito', NotoSans: 'Bongo Noto Sans' }
 
 function installFonts(catalog) {
   if (typeof document === 'undefined' || document.getElementById('bongo-fonts')) return
+  // Over 250 KB just for the letters' shape: the site's own font does on a slow connection.
+  if (savesData()) return
   const fonts = (catalog?.fonts ?? []).filter((font) => GAME_FONTS[font.family])
   if (!fonts.length) return
   const style = document.createElement('style')

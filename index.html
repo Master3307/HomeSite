@@ -57,10 +57,12 @@ have fun and enjoy!
             theme = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
           }
           const prefs = JSON.parse(localStorage.getItem("homesite:prefs") || "{}");
-          // Animations: "none" switches them off before anything moves.
-          if (["light", "reduce", "none"].includes(prefs.motion)) root.classList.add("motion-light");
-          if (prefs.motion === "reduce" || prefs.motion === "none") root.classList.add("motion-reduce");
-          if (prefs.motion === "none") root.classList.add("motion-none");
+          // This device's animations (lib/device.js): "none" switches them off before anything moves.
+          const device = JSON.parse(localStorage.getItem("homesite:device") || "null") || { motion: prefs.motion };
+          const motion = ["full", "light", "reduce", "none"].includes(device.motion) ? device.motion : device.level;
+          if (["light", "reduce", "none"].includes(motion)) root.classList.add("motion-light");
+          if (motion === "reduce" || motion === "none") root.classList.add("motion-reduce");
+          if (motion === "none") root.classList.add("motion-none");
           // The member's own colour (main.css :root.has-accent), so it doesn't flash in late.
           if (/^#[0-9a-f]{6}$/i.test(prefs.accent || "")) {
             root.classList.add("has-accent");
@@ -132,9 +134,16 @@ have fun and enjoy!
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <!-- The icon font and the Latin text font are needed on every page: fetch them with the page, not after the CSS. -->
-    <link rel="preload" href="/fonts/MaterialSymbolsOutlined.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/google-sans-flex/GoogleSansFlex-09.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- The icon font and the Latin text font are needed on every page: fetched with the page, not after the CSS. On a slow connection (savesData in lib/device.js) the page itself comes first; their places are kept. -->
+    <script>
+      (() => {
+        const { saveData, effectiveType = "4g", downlink = 10 } = navigator.connection || {};
+        if (saveData || effectiveType !== "4g" || downlink < 1.5) return;
+        for (const file of ["MaterialSymbolsOutlined", "google-sans-flex/GoogleSansFlex-09"]) {
+          document.head.append(Object.assign(document.createElement("link"), { rel: "preload", as: "font", type: "font/woff2", crossOrigin: "", href: `/fonts/${file}.woff2` }));
+        }
+      })();
+    </script>
     <meta name="msapplication-TileColor" content="#5416a4" />
     <meta name="msapplication-config" content="/browserconfig.xml" />
     <meta

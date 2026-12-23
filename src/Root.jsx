@@ -18,6 +18,7 @@ import Snowfall from './components/Snowfall.jsx'
 import CustomCss from './components/CustomCss.jsx'
 import { SearchHighlight } from './components/Search.jsx'
 import { installBongoTap } from './lib/bongo'
+import { savesData } from './lib/device'
 import { installPressFeel } from './lib/pressFeel'
 import { installRangeWheel } from './lib/rangeWheel'
 
@@ -78,8 +79,7 @@ export default function Root() {
   // Once a page has settled: quietly fetch the code of the pages it links to (small chunks), so taps
   // on phones (no hover first) open them at once too. Not with "data saver" or on slow connections.
   useEffect(() => {
-    const connection = navigator.connection
-    if (connection?.saveData || /(^|-)2g$/.test(connection?.effectiveType ?? '')) return undefined
+    if (savesData()) return undefined
     const idle = window.requestIdleCallback ?? ((callback) => setTimeout(callback, 1200))
     const cancelIdle = window.cancelIdleCallback ?? clearTimeout
     const handle = idle(
