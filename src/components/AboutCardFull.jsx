@@ -113,7 +113,7 @@ export default function About() {
             <Trans t={t} i18nKey="about.creditBot" components={{ a: <a href="https://github.com/NamVr/DiscordBot-Template" {...external} /> }} />
           </li>
           <li>
-            <Trans t={t} i18nKey="about.creditTilt" components={{ a: <a href="https://stormxxboy.com/card/" {...external} /> }} />
+            <Trans t={t} i18nKey="about.creditTilt" components={{ a: <a href="https://stormxxboy.com/" {...external} /> }} />
           </li>
           <li>
             <Trans t={t} i18nKey="about.creditIcons" components={{ a: <a href="https://simpleicons.org" {...external} /> }} />
@@ -122,6 +122,9 @@ export default function About() {
             <Trans t={t} i18nKey="about.creditCachy" components={{ a: <a href="https://cachyos.org" {...external} /> }} />
           </li>
         </ul>
+        <p className="about-row__links">
+          <Link to="/credits">{t('about.credits')}</Link>
+        </p>
       </Row>
 
       <footer className="site-about__foot">
@@ -133,6 +136,9 @@ export default function About() {
         )}
         <Link className="me-button me-button--quiet" to="/privacy">
           {t('about.privacy')}
+        </Link>
+        <Link className="me-button me-button--quiet" to="/terms">
+          {t('about.terms')}
         </Link>
         <Link className="me-button me-button--quiet" to="/license">
           {t('about.license')}

@@ -1,6 +1,8 @@
 import { useLayoutEffect, useRef } from 'react'
 import { useLocation, useNavigationType } from 'react-router'
 
+import { pageOf } from '../lib/pageArea.js'
+
 /*
  * Scrolling on navigation, like a browser does between real pages:
  *   a new page        starts at the top (or at its #anchor)
@@ -23,9 +25,6 @@ const save = () => {
     // storage blocked: only this visit remembers
   }
 }
-
-// Same page = same first part of the address (/hub/<tab>, /settings/<tab>; /cult/members vs /cult/birthdays differ).
-const pageOf = (pathname) => (pathname.startsWith('/hub') ? '/hub' : pathname.replace(/\/+$/, '') || '/')
 
 /*
  * Back to an earlier position. The page may still be filling in (lazy parts,

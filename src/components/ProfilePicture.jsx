@@ -113,7 +113,7 @@ export default function ProfilePicture({
     <div
       className="pfp-wrap"
       onClick={() => {
-        if (enableAudio && audioSrc) playAudio(audioSrc)
+        if (enableAudio && audioSrc) playAudio(audioSrc, { volume: 0.05 })
       }}
     >
       <img

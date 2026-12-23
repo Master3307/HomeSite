@@ -207,11 +207,11 @@
           stroke-width="2"/>
       </g>
 
-      <!-- The H in three parts (they overlap by a pixel, so no seams show). -->
+      <!-- The H in three parts. The bar reaches well into the stems: at icon size, edges that only touch leave a seam. -->
       <g fill="#FFFFFF">
         <path class="stem stem-left" d="M128 170 H218 V450 H128 Z"/>
         <path class="stem stem-right" d="M294 170 H384 V450 H294 Z"/>
-        <path class="bar" d="M217 267 H295 V353 H217 Z"/>
+        <path class="bar" d="M184 267 H328 V353 H184 Z"/>
       </g>
     </g>
 

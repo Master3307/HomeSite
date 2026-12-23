@@ -1,21 +1,11 @@
-import { useNavigate } from "react-router";
+import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 
 export default function CloseButton() {
-    const navigate = useNavigate();
-
-    return (
-        <span
-            className="material-symbols-outlined close-icon"
-            onClick={() => navigate("/")}
-            role="button"
-            tabIndex={0}
-            onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                    navigate("/");
-                }
-            }}
-        >
-            close
-        </span>
-    );
+  const { t } = useTranslation('common')
+  return (
+    <Link className="material-symbols-outlined close-icon" to="/" aria-label={t('image.close')} title={t('image.close')}>
+      close
+    </Link>
+  )
 }
