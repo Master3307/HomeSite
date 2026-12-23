@@ -37,6 +37,17 @@ const pinOf = (item) => (item.slot === 'custom' ? item.id : item.name)
 const labelOf = (name) => name.replace(/ (Emoji|Consumable)$/, '').replace(/^(Face|Cats|Paw|Mark|Symbol|Food|Nature|Object|Flag|Animal) /, '')
 const rankOf = ({ name }) => (KINDS.indexOf(name.split(' ')[0]) + KINDS.length + 1) % (KINDS.length + 1)
 
+/* A ring until it's there (after a moment, so cached ones never flash it). */
+function Picture({ src }) {
+  const [ready, setReady] = useState(false)
+  return (
+    <>
+      {!ready && <span className="page-loading__spinner" aria-hidden="true" />}
+      <img src={src} alt="" draggable={false} loading="lazy" style={ready ? undefined : { opacity: 0 }} ref={(image) => image?.complete && setReady(true)} onLoad={() => setReady(true)} onError={() => setReady(true)} />
+    </>
+  )
+}
+
 const REACTIONS = ['Face Surprise Emoji', 'Face Cold Emoji', 'Face Mad Emoji']
 
 export default function CatEmotes({ catalog, parts, bubble, pose, name }) {
@@ -46,7 +57,8 @@ export default function CatEmotes({ catalog, parts, bubble, pose, name }) {
   const [query, setQuery] = useState('')
   const [pins, setPins] = useState(readPins)
   const [pinning, setPinning] = useState(false)
-  const [custom, setCustom] = useState([])
+  // null: still on their way.
+  const [custom, setCustom] = useState(null)
   const [place, setPlace] = useState(null)
   // The snowball stays picked until it's picked again.
   const [locked, setLocked] = useState(false)
@@ -67,7 +79,7 @@ export default function CatEmotes({ catalog, parts, bubble, pose, name }) {
     })
     .filter(Boolean)
   const words = query.toLowerCase().split(/\s+/).filter(Boolean)
-  const found = [...emotes, ...custom].filter((item) => words.every((word) => [item.name, ...(item.aliases ?? [])].some((text) => text.toLowerCase().includes(word))))
+  const found = [...emotes, ...(custom ?? [])].filter((item) => words.every((word) => [item.name, ...(item.aliases ?? [])].some((text) => text.toLowerCase().includes(word))))
 
   // The first place where all of it fits and the speech bubble stays free: beside the cat, under the bubble, below or above the cat.
   useLayoutEffect(() => {
@@ -173,7 +185,7 @@ export default function CatEmotes({ catalog, parts, bubble, pose, name }) {
           if (!consumable) pin(item)
         }}
       >
-        <img src={item.url ?? textureUrl(catalog, (consumable && item.layers.icon) || item.layers.sprite)} alt="" draggable={false} loading="lazy" />
+        <Picture src={item.url ?? textureUrl(catalog, (consumable && item.layers.icon) || item.layers.sprite)} />
       </button>
     )
   }
@@ -209,7 +221,7 @@ export default function CatEmotes({ catalog, parts, bubble, pose, name }) {
                 </button>
               </div>
               {pinning && <p className="cat-emotes__hint">{t(quick.length >= MOST ? 'ui.pinsFull' : 'ui.pinHint')}</p>}
-              <div className="cat-emotes__all">{found.length ? found.map(entry) : <p>{t('ui.noEmotes')}</p>}</div>
+              <div className="cat-emotes__all">{found.map(entry)}{!custom && <span className="cat-emotes__loading page-loading__spinner" role="status" aria-label={t('common:loading')} />}{!found.length && custom && <p>{t('ui.noEmotes')}</p>}</div>
             </>
           )}
         </div>

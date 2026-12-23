@@ -84,6 +84,24 @@
 .cat-emotes__item:is(:hover, :focus-visible) {
   background: color-mix(in srgb, var(--text-primary) 11%, transparent);
 }
+.cat-emotes__item > * {
+  grid-area: 1 / 1;
+}
+.cat-emotes__item .page-loading__spinner {
+  width: 14px;
+  height: 14px;
+  border-width: 2px;
+}
+.cat-emotes__loading {
+  grid-column: 1 / -1;
+  width: 20px;
+  height: 20px;
+  margin: 8px;
+}
+/* Hundreds: only those in view are drawn. */
+.cat-emotes__all .cat-emotes__item {
+  content-visibility: auto;
+}
 .cat-emotes__item img {
   width: 28px;
   height: 28px;
