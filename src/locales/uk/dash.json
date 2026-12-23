@@ -1945,11 +1945,11 @@
             "online": "online",
             "idle": "idle",
             "dnd": "do not disturb",
-            "voice": "In voice",
+            "voice": "in voice",
             "playing": "playing",
             "listening": "listening",
             "bots": "bots",
-            "people": "People",
+            "people": "people",
             "servers": "servers",
             "of": "{{online}} of {{total}} online"
         },
@@ -2301,7 +2301,7 @@
             "playing": "Games being played",
             "listening": "Music being heard",
             "voice": "Voice channels",
-            "servers": "Сервер",
+            "servers": "Servers",
             "servername": "From the server",
             "discordname": "From Discord",
             "role": "Like your role",
@@ -2939,7 +2939,7 @@
             "lobbyPets": "Lobby cat pets",
             "about": "About me",
             "server": "On the server",
-            "joined": "Join the server",
+            "joined": "Joined the server",
             "boosting": "Boosting since",
             "discordSince": "On Discord since",
             "siteSince": "On this site since",
@@ -2948,7 +2948,7 @@
             "visible_everyone": "Everyone",
             "visible_members": "Members only",
             "visible_private": "Only you",
-            "roles": "Роль"
+            "roles": "Roles"
         }
     }
 }

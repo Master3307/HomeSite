@@ -1948,8 +1948,8 @@
             "voice": "In vocale",
             "playing": "playing",
             "listening": "listening",
-            "bots": "boosts",
-            "people": "People",
+            "bots": "bots",
+            "people": "people",
             "servers": "servers",
             "of": "{{online}} of {{total}} online"
         },
@@ -2302,7 +2302,7 @@
             "listening": "Music being heard",
             "voice": "Voice channels",
             "servers": "Servers",
-            "servername": "Entra nel server",
+            "servername": "From the server",
             "discordname": "From Discord",
             "role": "Like your role",
             "banner": "Banner",
@@ -2420,7 +2420,7 @@
         "ownTo": "Own period: last day",
         "picture": "Immagine",
         "decoration": "Avatar decoration",
-        "username": "nome",
+        "username": "@name",
         "tag": "Server tag",
         "badges": "Discord badges",
         "statusLine": "Custom status",
@@ -2928,9 +2928,9 @@
         "discord": {
             "profile": "My profile",
             "edit": "Edit profile",
-            "open": "Unisciti al server Discord",
+            "open": "Open on Discord",
             "copyId": "Copy Discord ID",
-            "activity": "Registro delle attività",
+            "activity": "Activity",
             "points": "Points",
             "petsGiven": "Pets given",
             "petsReceived": "Pets received",
@@ -2939,7 +2939,7 @@
             "lobbyPets": "Lobby cat pets",
             "about": "Chi sono",
             "server": "On the server",
-            "joined": "Entra nel server",
+            "joined": "Joined the server",
             "boosting": "Boosting since",
             "discordSince": "On Discord since",
             "siteSince": "On this site since",
@@ -2948,7 +2948,7 @@
             "visible_everyone": "Everyone",
             "visible_members": "Members only",
             "visible_private": "Only you",
-            "roles": "Ruolo"
+            "roles": "Roles"
         }
     }
 }
