@@ -7,6 +7,7 @@
 
 import { isLight } from './catMoves.js'
 import { followCards } from './snowPile.js'
+import { blast, loadBlast } from './sounds.js'
 
 let visiting = false
 const listeners = new Set()
@@ -138,6 +139,10 @@ function drawHotRing(x, y) {
   setTimeout(() => holder.remove(), WAVE_MS + 300)
 }
 
+/* How the page shakes: [ms, right, down], each jolt on a spike of the blast (lib/sounds.js), so that it's felt when it's heard. */
+const JOLTS = [[0, 0, 0], [25, -9, 6], [109, 8, -6], [189, -6, -4], [289, 5, 4], [384, -4, 3], [523, 3, -2], [693, -2, -2], [880, 0, 0]]
+const SHAKE_MS = JOLTS.at(-1)[0]
+
 const SOFT = 130 // the front's width, as in future.css (--future-front)
 
 /* What it touches is thrown a little outwards, lights up and falls back into place. */
@@ -164,6 +169,7 @@ function hitCards(x, y, far) {
 export async function arrive(element, calm, on = true, change = () => visitFuture(on)) {
   const root = document.documentElement
   if (calm) return change()
+  if (on) loadBlast()
   const { left, top, width, height } = element.getBoundingClientRect()
   const [x, y] = [left + width / 2, top + height / 2]
   const far = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y))
@@ -173,7 +179,10 @@ export async function arrive(element, calm, on = true, change = () => visitFutur
   }
   if (!document.startViewTransition) {
     change()
-    if (on) boom()
+    if (on) {
+      boom()
+      blast()
+    }
     return undefined
   }
   if (!on) document.querySelector('.future-hot')?.remove()
@@ -206,13 +215,14 @@ export async function arrive(element, calm, on = true, change = () => visitFutur
         // The page that comes back is outside: that's where it bends.
         return drive(lens, animate('old(root)', { '--future-front': reveal.toReversed() }, pull), (gone) => lens.move((edge * (1 - gone)) / 0.6, 0.6 * Math.min(gone * 4, 1)))
       }
+      blast()
       const burst = { duration: WAVE_MS, easing: EASING }
       animate('group(future-lens)', blur, burst)
       animate('group(future-lens)', { opacity: [1, 1, 0] }, { duration: WAVE_MS })
       drive(lens, animate('new(root)', { '--future-front': reveal }, burst), (come) => lens.move(edge * come * 1.04, 1 - come ** 3))
       // The page shakes, a little larger so that its edges stay outside.
-      const shake = [[0, 0], [-9, 6], [8, -6], [-5, -3], [3, 3], [0, 0]].map(([right, down], step, all) => `translate(${right}px, ${down}px) scale(${step === 0 || step === all.length - 1 ? 1 : 1.012})`)
-      return animate('image-pair(root)', { transform: shake }, { duration: 480, fill: 'none' })
+      const shake = JOLTS.map(([at, right, down]) => ({ offset: at / SHAKE_MS, easing: 'ease-in', transform: `translate(${right}px, ${down}px) scale(${right ? 1.012 : 1})` }))
+      return animate('image-pair(root)', shake, { duration: SHAKE_MS, fill: 'none' })
     })
     .catch(() => {})
   return transition.finished.finally(() => {

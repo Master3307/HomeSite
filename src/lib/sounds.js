@@ -2,16 +2,17 @@
  * The site's quiet sounds (prefs.sounds, Settings → General; installed once in
  * Root.jsx): one tiny soft tap when something is pressed, made here (`tapOf`),
  * and the lobby cat, which sometimes purrs when it's petted (a recording:
- * public/audio/ui, NOTICE), hardly louder. Never more than one tap at a time,
- * nothing while the page is in the background.
+ * public/audio/ui, NOTICE), hardly louder. Only the futuristic look's shock
+ * wave is loud (`blast`). Never more than one tap at a time, nothing while the
+ * page is in the background.
  */
 
 import { readPrefs } from './prefs.js'
 import { BUTTONS } from './pressFeel.js'
 
-const FILES = { purr: 'purr.mp3' }
+const FILES = { purr: 'purr.mp3', blast: 'blast.mp3' }
 /* How loud each one is at the highest volume. */
-const LOUDNESS = { tap: 0.008, purr: 0.15 }
+const LOUDNESS = { tap: 0.008, purr: 0.15, blast: 0.12 }
 const PURR = { from: 0.5, length: 5.653628, stays: 1.6, chance: 0.6, fade: 1.2 } // the recording repeats itself after `length`, so looping there can't be heard
 /* Their own sound, or none: the cat, the terminal's text. */
 const SILENT = ':disabled, [aria-disabled="true"], .cat-hitbox'
@@ -62,7 +63,7 @@ function load(name) {
   return buffers.get(name)
 }
 
-async function play(name, { rate = 1, loop = null } = {}) {
+async function play(name, { rate = 1, loop = null, from = 0 } = {}) {
   if (document.hidden || typeof AudioContext === 'undefined') return null
   const asked = performance.now()
   try {
@@ -82,7 +83,7 @@ async function play(name, { rate = 1, loop = null } = {}) {
     // Nearly all of the purr is a rumble that small speakers can't play and headphones boom with: less of that.
     const rumble = loop && new BiquadFilterNode(audio, { type: 'highpass', frequency: 180 })
     ;(rumble ? source.connect(rumble) : source).connect(gain).connect(audio.destination)
-    source.start(0, loop?.from ?? 0)
+    source.start(0, loop?.from ?? from)
     return { source, gain: gain.gain }
   } catch {
     return null // no audio here: silence is fine
@@ -93,6 +94,15 @@ const about = (rate) => rate * (0.96 + Math.random() * 0.08)
 
 /** The tap; also to hear the volume in Settings. */
 export const uiSound = () => readPrefs().sounds.ui && play('tap', { rate: about(1) })
+
+/* The shock wave's blast (lib/future.js, the owner's own sound): sudden and loud, so "Loud sounds" switches it off as well. */
+const BLAST_FROM = 0.032 // its hit comes right after this
+const blasts = () => {
+  const { sounds, loudSounds } = readPrefs()
+  return typeof AudioContext !== 'undefined' && sounds.ui && loudSounds !== false
+}
+export const loadBlast = () => blasts() && wake().then(() => load('blast')).catch(() => {})
+export const blast = () => blasts() && play('blast', { from: BLAST_FROM })
 
 let purring = null
 /** Petted: sometimes (`now`: always) it starts to purr, goes on for as long as it's petted and slowly dies away. */
