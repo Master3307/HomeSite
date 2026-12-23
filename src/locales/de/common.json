@@ -17,5 +17,16 @@
         "search": "Stadt, Region oder UTC+1",
         "none": "Keine Zeitzone gefunden."
     },
-    "loading": "Wird geladen …"
+    "loading": "Wird geladen …",
+    "color": {
+        "label": "Pick a colour",
+        "area": "Saturation and brightness",
+        "hue": "Hue",
+        "alpha": "Opacity",
+        "eyedropper": "Pick a colour from the screen",
+        "before": "Back to the colour before",
+        "format": "Written as",
+        "value": "Any colour: #7c3aed, rgb(…), teal",
+        "recent": "Recent colours"
+    }
 }
