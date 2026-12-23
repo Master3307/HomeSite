@@ -19,10 +19,16 @@
         "motionHint": {
             "full": "Alles bewegt sich wie vorgesehen.",
             "reduce": "Nur kleine, schnelle Animationen. Nichts wiederholt sich oder hüpft.",
-            "none": "Gar keine Animationen: jede Änderung passiert sofort."
+            "none": "Gar keine Animationen: jede Änderung passiert sofort.",
+            "light": "Everything still moves, but is easier to draw: no blurred glass, fewer flying letters and less snow, simpler 3D. Good for slower devices."
         },
         "loudSounds": "Loud sounds",
-        "loudSoundsText": "Sudden loud sounds, like the explosion when you divide by zero in the dash's calculator. Off: they play silently."
+        "loudSoundsText": "Sudden loud sounds, like the explosion when you divide by zero in the dash's calculator. Off: they play silently.",
+        "motionAuto": "Automatic",
+        "motionAutoFull": "Measured on this device: it can take everything. If it stutters, it switches to \"Lighter\" by itself.",
+        "motionAutoLight": "Measured on this device: \"Lighter\" suits it best.",
+        "motionDevice": "Only for this device; not synced.",
+        "motionLighter": "Lighter"
     },
     "time": {
         "title": "Sprache & Zeit",
@@ -46,7 +52,8 @@
         "text": "Wer dein Profil sieht.",
         "mine": "Mein Profil",
         "avatar": "Bongo-Avatar",
-        "privacy": "Wie wir mit deinen Daten umgehen"
+        "privacy": "Wie wir mit deinen Daten umgehen",
+        "notMember": "Your profile shows once you're in the Discord server; until then nobody else sees it."
     },
     "notify": {
         "title": "Benachrichtigungen",
@@ -64,7 +71,6 @@
         "push": "Push",
         "pushGeneral": "Allgemein",
         "pushThisBrowser": "Push-Benachrichtigungen in diesem Browser",
-        "pushThisApp": "Push-Benachrichtigungen in dieser App",
         "pushChecking": "Push-Benachrichtigungen werden geprüft …",
         "pushOn": "An. Dieses Gerät bekommt die Arten unten, bei denen Push angehakt ist.",
         "pushOff": "Auf diesem Gerät aus. Schalte sie ein, um Benachrichtigungen auch bei geschlossener Seite zu bekommen.",
@@ -75,17 +81,14 @@
         "pushTestSent": "Gesendet. Sie sollte gleich erscheinen.",
         "pushTestNone": "Kein Gerät hat sie bekommen. Schalte Push zuerst auf diesem Gerät ein.",
         "pushDenied": "Benachrichtigungen sind für diese Seite blockiert. Erlaube sie in den Website-Einstellungen des Browsers und versuch es noch mal.",
-        "pushDeniedApp": "Benachrichtigungen sind für die App blockiert. Erlaube sie in den Einstellungen des Handys (Apps → HomeSite → Benachrichtigungen).",
         "pushFailed": "Das hat nicht geklappt ({{error}}).",
         "pushReason": {
             "server": "Push-Benachrichtigungen sind auf diesem Server noch nicht eingerichtet.",
-            "app": "Diese Version der App hat keine Push-Benachrichtigungen.",
             "browser": "Dieser Browser kann keine Push-Benachrichtigungen empfangen.",
             "install": "Auf iPhone und iPad füge die Seite zuerst zum Home-Bildschirm hinzu (Teilen → Zum Home-Bildschirm) und schalte Push dort ein."
         },
         "pushDevices": "Geräte mit Push",
         "pushHere": "dieses Gerät",
-        "pushApp": "App",
         "pushBrowser": "Browser",
         "pushAdded": "hinzugefügt am {{date}}",
         "pushLast": "letzte Benachrichtigung am {{date}}",
@@ -122,10 +125,107 @@
         "deleting": "Wird gelöscht…",
         "confirm": "Alles löschen"
     },
-    "appOpen": {
-        "title": "The apps",
-        "text": "HomeSite and the cult also come as Android apps.",
-        "open": "Open pages in the app",
-        "openText": "On an Android phone with the HomeSite or CultSite app installed, pages you open in the browser go to the app. Off: they stay in the browser."
+    "back": "Zurück",
+    "searchPlaceholder": "Search all settings",
+    "searchEmpty": "No setting matches “{{query}}”.",
+    "tabs": {
+        "general": "Allgemein",
+        "generalText": "Look, language, time, buttons, custom CSS",
+        "account": "Konto",
+        "accountText": "Profile, login, your data",
+        "notifications": "Benachrichtigungen",
+        "notificationsText": "On the site, by email, as push",
+        "dash": "Dash",
+        "dashText": "Your start page: look, layout, pages",
+        "search": "Suche",
+        "searchText": "Engines, tools, icons",
+        "about": "About",
+        "aboutText": "Who made this, help, legal"
+    },
+    "chrome": {
+        "title": "Site buttons",
+        "text": "The buttons at the top of every page.",
+        "themeSwitch": "Light / dark switch",
+        "themeSwitchText": "The switch in the corner. The theme stays as you set it here.",
+        "languageSwitch": "Language switch",
+        "languageSwitchText": "The language button in the corner.",
+        "account": "Account button",
+        "accountFull": "Name and avatar",
+        "accountAvatar": "Only the avatar",
+        "hint": "Both switches always show here, so you can bring them back."
+    },
+    "dashData": {
+        "title": "Your dash data",
+        "text": "Everything your dash keeps: its layout and widgets, your integrations, your music library and uploaded files. Nothing of it is used for anything but showing your dash.",
+        "open": "Wipe my dash",
+        "confirmTitle": "Wipe your dash?",
+        "points": {
+            "layout": "Pages, widgets and everything in them (notes, to-dos, bookmarks, read releases)",
+            "integrations": "Your integrations and their keys",
+            "files": "Uploaded songs, wallpapers, fonts and pictures"
+        },
+        "final": "Your account stays. Every device starts with the default dash. This can't be undone.",
+        "confirm": "Wipe it",
+        "busy": "Wiping …",
+        "failed": "Couldn't wipe the dash."
+    },
+    "dashTab": {
+        "text": "How your dash looks and works. Changes show on the dash right away and on your other devices a moment later.",
+        "preview": "Vorschau",
+        "previewLabel": "Preview of your dash",
+        "exitPreview": "Exit preview",
+        "open": "Open the dash"
+    },
+    "searchTab": {
+        "text": "The search bar on your dash: engines, !keywords, the tools that answer as you type, and where website icons come from."
+    },
+    "about": {
+        "title": "Über HomeSite",
+        "text": "A personal website with a dash, a search and a Discord community's home.",
+        "credit": "Made by <name>MrKoby07</name>. Ideas, bugs, questions: open an issue on GitHub or write on Discord.",
+        "issues": "Report a problem or an idea",
+        "source": "Quellcode",
+        "discord": "Mein Discord-Server",
+        "mail": "Email",
+        "legal": "Legal",
+        "privacy": "Privacy policy",
+        "license": "Lizenz",
+        "site": "Über die Seite"
+    },
+    "avatar": {
+        "title": "Avatar",
+        "text": "The picture shown with your name on this site. Your Discord picture unless you choose your own.",
+        "own": "Your own picture",
+        "discord": "Your Discord picture",
+        "hint": "Shown on your profile, in the member list and in the account button. Discord itself isn't changed.",
+        "choose": "Choose a picture …",
+        "reset": "Back to the Discord picture",
+        "type": "That isn't a picture this can use (PNG, JPEG, WebP, GIF, AVIF).",
+        "tooBig": "That picture is bigger than 12 MB.",
+        "failed": "The avatar couldn't be saved.",
+        "place": "Place your picture",
+        "placeHelp": "Drag to move it, zoom with the wheel, two fingers or the slider. What's inside the circle is kept.",
+        "animatedHint": "Animated pictures keep moving. Drag to move it, zoom with the wheel or the slider.",
+        "zoom": "Zoom",
+        "cancel": "Abbrechen",
+        "save": "Use this picture",
+        "saving": "Wird gespeichert…"
+    },
+    "winter": {
+        "title": "Winter",
+        "text": "Snow on every page, and Christmas in the cult.",
+        "snow": "Snowfall",
+        "snowAuto": "In winter",
+        "snowOn": "Always",
+        "snowOff": "Never",
+        "amount": "Density",
+        "speed": "Speed",
+        "size": "Flake size",
+        "opacity": "Opacity",
+        "settle": "Snow builds up",
+        "settleText": "Very slowly, on the cards and at the bottom of the window. Reloading the page clears it.",
+        "calm": "It doesn't snow while animations are set to \"Fewer\" or \"None\".",
+        "christmas": "Christmas decorations",
+        "christmasText": "In December: the tree and the Advent candles, the cat's Christmas clothes and the Santa logo."
     }
 }

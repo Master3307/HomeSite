@@ -16,13 +16,22 @@
         },
         "title": "About me",
         "gender": {
-            "female": "Female",
-            "male": "Male",
+            "female": "Жіноча",
+            "male": "Чоловіча",
             "unsaid": "Rather not say"
         },
         "hobbiesLabel": "Hobbies",
         "genderLabel": "Gender",
         "genderHint": "Optional. \"Rather not say\" shows nothing. Missing an option? Ask MrKoby07.",
         "hobbiesHint": "Pick all that fit. They show on your profile."
+    },
+    "banner": {
+        "title": "Banner",
+        "choose": "Choose a picture",
+        "change": "Change picture",
+        "busy": "Saving…",
+        "remove": "Remove",
+        "position": "Position",
+        "hint": "A picture or GIF across the top of your profile, 10 MB at most. Wide ones fit best. Without one, your Discord banner shows."
     }
 }

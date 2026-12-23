@@ -1,11 +1,11 @@
 {
     "submit": {
-        "descriptionLabel": "Description (optional)",
+        "descriptionLabel": "Порція (необов’язково)",
         "post": "Post code",
         "nameLabel": "What’s your name?",
         "sending": "Sending…",
         "open": "Submit code",
-        "close": "Close",
+        "close": "Закрити",
         "done": "Done",
         "hintGuest": "Submitting as {{name}}. The moderators review it before it’s posted.",
         "localAdmin": "Your admin session only works offline in this browser. Log in with the admin code again while the server is reachable to post lobby codes.",
@@ -22,7 +22,7 @@
         "changeName": "Change name"
     },
     "copyButton": {
-        "copy": "Copy",
+        "copy": "Копіювати",
         "copying": "Copying…",
         "copied": "Copied!",
         "retry": "Retry",
@@ -42,9 +42,9 @@
     },
     "activeLabel": "Active",
     "lobbyCodeLabel": "Lobby code",
-    "loadingPlaceholder": "Loading…",
+    "loadingPlaceholder": "Завантаження…",
     "petCatLabel": "Pet the cat",
-    "updatedAtLabel": "Updated",
+    "updatedAtLabel": "Оновлення",
     "noActiveLobbyPlaceholder": "No active lobby",
     "updatedByLabel": "Updated by",
     "unknownUser": "Unknown user",

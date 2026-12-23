@@ -78,7 +78,8 @@
             "rad": "Radians",
             "deg": "Degrees",
             "ask": "On Enter or click",
-            "show": "Always draw"
+            "show": "Always draw",
+            "custom": "Custom"
         },
         "look": {
             "presets": {
@@ -120,7 +121,13 @@
             "dim": "Darken the picture",
             "backgroundBlur": "Blur the picture",
             "rolling": "Rolling numbers",
-            "rollingHint": "Numbers roll like an odometer when they change: clocks, countdowns, counters. Each widget can say otherwise."
+            "rollingHint": "Numbers roll like an odometer when they change: clocks, countdowns, counters. Each widget can say otherwise.",
+            "selectable": "Selecting text",
+            "selectables": {
+                "text": "Text only",
+                "all": "Everything",
+                "none": "Nothing"
+            }
         },
         "layout": {
             "grid": "Grid",
@@ -151,7 +158,9 @@
             "refreshHint_slow": "A third as often: less traffic, for slow connections or rate-limited services.",
             "refreshHint_open": "Only when the page opens (if the last data is old) or when you refresh a widget yourself.",
             "shortcuts": "Keyboard shortcuts",
-            "shortcutsHint": "E: edit the board · /: search · Alt + 1–9: pages · Ctrl + ,: Customize. Turn them off if they get in the way."
+            "shortcutsHint": "E: edit the board · /: search · Alt + 1–9: pages · Ctrl + ,: Customize. Turn them off if they get in the way.",
+            "maxWidth": "Custom width",
+            "gutter": "Space at the sides"
         },
         "top": {
             "page": "Pages",
@@ -189,7 +198,29 @@
             "tabIconEmoji": "Use an emoji",
             "clockColor": "Clock colour",
             "secondsColor": "Seconds colour",
-            "rolling": "Rolling digits"
+            "rolling": "Rolling digits",
+            "weather": "Weather",
+            "weatherShow": "Quick weather in the top",
+            "weatherHint": "The temperature and sky next to the clock; a click shows the whole forecast.",
+            "weatherOpen": "The whole forecast",
+            "tabTitleHint": "Live parts in braces fill themselves in. With frames, the title changes from one to the next.",
+            "frame": "Frame {{n}}",
+            "removeFrame": "Remove this frame",
+            "addFrame": "Add a frame",
+            "animate": "Animate the title",
+            "stopAnimating": "Back to one title",
+            "frameSpeed": "Next frame after",
+            "tokens": "Live parts",
+            "token": {
+                "time": "The time",
+                "seconds": "The time with seconds",
+                "date": "Today's date",
+                "weekday": "Today's weekday",
+                "page": "The page you're on",
+                "music": "What's playing",
+                "weather": "The temperature (quick weather)",
+                "greeting": "Good morning / evening …"
+            }
         },
         "search": {
             "providers": "Search engines",
@@ -253,7 +284,35 @@
             "voice": "Speak your search",
             "voiceHint": "A microphone in the search bar, where the browser can recognise speech. Chrome and Edge send the audio to their speech service (Google, Microsoft) for that.",
             "camera": "Camera button in the search bar",
-            "cameraHint": "To search with a picture. Off hides the button; pasting or dropping a picture into the search still works."
+            "cameraHint": "To search with a picture. Off hides the button; pasting or dropping a picture into the search still works.",
+            "tools": "Tools",
+            "toolsOn": "Tools in the search",
+            "toolsOnHint": "Answers as you type: currencies, encodings, hashes, ages, weather, your IP, QR codes, passwords and more. Type “help” in the search for the full list.",
+            "linkPreview": "Link previews",
+            "linkPreviewHint": "A typed or pasted link shows its title, description and picture, and is checked against Cloudflare's and Quad9's lists of dangerous sites. The page is fetched by this site's server, not your browser.",
+            "toolsEach": "Which tools answer",
+            "toolsHelp": "Tools that ask other services: weather (Open-Meteo, places via Photon), IP and location (ipwho.is), currencies (Coinbase, else the ECB). Everything else runs in your browser.",
+            "icons": "Icons",
+            "iconProvider": "Website icons from",
+            "iconTemplate": "Icon address ({host} or {url})",
+            "iconProviders": {
+                "auto": "Automatic",
+                "duckduckgo": "DuckDuckGo",
+                "google": "Google",
+                "iconhorse": "icon.horse",
+                "site": "The site itself",
+                "custom": "My own address",
+                "none": "No icons (letters)"
+            },
+            "iconProviderHints": {
+                "auto": "DuckDuckGo's icon service first, then the site's own icon. Sharp enough and private: the service only sees the site's name.",
+                "duckduckgo": "icons.duckduckgo.com: sees only the site's name, not you.",
+                "google": "Google's favicon service: the sharpest icons; Google sees which sites are on your dash.",
+                "iconhorse": "icon.horse: finds touch icons and app manifests, draws a letter when there's none.",
+                "site": "Each site's own /favicon.ico: no service in between, but every site sees your visit.",
+                "custom": "Any address that returns an image; {host} becomes the site's name, {url} its full address.",
+                "none": "Only the first letter of each site, nothing is loaded."
+            }
         },
         "backup": {
             "sync": "Sync",
@@ -299,6 +358,101 @@
             "unsaved": "Unsaved changes · Ctrl+Enter to apply",
             "saved": "Saved.",
             "shortcut": "Ctrl+Enter to apply"
+        },
+        "background": {
+            "presets": "Presets",
+            "mine": "My background",
+            "save": "Keep the current background as a preset",
+            "name": "Name",
+            "keep": "Keep",
+            "removePreset": "Remove “{{name}}”",
+            "type": "Gradient",
+            "types": {
+                "linear": "Linear",
+                "radial": "Radial",
+                "conic": "Conic"
+            },
+            "stopColor": "Colour {{n}}",
+            "stopAt": "Position of colour {{n}}",
+            "addStop": "Add a colour",
+            "removeStop": "Remove this colour",
+            "source": {
+                "upload": "My wallpapers",
+                "link": "A link"
+            },
+            "upload": "Upload",
+            "uploadHint": "JPEG, PNG, WebP, GIF (also animated), AVIF, HEIC up to 25 MB. They're made smaller (up to 4K) and anything hidden in them (camera, place, date) is removed. Drop pictures here too.",
+            "quota": "{{used}} of {{quota}} used",
+            "quotaHint": "Songs, wallpapers, fonts and pictures share your account's storage.",
+            "deleteWallpaper": "Delete “{{name}}”",
+            "linkHint": "A picture on the web, loaded by your browser from there. Costs no storage.",
+            "shuffle": "Shuffle now",
+            "changeBy": "Change by itself",
+            "random": {
+                "off": "Never",
+                "visit": "Each visit",
+                "daily": "Every day"
+            },
+            "pickFrom": "Pick from",
+            "pool": {
+                "presets": "Presets",
+                "saved": "My presets",
+                "wallpapers": "My wallpapers"
+            },
+            "preset": {
+                "dusk": "Dusk",
+                "aurora": "Aurora",
+                "sunset": "Sunset",
+                "ocean": "Ocean",
+                "forest": "Forest",
+                "rose": "Rose",
+                "ember": "Ember",
+                "lagoon": "Lagoon",
+                "grape": "Grape",
+                "glow": "Glow",
+                "spectrum": "Spectrum",
+                "paper": "Paper",
+                "mint": "Mint",
+                "sky": "Sky",
+                "night": "Night",
+                "graphite": "Graphite",
+                "plum": "Plum",
+                "cream": "Cream"
+            }
+        },
+        "font": {
+            "source": {
+                "google": "Google Fonts",
+                "file": "Upload",
+                "url": "A link"
+            },
+            "upload": "Upload a font",
+            "use": "Use",
+            "custom": "My font",
+            "hint": {
+                "google": "Any family from fonts.google.com by its name. Google sees that your dash loads it.",
+                "file": "WOFF2, WOFF, TTF or OTF up to 8 MB, kept on your account (counts against its storage).",
+                "url": "The address of a font file (WOFF2 works everywhere). It's loaded from there."
+            }
+        },
+        "import": {
+            "title": "From another dashboard",
+            "help": "Bring your board over from Glance (glance.yml), Homarr (a board export), Dashy (conf.yml), Homepage (services.yaml or bookmarks.yaml) or your browser (bookmarks exported as HTML). The file is read in this browser; nothing is uploaded.",
+            "choose": "Choose a file …",
+            "tooBig": "That file is bigger than 3 MB.",
+            "unknown": "That file isn't a dashboard this can read.",
+            "nothing": "There's nothing in that file the dash can show.",
+            "found_one": "{{source}}: {{count}} widget on {{pages}} page.",
+            "found_other": "{{source}}: {{count}} widgets on {{pages}} page(s).",
+            "skipped": "Not brought over (no such widget here): {{list}}.",
+            "how": "Where to put it",
+            "add": "As new pages",
+            "replace": "In place of my board",
+            "replaceHint": "Your pages and widgets go and the imported ones take their place (look, top and search stay). Export first if you might want them back.",
+            "go": "Import",
+            "working": "Importing …",
+            "done_one": "{{count}} widget added.",
+            "done_other": "{{count}} widgets added."
         }
     },
     "pages": {
@@ -360,7 +514,9 @@
             "containers": "Containers",
             "messages": "Messages",
             "stats": "Service stats",
-            "sync": "Syncthing"
+            "sync": "Syncthing",
+            "food": "Food",
+            "notes": "Notes and tasks"
         },
         "kinds": {
             "navidrome": "Your music server: what's playing, new and random albums, library size.",
@@ -390,7 +546,10 @@
             "gotify": "The latest Gotify messages.",
             "ntfy": "The latest messages of ntfy topics (ntfy.sh or your own).",
             "proxmox": "Nodes, VMs and containers of your Proxmox; CPU, memory and storage of a node.",
-            "speedtest": "The latest result of your Speedtest Tracker."
+            "speedtest": "The latest result of your Speedtest Tracker.",
+            "mastermusicmanager": "Your Master Music Manager: what's playing (in it and in every Navidrome app), new albums, library numbers and search.",
+            "foodtracker": "Your food diary: calories, macros and water of the day, and logging food.",
+            "mastervault": "Your notes: today’s daily note, an editor with pictures and files, search, and your open tasks."
         },
         "fields": {
             "username": "User name",
@@ -404,7 +563,11 @@
             "tokenId": "API token ID",
             "secret": "Token secret",
             "endpoint": "Environment ID",
-            "topics": "Topics (comma-separated)"
+            "topics": "Topics (comma-separated)",
+            "dailyFolder": "Folder of the daily notes",
+            "attachments": "Folder for pictures and files",
+            "tasksFolder": "Only tasks from this folder",
+            "tasksFile": "Note that new tasks go into"
         },
         "help": {
             "intro": "Integrations connect the dash to your services, like in Homarr. Add one here, then pick it in a widget's settings; one integration can feed several widgets.",
@@ -433,8 +596,21 @@
             "gotify": "A client token (Clients → Create client), not an app token.",
             "ntfy": "Topics are read with your token, if your server needs one.",
             "proxmox": "Datacenter → Permissions → API tokens (read-only is enough). The server needs a trusted certificate.",
-            "speedtest": "An API token from your profile (newer versions); without one the open endpoint is tried."
-        }
+            "speedtest": "An API token from your profile (newer versions); without one the open endpoint is tried.",
+            "mastermusicmanager": "An API key from Master Music Manager → Settings → Account & security → Keys for other apps. It can only read.",
+            "foodtracker": "You log in there and allow it; this site never sees that password. Access for assistants has to be on in the Food Tracker’s settings.",
+            "mastervault": "You log in there and allow it; this site never sees that password. Private folders stay closed."
+        },
+        "connect": "Connect",
+        "connectAgain": "Connect again",
+        "connected": "Connected {{name}}. Now add its widget: {{widgets}}.",
+        "denied": "It wasn’t allowed there, so nothing was connected.",
+        "failed": "Connecting didn’t work. Try again.",
+        "brokenConnection": "It was connected on another server: open it and press Connect again.",
+        "openToAllow": "Allow it in {{name}}",
+        "manual": "This one doesn’t accept this site’s address yet. Allow it on its own page; the page that opens after that can’t load, which is fine. Copy its whole address and paste it here.",
+        "manualAddress": "Address of the page that opened",
+        "manualCallback": "To skip this step, allow this return address there first and connect again. In MasterVault: Settings → This server → Other apps."
     },
     "errors": {
         "urlRequired": "Please enter a URL.",
@@ -535,7 +711,14 @@
             "off": "Off"
         },
         "css": "Own CSS",
-        "cssHelp": "Only for this widget: plain selectors reach inside it, & is the card itself. Saved and synced with the widget."
+        "cssHelp": "Only for this widget: plain selectors reach inside it, & is the card itself. Saved and synced with the widget.",
+        "selectable": "Selecting text",
+        "selectables": {
+            "inherit": "Like the dash",
+            "text": "Text only",
+            "all": "Everything",
+            "none": "Nothing"
+        }
     },
     "widgets": {
         "loading": "Lad grad…",
@@ -568,7 +751,60 @@
             "text": "This month at a glance, with week numbers if you like.",
             "previous": "Previous month",
             "next": "Next month",
-            "today": "Back to today"
+            "today": "Back to today",
+            "untitled": "(No title)",
+            "newEvent": "New event",
+            "editEvent": "Change the event",
+            "title": "Title",
+            "allDay": "All day",
+            "starts": "Starts",
+            "ends": "Ends",
+            "repeat": "Repeats",
+            "repeats": {
+                "none": "Doesn't repeat",
+                "daily": "Every day",
+                "weekly": "Every week",
+                "monthly": "Every month",
+                "yearly": "Every year"
+            },
+            "calendar": "Calendar",
+            "location": "Place",
+            "notes": "Notes",
+            "link": "Link",
+            "save": "Save",
+            "deleteOne": "Only this time",
+            "deleteAll": "Every time",
+            "openLink": "Open the link",
+            "readOnly": "From the subscribed calendar \"{{name}}\": change it where it comes from.",
+            "calendars": "Calendars",
+            "show": "Show",
+            "hide": "Hide",
+            "subscribed": "Subscribed from {{host}}, refreshed every half hour",
+            "color": "Colour",
+            "refresh": "Fetch again now",
+            "export": "Download as .ics",
+            "deleteCalendar": "Delete the calendar",
+            "calendarName": "Name of the calendar",
+            "subscribeHint": "An iCal address (.ics or webcal://). In Google Calendar: Settings → the calendar → \"Secret address in iCal format\". It stays private on your account.",
+            "adding": "Adding …",
+            "add": "Add",
+            "newCalendar": "New calendar",
+            "subscribe": "Subscribe by link",
+            "import": "Import an .ics file",
+            "tooBig": "That file is bigger than 6 MB.",
+            "upcoming": "Coming up",
+            "needCalendar": "Make a calendar first (on the left).",
+            "noCalendars": "No calendars yet: make one, import an .ics file (Google Takeout, Outlook, Apple) or subscribe to one by its link.",
+            "views": {
+                "month": "Month",
+                "week": "Week",
+                "agenda": "List"
+            },
+            "more": "{{count}} more",
+            "repeating": "Repeats",
+            "nothing": "Nothing in the next 60 days.",
+            "kind": "What is it?",
+            "event": "Event"
         },
         "countdown": {
             "name": "Countdown",
@@ -605,7 +841,23 @@
                 "snow": "Snow",
                 "showers": "Showers",
                 "storm": "Thunderstorm"
-            }
+            },
+            "gusts": "Gusts",
+            "pressure": "Pressure",
+            "visibility": "Visibility",
+            "clouds": "Clouds",
+            "dew": "Dew point",
+            "daylight": "Daylight",
+            "next48": "Next 48 hours",
+            "tenDays": "10 days",
+            "today": "Today",
+            "rightNow": "Right now",
+            "sky": "Sky",
+            "temps": "Temperatures",
+            "rain": "Rain",
+            "rainShort": "rain",
+            "windMax": "Strongest wind",
+            "uvMax": "Highest UV"
         },
         "note": {
             "name": "Note",
@@ -621,7 +873,61 @@
             "empty": "Nothing to do. Nice.",
             "allDone": "All done.",
             "count": "{{done}} of {{count}} done",
-            "clear": "Clear done"
+            "clear": "Clear done",
+            "position": "{{index}} of {{count}}",
+            "edit": "Edit “{{text}}”",
+            "editShort": "Edit",
+            "editLabel": "Task",
+            "example": "Essay {{day}} 18:00 !{{high}} #English",
+            "keepWord": "Keep “{{word}}” as text",
+            "full": "{{count}} tasks is the most there can be",
+            "removed": "Removed “{{text}}”",
+            "undo": "Undo",
+            "nothingSoon": "Nothing due soon.",
+            "prio": {
+                "urgent": "Urgent",
+                "high": "High",
+                "normal": "Normal",
+                "low": "Low"
+            },
+            "when": {
+                "overdue": "Overdue",
+                "today": "Today",
+                "tomorrow": "Tomorrow",
+                "week": "Next 7 days",
+                "later": "Later",
+                "none": "No date"
+            },
+            "views": {
+                "when": "By date",
+                "subject": "By subject",
+                "prio": "By importance",
+                "calendar": "Calendar",
+                "done": "Done"
+            },
+            "status": "Status",
+            "open": "Open",
+            "doing": "In progress",
+            "done": "Done",
+            "importance": "Importance",
+            "due": "Due",
+            "time": "Time",
+            "inAWeek": "In a week",
+            "subject": "Subject",
+            "noSubject": "No subject",
+            "steps": "Steps",
+            "addStep": "Add a step",
+            "doneWeek": "Done in the last 7 days",
+            "next": "Next up",
+            "noneDone": "Nothing finished yet.",
+            "doneCount_one": "{{count}} done task",
+            "doneCount_other": "{{count}} done tasks",
+            "dayFree": "Nothing due that day. What you add now gets this date.",
+            "help": "Type a day, a time, !high or #subject along with the task. On a focused task, 1 to 4 set its importance.",
+            "inVault": "This task is in {{name}}, in {{path}}. Tick it here, change it there.",
+            "addTo": "Add to",
+            "here": "This list",
+            "new": "New task"
         },
         "search": {
             "name": "Search box",
@@ -657,7 +963,8 @@
             "off": "Feeds are switched off on this site.",
             "nothing": "Nothing in these feeds.",
             "notAFeed": "no feed found there",
-            "untitled": "(no title)"
+            "untitled": "(no title)",
+            "feeds": "Feeds"
         },
         "releases": {
             "name": "Releases",
@@ -674,7 +981,18 @@
                 "pypi": "PyPI",
                 "docker": "Docker",
                 "crates": "crates.io"
-            }
+            },
+            "new": "New",
+            "recent": "Recent",
+            "unread_one": "{{count}} new release",
+            "unread_other": "{{count}} new releases",
+            "markAllRead": "Mark all as read",
+            "markRead": "Mark as read",
+            "markUnread": "Mark as unread",
+            "openRelease": "Open release",
+            "versions": "Versions",
+            "noNotes": "No release notes.",
+            "allRead": "All caught up."
         },
         "repo": {
             "name": "Repository",
@@ -732,7 +1050,17 @@
                 "series_other": "series",
                 "episodes_one": "episode",
                 "episodes_other": "episodes",
-                "scanning": "scanning"
+                "scanning": "scanning",
+                "hours_one": "hour of music",
+                "hours_other": "hours of music",
+                "playsToday_one": "play today",
+                "playsToday_other": "plays today",
+                "playsWeek_one": "play this week",
+                "playsWeek_other": "plays this week",
+                "waiting_one": "song waiting to import",
+                "waiting_other": "songs waiting to import",
+                "running_one": "job running",
+                "running_other": "jobs running"
             }
         },
         "dns": {
@@ -865,7 +1193,11 @@
             "text": "The cult's lobby cat: taps along with your clicks, can be petted and talks. Sits on a widget, a search box or the search bar.",
             "where_widget": "The lobby cat sits here",
             "where_search": "The lobby cat sits on the search bar at the top",
-            "where_searchbox": "The lobby cat sits on a search box"
+            "where_searchbox": "The lobby cat sits on a search box",
+            "meow": "Meow!",
+            "nickname": "Its name",
+            "nicknamePlaceholder": "LobbyCat",
+            "textGeneral": "The cat is the same everywhere on the site. Where it lives is set in its widget on the dash."
         },
         "files": {
             "name": "Files",
@@ -878,7 +1210,8 @@
             "uploaded_one": "Uploaded.",
             "uploaded_other": "{{count}} files uploaded.",
             "emptyFolder": "Nothing in this folder.",
-            "drop": "Drop to upload here"
+            "drop": "Drop to upload here",
+            "uploading": "Uploading"
         },
         "photos": {
             "name": "Photos",
@@ -921,7 +1254,21 @@
                 "vms": "VMs",
                 "vmsRunning": "VMs running",
                 "containers": "Containers",
-                "containersRunning": "Containers running"
+                "containersRunning": "Containers running",
+                "indexers": "Indexers",
+                "indexersEnabled": "Indexers on",
+                "warnings": "Warnings",
+                "requestsPending": "Requests waiting",
+                "requestsProcessing": "Being fetched",
+                "requestsAvailable": "Available",
+                "requests": "Requests",
+                "streams": "Streams",
+                "transcodes": "Transcoding",
+                "hours": "Hours of music",
+                "playsToday": "Plays today",
+                "playsWeek": "Plays this week",
+                "waiting": "Waiting to import",
+                "running": "Jobs running"
             }
         },
         "sync": {
@@ -944,7 +1291,53 @@
             "text": "A countdown timer (with a soft chime) or a stopwatch. It keeps running across reloads.",
             "start": "Start",
             "pause": "Pause",
-            "reset": "Reset"
+            "reset": "Reset",
+            "resume": "Resume",
+            "stop": "Stop",
+            "up": "Time's up",
+            "addMinute": "One more minute",
+            "lap": "Lap",
+            "lapN": "Lap {{n}}",
+            "setLabel": "Timer: type the time, Enter starts",
+            "backspace": "Delete the last digit",
+            "startPreset": "Start a {{time}} timer",
+            "savePreset": "Keep as a preset",
+            "removePreset": "Remove the {{time}} preset",
+            "add": "Another timer",
+            "cancel": "Back",
+            "remove": "Remove",
+            "skip": "Skip",
+            "running": "Running",
+            "nothing": "Nothing is running. Timers you start show up here.",
+            "nameLabel": "Name (optional)",
+            "namePlaceholder": "Tea",
+            "repeat": "Repeat until stopped",
+            "untilLabel": "Or ring at",
+            "endsAt": "Ends at {{time}}",
+            "repeats": "Repeats every {{time}}",
+            "phase": {
+                "work": "Focus",
+                "rest": "Short break",
+                "long": "Long break"
+            },
+            "phaseStarted": "{{time}}, started",
+            "phaseReady": "{{time}}, ready when you are",
+            "round": "Round {{n}} of {{total}}",
+            "today_one": "{{count}} round today",
+            "today_other": "{{count}} rounds today",
+            "alarm": "When it ends",
+            "allowed": "Shows when you are in another tab or window.",
+            "blocked": "Blocked for this site. You can allow it in the browser, next to the address.",
+            "unsupported": "This browser has no notifications.",
+            "needsOpen": "The dash has to stay open in a tab. The sound plays in the background too.",
+            "laps": "Laps",
+            "average": "Average",
+            "fastest": "Fastest",
+            "slowest": "Slowest",
+            "copyLaps": "Copy laps",
+            "noLaps": "Lap times show up here. Space starts and pauses, L takes a lap.",
+            "lapTime": "Lap",
+            "total": "Total"
         },
         "progress": {
             "name": "Progress",
@@ -953,7 +1346,9 @@
             "week": "This week",
             "month": "This month",
             "year": "This year",
-            "none": "Turn on at least one."
+            "none": "Turn on at least one.",
+            "own": "My period",
+            "over": "over"
         },
         "calculator": {
             "name": "Calculator",
@@ -981,13 +1376,109 @@
                 "structure": "Building blocks",
                 "operators": "Operators",
                 "constants": "Constants and letters",
-                "functions": "Functions"
+                "functions": "Functions",
+                "greek": "Greek letters",
+                "signs": "More operators",
+                "relations": "Relations",
+                "arrows": "Arrows",
+                "sets": "Sets",
+                "logic": "Logic",
+                "calculus": "Sums, integrals, matrices",
+                "brackets": "Brackets",
+                "accents": "Accents",
+                "fonts": "Fonts",
+                "letters": "Letters and signs",
+                "scripts": "Powers, indices, fractions",
+                "misc": "Other",
+                "units": "Units",
+                "shapes": "Shapes",
+                "marks": "Numbers and marks"
             },
             "styleHint": {
                 "plain": "Inserts what you'd type: (a)/(b), sqrt(x), pi",
                 "latex": "Inserts LaTeX: \\frac{a}{b}, \\sqrt{x}, \\pi",
                 "unicode": "Inserts Unicode: ½, √, π, ×, ²"
-            }
+            },
+            "emulator": "Calculator (emulator): type or press the keys, Enter for =",
+            "numpad": "Number pad",
+            "angleSwitch": "Angles in {{mode}}, switch",
+            "symbolsShort": "Symbols",
+            "symbolGroups": "Symbol groups",
+            "symbolHint": "Point at a symbol to see its name.",
+            "clear": "Clear the line",
+            "backspace": "Delete the last character",
+            "symbolCounts": "Can be calculated",
+            "symbolWrites": "For writing only",
+            "symbolTabs": {
+                "recent": "Recent",
+                "basics": "Basics",
+                "units": "Units",
+                "relations": "Relations",
+                "operators": "Operators",
+                "letters": "Letters",
+                "arrows": "Arrows",
+                "notation": "Notation"
+            },
+            "symbolMore": "{{n}} more",
+            "symbolFewer": "Show fewer",
+            "scientific": "Scientific calculator: press the keys or type, Enter for EXE",
+            "scientificShort": "Scientific",
+            "keys": {
+                "shift": "Shift: the function above the next key",
+                "on": "On",
+                "home": "Home: all apps",
+                "settings": "Settings",
+                "back": "Back",
+                "up": "Up",
+                "down": "Down",
+                "left": "Left",
+                "right": "Right",
+                "ok": "OK",
+                "pageup": "Page up",
+                "pagedown": "Page down",
+                "variable": "Variables",
+                "function": "Functions f(x) and g(x)",
+                "catalog": "Catalog: every function",
+                "tools": "Tools",
+                "x": "x",
+                "frac": "Fraction",
+                "sqrt": "Square root",
+                "pow": "Power",
+                "sq": "Squared",
+                "ans": "Last answer",
+                "del": "Delete",
+                "ac": "All clear",
+                "mul": "Times",
+                "div": "Divided by",
+                "add": "Plus",
+                "sub": "Minus",
+                "dot": "Decimal point",
+                "exp": "Times ten to the power of",
+                "format": "Format of the result",
+                "exe": "Work it out",
+                "pi": "Pi",
+                "alpha": "Alpha: the letter above the next key",
+                "menu": "Menu: all apps",
+                "optn": "Options: every function",
+                "calc": "Work the line out for values it asks for",
+                "int": "Integral",
+                "neg": "Minus sign",
+                "dms": "Degrees, minutes, seconds",
+                "inverse": "To the power of minus one",
+                "sto": "Store in a variable",
+                "rcl": "Variables",
+                "eng": "Engineering notation",
+                "sd": "Fraction or decimal",
+                "mplus": "Add to memory",
+                "hyp": "Hyperbolic functions"
+            },
+            "allKeys": "All keys",
+            "model": "Calculator model",
+            "modelNote": "The model only picks the matching keys. HomeSite is not connected to any calculator maker.",
+            "history": "History",
+            "historyEmpty": "Nothing worked out yet.",
+            "historyUse": "Back on the display",
+            "historyClear": "Clear history"
         },
         "exchange": {
             "name": "Exchange rates",
@@ -999,11 +1490,415 @@
             "name": "Random cat",
             "text": "A new cat picture now and then. Click it for another one.",
             "another": "Another cat",
-            "alt": "A random cat"
+            "alt": "A random cat",
+            "back": "The one before",
+            "like": "Keep",
+            "liked": "Kept",
+            "unlike": "Remove from favourites",
+            "large": "Show large",
+            "none": "No cats like that. Try another theme.",
+            "which": "Which cats",
+            "kinds": {
+                "all": "All",
+                "photo": "Pictures",
+                "gif": "GIFs"
+            },
+            "themes": {
+                "any": "Any",
+                "kitten": "Kittens",
+                "cute": "Cute",
+                "sleeping": "Sleeping",
+                "funny": "Funny",
+                "orange": "Orange",
+                "black": "Black",
+                "white": "White",
+                "fluffy": "Fluffy",
+                "loaf": "Loaf",
+                "box": "In a box",
+                "angry": "Angry",
+                "christmas": "Christmas"
+            },
+            "caption": "Caption on the picture",
+            "captionPlaceholder": "I can has cheezburger",
+            "fact": "Did you know?",
+            "anotherFact": "Another fact",
+            "favourites": "Favourites",
+            "onlyFavourites": "Only show these",
+            "showFavourite": "Show this one",
+            "copyLink": "Copy link"
         },
         "music": {
             "name": "Music",
             "text": "A player for your background music. The library, playlists and adding music are in Customize → Music."
+        },
+        "converter": {
+            "name": "Converter",
+            "text": "Units, currencies, sizes, recipes, dates, colours, numbers and text, both ways.",
+            "kind": "What to convert",
+            "to": "To",
+            "kinds": {
+                "currency": "Currency",
+                "cooking": "Cooking",
+                "shoes": "Shoe sizes (adults)",
+                "fuel": "Fuel use",
+                "electric": "Electric car use",
+                "moment": "Date and timestamp",
+                "coords": "Coordinates",
+                "numbers": "Number systems and fractions",
+                "color": "Colours",
+                "text": "Text and codes",
+                "typography": "CSS sizes (1 rem = 16 px)",
+                "flow": "Flow",
+                "acceleration": "Acceleration",
+                "share": "Percent and ppm",
+                "glucose": "Blood sugar",
+                "resistance": "Resistance",
+                "charge": "Battery charge",
+                "capacitance": "Capacitance",
+                "inductance": "Inductance",
+                "magnetic": "Magnetic field",
+                "light": "Illuminance",
+                "dose": "Radiation dose",
+                "decay": "Radioactivity"
+            },
+            "way": "Direction",
+            "encode": "Encode",
+            "decode": "Decode",
+            "textEncode": "Text to encode",
+            "textDecode": "Paste something encoded",
+            "source": "Rates: {{source}}, {{date}}",
+            "groups": {
+                "daily": "Everyday",
+                "computer": "Computer",
+                "science": "Science and technology"
+            },
+            "units": {
+                "shoes": {
+                    "eu": "Europe",
+                    "uk": "UK",
+                    "usm": "US men",
+                    "usw": "US women",
+                    "cm": "Foot length"
+                },
+                "fuel": {
+                    "l100": "Litres per 100 km",
+                    "kml": "Kilometres per litre",
+                    "mpgus": "Miles per US gallon",
+                    "mpguk": "Miles per UK gallon"
+                },
+                "electric": {
+                    "kwh100": "Kilowatt hours per 100 km",
+                    "whkm": "Watt hours per km",
+                    "kmkwh": "Kilometres per kWh",
+                    "mikwh": "Miles per kWh",
+                    "kwh100mi": "Kilowatt hours per 100 miles"
+                },
+                "flow": {
+                    "lmin": "Litres per minute",
+                    "lh": "Litres per hour",
+                    "ls": "Litres per second",
+                    "m3h": "Cubic metres per hour",
+                    "gpm": "US gallons per minute",
+                    "cfm": "Cubic feet per minute"
+                },
+                "share": {
+                    "percent": "Percent",
+                    "permille": "Per mille",
+                    "ppm": "Parts per million",
+                    "ppb": "Parts per billion",
+                    "part": "Part of one"
+                },
+                "glucose": {
+                    "mmol": "Millimoles per litre",
+                    "mgdl": "Milligrams per decilitre"
+                },
+                "acceleration": {
+                    "ms2": "Metres per second squared",
+                    "gee": "Earth's gravity",
+                    "kmhs": "km/h every second",
+                    "fts2": "Feet per second squared",
+                    "gal": "Gal"
+                },
+                "charge": {
+                    "mah": "Milliampere hours",
+                    "ah": "Ampere hours",
+                    "c": "Coulombs"
+                },
+                "resistance": {
+                    "mohm": "Milliohms",
+                    "ohm": "Ohms",
+                    "kohm": "Kiloohms",
+                    "megohm": "Megaohms"
+                },
+                "capacitance": {
+                    "pf": "Picofarads",
+                    "nf": "Nanofarads",
+                    "uf": "Microfarads",
+                    "mf": "Millifarads",
+                    "f": "Farads"
+                },
+                "inductance": {
+                    "uh": "Microhenries",
+                    "mh": "Millihenries",
+                    "h": "Henries"
+                },
+                "magnetic": {
+                    "t": "Tesla",
+                    "mt": "Millitesla",
+                    "ut": "Microtesla",
+                    "gauss": "Gauss"
+                },
+                "light": {
+                    "lx": "Lux",
+                    "fc": "Foot-candles"
+                },
+                "dose": {
+                    "msv": "Millisieverts",
+                    "usv": "Microsieverts",
+                    "sv": "Sieverts",
+                    "mrem": "Millirem",
+                    "rem": "Rem",
+                    "banana": "Bananas eaten"
+                },
+                "decay": {
+                    "bq": "Becquerels",
+                    "kbq": "Kilobecquerels",
+                    "mbq": "Megabecquerels",
+                    "ci": "Curies",
+                    "uci": "Microcuries"
+                }
+            },
+            "ingredient": "Ingredient",
+            "ingredients": {
+                "flour": "Flour",
+                "wholemeal": "Wholemeal flour",
+                "sugar": "Sugar",
+                "icing": "Icing sugar",
+                "brown": "Brown sugar, packed",
+                "butter": "Butter",
+                "oil": "Oil",
+                "honey": "Honey",
+                "milk": "Milk",
+                "cream": "Cream",
+                "yoghurt": "Yoghurt",
+                "water": "Water",
+                "rice": "Rice, uncooked",
+                "oats": "Oats",
+                "semolina": "Semolina",
+                "cocoa": "Cocoa powder",
+                "salt": "Fine salt",
+                "baking": "Baking powder"
+            },
+            "notes": {
+                "shoes": "A good guess: brands differ by up to a size.",
+                "cooking": "US cups and spoons, loosely filled. Weights are typical values."
+            },
+            "moment": {
+                "local": "Here",
+                "utc": "UTC",
+                "iso": "ISO 8601",
+                "unix": "Unix seconds",
+                "unixMs": "Unix milliseconds",
+                "mail": "In emails and HTTP",
+                "discord": "Discord",
+                "discordAgo": "Discord, relative"
+            },
+            "examples": {
+                "numbers": "255, 0xFF, MMXXVI, 3/8 or 0.375",
+                "color": "#7c5cff, teal or hsl(253 100% 68%)",
+                "moment": "now, 24 December 2026 or 1700000000",
+                "coords": "52.5163, 13.3777 or a plus code"
+            },
+            "pickColor": "Pick a colour",
+            "unread": "I can't read that yet. Try it like in the examples."
+        },
+        "top": {
+            "name": "Top",
+            "text": "The greeting, clock, weather and search as a widget: put them anywhere on the board, at any size."
+        },
+        "slideshow": {
+            "name": "Slideshow",
+            "text": "Your pictures, an Immich album or picture links, one after another.",
+            "pickAlbum": "Pick an album in its settings.",
+            "pickIntegration": "Choose the Immich integration first.",
+            "chooseAlbum": "Choose an album …",
+            "empty": {
+                "uploads": "No pictures yet: add some in its settings.",
+                "immich": "This album has no pictures.",
+                "links": "Add picture links in its settings."
+            },
+            "previous": "Previous picture",
+            "next": "Next picture",
+            "goTo": "Picture {{n}}",
+            "upload": "Upload pictures",
+            "chosen_one": "{{count}} picture chosen.",
+            "chosen_other": "{{count}} pictures chosen.",
+            "allPictures": "All your pictures are shown."
+        },
+        "contacts": {
+            "name": "Name",
+            "text": "Text",
+            "search_one": "Search {{count}} contact",
+            "search_other": "Search {{count}} contacts",
+            "searchLabel": "Search contacts",
+            "none": "No contacts yet. Add one, or import a .vcf file (open the widget big).",
+            "noneYet": "No contacts yet. Add one, or import a .vcf file.",
+            "noMatch": "No contact matches.",
+            "new": "New contact",
+            "edit": "Change the contact",
+            "back": "All contacts",
+            "call": "Call",
+            "email": "Email",
+            "profile": "Profile",
+            "map": "Show on the map",
+            "open": "Open",
+            "copy": "Copy",
+            "copied": "Copied",
+            "favorite": "Favourite",
+            "birthday": "Birthday",
+            "member": "On the server",
+            "turns": "{{date}} · turns {{age}}",
+            "noYear": "Saved without a year: {{date}}. Pick a date to replace it.",
+            "nickname": "Nickname",
+            "org": "Company",
+            "phones": "Phone numbers",
+            "emails": "Email addresses",
+            "addresses": "Addresses",
+            "notes": "Notes",
+            "photo": "Choose a photo",
+            "removePhoto": "Remove the photo",
+            "kind": "Kind",
+            "addEntry": "+ Add another",
+            "removeEntry": "Remove",
+            "findMember": "Find a member of the server …",
+            "unlink": "Unlink",
+            "membersOnly": "Linking needs you to be in the Discord server.",
+            "deleteYes": "Yes, delete this contact",
+            "import": "Import .vcf",
+            "export": "Export .vcf",
+            "imported": "{{count}} of {{found}} contacts added.",
+            "importHint": "Google Contacts: Export → vCard. iPhone / Mac: select contacts → Export vCard. Outlook and Android export .vcf too.",
+            "types": {
+                "cell": "Mobile",
+                "home": "Home",
+                "work": "Work",
+                "fax": "Fax",
+                "pager": "Pager",
+                "main": "Main",
+                "other": "Other"
+            }
+        },
+        "food": {
+            "name": "Food diary",
+            "text": "Calories, macros and water of the day from your Food Tracker, and logging what you eat.",
+            "ofGoal": "of {{goal}} kcal",
+            "left": "{{kcal}} left",
+            "over": "{{kcal}} over",
+            "carbs": "Carbs",
+            "protein": "Protein",
+            "fat": "Fat",
+            "drink": "Log {{ml}} ml of water",
+            "undoWater": "{{ml}} ml",
+            "quick": "Quick calories",
+            "log": "Log",
+            "streak_one": "{{count}} day in a row",
+            "streak_other": "{{count}} days in a row",
+            "before": "The day before",
+            "after": "The day after",
+            "today": "Today, {{date}}",
+            "removed": "Removed {{name}}.",
+            "undo": "Undo",
+            "nothing": "Nothing logged on this day yet.",
+            "remove": "Remove {{name}}",
+            "add": "Add food",
+            "meal": "Meal",
+            "meals": {
+                "breakfast": "Breakfast",
+                "morning_snack": "Morning snack",
+                "lunch": "Lunch",
+                "afternoon_snack": "Afternoon snack",
+                "dinner": "Dinner",
+                "evening_snack": "Evening snack"
+            },
+            "search": "Search foods or type a barcode",
+            "find": "Search",
+            "lists": {
+                "latest": "Recent",
+                "usual": "Usual",
+                "favourites": "Favourites",
+                "sets": "Set meals",
+                "quick": "Calories"
+            },
+            "logged": "Logged {{name}}.",
+            "partly_one": "Logged {{name}}, but {{count}} food of it didn’t work.",
+            "partly_other": "Logged {{name}}, but {{count}} foods of it didn’t work.",
+            "noSets": "No set meals saved in the Food Tracker.",
+            "per100": "{{kcal}} kcal / 100 g",
+            "noFoods": "Nothing found.",
+            "notSaved": "That barcode isn’t saved in the Food Tracker yet. Add it there first.",
+            "grams": "Grams",
+            "amount": "Amount",
+            "quickName": "What was it? (optional)",
+            "week": "Last 7 days",
+            "average": "Average",
+            "top": "Most logged"
+        },
+        "dailynote": {
+            "status": {
+                "failed": "Couldn’t save",
+                "saved": "Saved",
+                "waiting": "Not saved yet",
+                "saving": "Saving…",
+                "conflict": "Not saved"
+            },
+            "name": "Daily note",
+            "text": "Today’s note from your MasterVault: read it, tick its tasks, add a thought. The details are an editor for all your notes.",
+            "none": "No note for today yet.",
+            "emptyNote": "Today’s note is still empty.",
+            "thought": "Add a thought to today",
+            "add": "Add it to today’s note",
+            "edit": "Open the editor",
+            "search": "Search your notes",
+            "noneFound": "No notes found.",
+            "today": "Today",
+            "yesterday": "Yesterday",
+            "before": "The day before",
+            "after": "The day after",
+            "newNote": "New note",
+            "newName": "Folder/Name",
+            "create": "Create",
+            "noDay": "There’s no note for this day yet.",
+            "createDay": "Create it",
+            "format": "Formatting",
+            "view": "View",
+            "modes": {
+                "write": "Write",
+                "both": "Both",
+                "read": "Read"
+            },
+            "tools": {
+                "heading": "Heading",
+                "bold": "Bold",
+                "italic": "Italic",
+                "list": "List",
+                "task": "Tasks",
+                "quote": "Quote",
+                "code": "Code",
+                "link": "Link",
+                "attach": "Add files"
+            },
+            "placeholder": "Write something. Pictures and files can be pasted or dropped here.",
+            "conflict": "This note was changed somewhere else since you opened it.",
+            "theirs": "Use the other version",
+            "mine": "Keep mine",
+            "uploading_one": "Uploading {{count}} file…",
+            "uploading_other": "Uploading {{count}} files…",
+            "words_one": "{{count}} word",
+            "words_other": "{{count}} words"
+        },
+        "lobbycode": {
+            "name": "Lobby code",
+            "text": "The cult's current Bongo Cat lobby code, copied with one click."
         }
     },
     "fields": {
@@ -1138,7 +2033,12 @@
             "size": "100 is its size on /cult.",
             "tap": "Taps are counted once, however often the cat is on screen.",
             "input": "What the keypad and the symbol search insert. Everything is read either way.",
-            "preview": "Auto shows stacked fractions, roots and powers when a line has them."
+            "preview": "Auto shows stacked fractions, roots and powers when a line has them.",
+            "events": "From your calendars: open the widget big (its title) to make events, import .ics files or subscribe to Google, Outlook or iCloud calendars.",
+            "upcoming": "How many of the coming events are listed under the month (0 = none).",
+            "pictures": "Pick the ones to show, or none for all of them. Uploads are made smaller, lose hidden details (camera, place) and count against your storage.",
+            "topSettings": "The greeting, clock, weather and search show here instead of above the board; Edit and Customize stay at the top.",
+            "combine": "Together: one list (or one set of totals) for all of them, each entry marked with where it comes from."
         },
         "columns": {
             "title": "Name",
@@ -1269,7 +2169,69 @@
             "queue": "Queue",
             "playlists": "Playlists",
             "add": "Add music",
-            "siteOwner": "The site owner"
+            "siteOwner": "The site owner",
+            "mixed": "Mixed together",
+            "feed": "By feed",
+            "unread": "New first",
+            "math": "Maths keys",
+            "numbers": "Number pad",
+            "both": "Both",
+            "emulator": "Like a real calculator",
+            "modern": "Simple, modern",
+            "classic": "Simple, classic LCD",
+            "dark": "Dark",
+            "google": "Google",
+            "iconhorse": "icon.horse",
+            "uploads": "My pictures",
+            "immich": "Immich album",
+            "links": "Links",
+            "fade": "Fade",
+            "slide": "Slide",
+            "zoom": "Slow zoom",
+            "inorder": "In order",
+            "everywhere": "Anywhere on the site",
+            "dash": "Only on the dash",
+            "cushion": "Cushion",
+            "basket": "Rope bed",
+            "box": "Cardboard box",
+            "nohome": "No home",
+            "stripes": "Stripes",
+            "check": "Checked",
+            "paws": "Paws",
+            "under": "Under the cat",
+            "beside": "Beside its home",
+            "separate": "Each on its own",
+            "together": "Together",
+            "week": "This week",
+            "today": "Today",
+            "due": "By date and importance",
+            "own": "My own order",
+            "classwiz": "Scientific (ClassWiz style)",
+            "focus": "Focus",
+            "chime": "Chime",
+            "bell": "Bell",
+            "beeps": "Beeps",
+            "marimba": "Marimba",
+            "once": "Once",
+            "normal": "Four times",
+            "stop": "Until stopped",
+            "any": "Any",
+            "kitten": "Kittens",
+            "cute": "Cute",
+            "sleeping": "Sleeping",
+            "funny": "Funny",
+            "orange": "Orange",
+            "black": "Black",
+            "white": "White",
+            "fluffy": "Fluffy",
+            "loaf": "Loaf",
+            "angry": "Angry",
+            "christmas": "Christmas",
+            "photo": "Pictures",
+            "gif": "GIFs",
+            "favourites": "My favourites",
+            "bars": "Bars",
+            "steps": "Steps"
         },
         "emojiPick": "Use an emoji",
         "placement": "Where it sits",
@@ -1323,7 +2285,65 @@
             "failed": "CoinGecko didn’t answer. Try again in a moment.",
             "rank": "#{{rank}}"
         },
-        "who": "Whose status"
+        "who": "Whose status",
+        "emulatorLook": "Calculator look",
+        "whenPlaceholder": "christmas, friday 5pm, in 3 weeks, 24.12. 18:00 …",
+        "whenPick": "Pick from a calendar",
+        "whenUnknown": "Couldn't read that as a date. Try “friday 18:00” or “24.12.2026”.",
+        "whenHelp": "Type a day in your own words, or pick one.",
+        "group": "Group",
+        "perFeed": "Items per feed",
+        "display": "Show as",
+        "unreadOnly": "Only new releases",
+        "readOnOpen": "Opening one marks it as read",
+        "newDays": "Mark as recent for (days)",
+        "countersAt": "Where the counters show",
+        "countersHover": "Counters only on hover",
+        "home": "Its home",
+        "homeColor": "Colour of the fabric",
+        "homePattern": "Pattern",
+        "homeBowl": "Food bowl with its nickname",
+        "flip": "Look the other way",
+        "roam": "May be dragged away",
+        "events": "Show the calendars' events",
+        "upcoming": "Next events below",
+        "pictures": "Pictures",
+        "album": "Album",
+        "links": "Picture links",
+        "transition": "Change",
+        "order": "Order",
+        "captions": "Show captions",
+        "controls": "Arrows and dots on hover",
+        "topSettings": "Settings",
+        "favoritesOnly": "Only favourites (until you search)",
+        "combine": "Several services",
+        "show": "Show",
+        "integrationHelp_notes": "Its open tasks show up here too, and can be ticked.",
+        "tasks": "Show tasks with a date",
+        "basicKeys": "Basic buttons (numbers, + − × ÷)",
+        "scientific": "Switch to a scientific calculator",
+        "work": "Focus minutes",
+        "rest": "Break minutes",
+        "long": "Long break minutes",
+        "rounds": "Rounds until the long break",
+        "auto": "Go on by itself",
+        "alarm": "Sound",
+        "ringFor": "Rings",
+        "notify": "Notification",
+        "tabTitle": "Time left in the tab title",
+        "volume": "Volume",
+        "kind": "Kind",
+        "theme": "Theme",
+        "from": "Show",
+        "fact": "A cat fact below",
+        "entries": "Show what was logged",
+        "showWater": "Water",
+        "water": "Water buttons (ml)",
+        "showNote": "Show the note",
+        "look": "Shown as",
+        "ownLabel": "Own period: name",
+        "ownFrom": "Own period: first day",
+        "ownTo": "Own period: last day"
     },
     "menu": {
         "widget": "Widget",
@@ -1338,8 +2358,6 @@
         "copyLink": "Copy link",
         "toTop": "Move to the top",
         "hideOnPhone": "Hide on phones",
-        "showOnPhone": "Show on phones",
-        "moveTo": "Move to {{page}}",
         "editBoard": "Edit the board",
         "pageIcon": "Change the icon…",
         "moveLeft": "Move left",
@@ -1351,7 +2369,10 @@
         "clock_seconds": "Clock with seconds",
         "alignLeft": "Align left",
         "alignCenter": "Centre",
-        "refresh": "Refresh"
+        "refresh": "Refresh",
+        "details": "Open details",
+        "options": "Options",
+        "toPage": "Move to another page"
     },
     "graph": {
         "label": "Graph of {{what}}",
@@ -1492,7 +2513,8 @@
             "songs": "Songs",
             "albums": "Albums",
             "artists": "Artists",
-            "sources": "Sources"
+            "sources": "Sources",
+            "liked": "Liked"
         },
         "view": "View",
         "settings": {
@@ -1550,6 +2572,258 @@
         "libraryFull": "Your library is full ({{limit}} songs); the rest weren’t added.",
         "formatsOwner": "mp3, m4a, aac, ogg, opus, flac, wav, webm · any size, as many as you like",
         "folderMore": "That’s the most one import takes (500); add the subfolders one by one for more.",
-        "showMore": "Show {{count}} more"
+        "showMore": "Show {{count}} more",
+        "like": "Like",
+        "unlike": "Unlike",
+        "likedSongs": "Liked songs",
+        "noLikes": "No liked songs yet. The heart next to a song puts it here."
+    },
+    "intro": {
+        "title": "Everything you check every day, on one page.",
+        "lead": "The search bar above already works for everyone: search the web, convert, calculate and look things up as you type. Log in and this page becomes your own dash, with widgets on a grid you arrange, your own look, and the same setup on every device.",
+        "features": {
+            "widgets": {
+                "title": "Over 40 widgets",
+                "text": "Weather, calendar, bookmarks, feeds, releases, to-dos, notes, calculator, music and more, sized and placed the way you like."
+            },
+            "search": {
+                "title": "A search bar that answers",
+                "text": "Currencies, units, time zones, encodings, QR codes, passwords, your IP: type it and it's there. Try “help”."
+            },
+            "sync": {
+                "title": "Synced on every device",
+                "text": "Log in anywhere and your dash is there, exactly as you left it. Changes from two devices are merged."
+            },
+            "integrations": {
+                "title": "Your services, connected",
+                "text": "Jellyfin, Navidrome, Immich, Home Assistant, Pi-hole, GitHub and many more, with their keys kept safely on the server."
+            },
+            "look": {
+                "title": "Looks the way you want",
+                "text": "Colours, backgrounds, fonts, card styles, pages and your own CSS. Keep it minimal or fill it up."
+            },
+            "private": {
+                "title": "No tracking",
+                "text": "No ads and no profiling. What you put on your dash is only used to show it to you."
+            }
+        },
+        "todo": {
+            "one": "Pet the cat",
+            "two": "Back up the server",
+            "three": "Water the plants"
+        },
+        "login": "Log in to make it yours",
+        "loginShort": "Log in",
+        "gallery": "See every widget",
+        "galleryTitle": "Every widget on the dash",
+        "galleryNote": "Log in to add them to your own dash.",
+        "note": "Free. You sign up with Discord; email login can be added later.",
+        "hide": "Hide this",
+        "showAgain": "What can the dash do?"
+    },
+    "sync": {
+        "saving": "Saving",
+        "tooBig": "Too big to sync",
+        "offline": "Offline",
+        "loggedOut": "Logged out",
+        "error": "Not synced",
+        "why": {
+            "offline": {
+                "title": "You’re offline",
+                "text": "Your changes can’t reach your account until there’s a connection again."
+            },
+            "noAnswer": {
+                "title": "The server doesn’t answer",
+                "text": "It may be restarting, or something on your side (VPN, ad blocker, firewall) is blocking it."
+            },
+            "busy": {
+                "title": "Too many changes at once",
+                "text": "The server asked for a short break. It works again in a minute or so."
+            },
+            "server": {
+                "title": "The server has a problem",
+                "text": "It got your changes but couldn’t save them. That’s not your fault, and it usually passes."
+            },
+            "refused": {
+                "title": "The server refused the changes",
+                "text": "Reloading the page often helps, for example after the site was updated."
+            },
+            "loggedOut": {
+                "title": "Your login has ended",
+                "text": "Log in again and your changes go to your account."
+            },
+            "tooBig": {
+                "title": "Your dash is too big for your account",
+                "text": "It has {{size}} KB, 130 KB fit. Uploaded pictures, long notes and own CSS take the most room."
+            }
+        },
+        "kept": "Nothing is lost: your changes are saved in this browser and sent again every minute.",
+        "keptHere": "Nothing is lost: your changes are saved in this browser, just not on your other devices.",
+        "last": "Last saved on your account: {{time}}",
+        "message": "Message: {{message}}",
+        "retry": "Try again",
+        "login": "Log in"
+    },
+    "detail": {
+        "filter": "Filter",
+        "show": "Show",
+        "range": "Time range",
+        "back": "Back",
+        "more": "Show more",
+        "open": "Open",
+        "openService": "Open {{name}}",
+        "copy": "Copy",
+        "copyLink": "Copy link",
+        "copied": "Copied",
+        "noMatch": "Nothing matches.",
+        "left": "{{time}} left",
+        "days_one": "{{count}} day",
+        "days_other": "{{count}} days",
+        "unread": "Unread",
+        "clock": {
+            "zone": "Time zone",
+            "week": "Week",
+            "dayOfYear": "Day of the year",
+            "yearLeft": "Left this year",
+            "unix": "Unix time",
+            "copyIso": "Copy as ISO 8601",
+            "copyUnix": "Copy Unix time"
+        },
+        "world": {
+            "here": "Here",
+            "now": "Right now",
+            "plan": "Move the slider to plan a call",
+            "reset": "Now"
+        },
+        "countdown": {
+            "weeks": "Weeks",
+            "workdays": "Weekdays (Mon–Fri)",
+            "nights": "Sleeps",
+            "hours": "Hours",
+            "minutes": "Minutes",
+            "next": "{{label}} after that",
+            "nextYears": "The years after"
+        },
+        "note": {
+            "counts": "{{words}} words · {{characters}} characters",
+            "save": "Save as .txt"
+        },
+        "search": {
+            "everywhere": "Search with"
+        },
+        "status": {
+            "average": "average answer",
+            "range": "{{fast}} – {{slow}} ms since you opened this",
+            "fromHere": "Measured from this browser every 30 seconds.",
+            "uptime": "average uptime",
+            "onlyDown": "Down"
+        },
+        "site": {
+            "home": "Who's behind the site, and what's playing.",
+            "card": "The terminal, the 3D setup and more.",
+            "cult": "The lobby, the cat and the FDC.",
+            "profile": "What others see of you.",
+            "members": "Everyone in the cult.",
+            "birthdays": "Who's next, and what they want you to wear.",
+            "notifications": "What happened while you were away.",
+            "settings": "Language, look, account and privacy.",
+            "about": "What this site is and how it's made.",
+            "maps": "Places, routes and your saved spots.",
+            "hub": "Health, logs, database and settings of the server."
+        },
+        "feed": {
+            "all": "All feeds",
+            "open": "Read the original",
+            "noText": "This feed only sends the headline."
+        },
+        "repo": {
+            "language": "Language",
+            "pushed": "Last push",
+            "visibility": "Visibility",
+            "noPulls": "No open pull requests."
+        },
+        "hn": {
+            "ask": "Ask",
+            "show": "Show",
+            "onHn": "On Hacker News",
+            "replies_one": "{{count}} reply",
+            "replies_other": "{{count}} replies"
+        },
+        "markets": {
+            "day": "in 24 hours",
+            "week": "Last 7 days",
+            "high": "24 h high",
+            "low": "24 h low",
+            "ath": "All-time high",
+            "cap": "Market cap",
+            "volume": "24 h volume",
+            "supply": "In circulation"
+        },
+        "fx": {
+            "amount": "Amount",
+            "from": "From",
+            "swap": "Swap",
+            "history": "{{from}} to {{to}}, last 90 days",
+            "all": "All currencies",
+            "source": "European Central Bank through frankfurter.dev, {{date}}"
+        },
+        "mc": {
+            "playing": "playing",
+            "address": "Address",
+            "port": "Port",
+            "mods": "Mods",
+            "software": "Software",
+            "edition": "Edition",
+            "copy": "Copy address",
+            "players": "Online now"
+        },
+        "dns": {
+            "allowed": "Allowed"
+        },
+        "home": {
+            "light": "Lights",
+            "switch": "Switches",
+            "fan": "Fans",
+            "sensor": "Sensors",
+            "binary_sensor": "Sensors (on / off)",
+            "climate": "Climate",
+            "cover": "Blinds",
+            "lock": "Locks",
+            "media_player": "Players",
+            "person": "People",
+            "automation": "Automations",
+            "script": "Scripts",
+            "scene": "Scenes",
+            "input_boolean": "Helpers",
+            "more": "The first {{n}} of {{all}}: search for the others."
+        },
+        "downloads": {
+            "items_one": "{{count}} download",
+            "items_other": "{{count}} downloads",
+            "up": "upload"
+        },
+        "system": {
+            "load": "Load, {{span}}"
+        },
+        "containers": {
+            "stopped": "Stopped"
+        },
+        "sync": {
+            "folders": "folders in sync"
+        },
+        "server": {
+            "checked": "last checked",
+            "discord": "{{ms}} ms to Discord",
+            "answer": "answers in {{ms}} ms"
+        },
+        "birthdays": {
+            "next": "next birthday"
+        },
+        "cat": {
+            "home": "Send the cat home"
+        },
+        "api": {
+            "raw": "The whole answer"
+        }
     }
 }

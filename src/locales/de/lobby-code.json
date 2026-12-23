@@ -1,6 +1,6 @@
 {
     "submit": {
-        "descriptionLabel": "Description (optional)",
+        "descriptionLabel": "Portion (optional)",
         "post": "Post code",
         "nameLabel": "What’s your name?",
         "sending": "Sending…",
@@ -22,7 +22,7 @@
         "changeName": "Change name"
     },
     "copyButton": {
-        "copy": "Copy",
+        "copy": "Kopieren",
         "copying": "Copying…",
         "copied": "Copied!",
         "retry": "Retry",
@@ -44,7 +44,7 @@
     "lobbyCodeLabel": "Lobby code",
     "loadingPlaceholder": "Wird geladen…",
     "petCatLabel": "Pet the cat",
-    "updatedAtLabel": "Updated",
+    "updatedAtLabel": "Updates",
     "noActiveLobbyPlaceholder": "No active lobby",
     "updatedByLabel": "Updated by",
     "unknownUser": "Unknown user",
