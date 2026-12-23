@@ -58,7 +58,7 @@ export function CultHeader({ heading = false }) {
   )
 }
 
-/** The footer of every /cult page: who runs it, source code, the privacy page. */
+/** The footer of every /cult page: who runs it, source code, privacy, terms and credits. */
 export function CultFooter() {
   return (
     <footer className="cult-footer">
@@ -80,7 +80,10 @@ export function CultFooter() {
         <span className="material-symbols-outlined" aria-hidden="true">
           shield_person
         </span>
-        <Link to="/privacy" state={{ from: 'cult' }}>Privacy</Link>
+        <span>
+          <Link to="/privacy" state={{ from: 'cult' }}>Privacy</Link> · <Link to="/terms" state={{ from: 'cult' }}>Terms</Link> ·{' '}
+          <Link to="/credits" state={{ from: 'cult' }}>Credits</Link>
+        </span>
       </p>
     </footer>
   )

@@ -1,0 +1,190 @@
+/*
+ * Picking a colour: the site's own picker (ColorPanel.jsx, for every colour
+ * field) and the draggable parts it shares with the search bar's colour tool.
+ * The panel looks like the site's menus (select.css, dash-menu.css).
+ */
+.color-drag {
+  position: relative;
+  height: 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  touch-action: none;
+}
+.color-area {
+  height: auto;
+  aspect-ratio: 16 / 10;
+  max-height: 220px;
+  background:
+    linear-gradient(to top, #000, transparent),
+    linear-gradient(to right, #fff, var(--hue));
+  border-radius: 10px;
+  cursor: crosshair;
+}
+.color-hue {
+  background: linear-gradient(90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+}
+.color-knob {
+  position: absolute;
+  top: 50%;
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.3),
+    0 1px 4px rgb(0 0 0 / 0.35);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.color-area .color-knob {
+  background: var(--picked);
+}
+.color-hue .color-knob {
+  background: var(--hue);
+}
+.color-drag:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
+}
+
+.color-panel {
+  position: fixed;
+  inset: auto;
+  box-sizing: border-box;
+  width: 256px;
+  margin: 0;
+  padding: 10px;
+  overflow: visible;
+  border: 1px solid color-mix(in srgb, var(--text-primary) 12%, transparent);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--bg-primary) 92%, var(--bg-secondary));
+  box-shadow: 0 16px 40px rgb(0 0 0 / 0.4);
+  color: var(--text-primary);
+  font-size: 0.87rem;
+}
+.color-panel:popover-open {
+  display: grid;
+  gap: 10px;
+  animation: color-panel-in 0.12s ease-out;
+}
+@keyframes color-panel-in {
+  from {
+    opacity: 0;
+  }
+}
+.color-panel__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.color-panel__row .color-hue {
+  flex: 1;
+  margin-inline: 4px;
+}
+.color-panel button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.color-panel button:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
+}
+/* The colour before (left, a click takes it back) and now. */
+.color-panel__swatch {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(90deg, var(--before) 50%, var(--picked) 0);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text-primary) 28%, transparent);
+}
+.color-panel__drop {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: transparent;
+}
+.color-panel__drop:hover {
+  background: color-mix(in srgb, var(--text-primary) 12%, transparent);
+}
+.color-panel__drop .material-symbols-outlined {
+  font-size: 1.2rem;
+}
+.color-panel__text {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  margin: 0;
+  padding: 0 12px;
+  border: 1px solid color-mix(in srgb, var(--text-primary) 14%, transparent);
+  border-radius: 10px;
+  outline: 0;
+  background: color-mix(in srgb, var(--text-primary) 6%, transparent);
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.color-panel__text:focus {
+  border-color: color-mix(in srgb, var(--text-primary) 45%, transparent);
+}
+.color-panel__text.is-invalid {
+  border-color: #e5484d;
+}
+.color-segment {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+.color-panel .color-segment > button {
+  height: 28px;
+  background: none;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.color-panel__recent {
+  display: grid;
+  grid-template-columns: repeat(8, 22px);
+  justify-content: space-between;
+}
+.color-panel__recent button {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--swatch);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text-primary) 28%, transparent);
+}
+/* Fingers: bigger to hit, and no zooming in on the text field. */
+@media (pointer: coarse) {
+  .color-panel {
+    width: min(300px, calc(100vw - 16px));
+  }
+  .color-drag:not(.color-area) {
+    height: 20px;
+  }
+  .color-knob {
+    width: 24px;
+    height: 24px;
+  }
+  .color-panel__text {
+    height: 42px;
+    font-size: 16px;
+  }
+  .color-panel .color-segment > button {
+    height: 36px;
+  }
+  .color-panel__recent {
+    grid-template-columns: repeat(8, 28px);
+  }
+  .color-panel__recent button {
+    width: 28px;
+    height: 28px;
+  }
+}

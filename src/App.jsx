@@ -57,6 +57,8 @@ const Settings = page(/^\/settings(\/|$)/, () => import('./pages/Settings.jsx'))
 const MasterSearch = page(/^\/search$/, () => import('./pages/MasterSearch.jsx'))
 const CultMembers = page(/^\/cult\/members$/, () => import('./pages/CultMembers.jsx'))
 const CultStats = page(/^\/cult\/stats$/, () => import('./pages/CultStats.jsx'))
+const Terms = page(/^\/terms$/, () => import('./pages/Terms.jsx'))
+const Credits = page(/^\/credits$/, () => import('./pages/Credits.jsx'))
 const Privacy = page(/^\/privacy$/, () => import('./pages/CultPrivacy.jsx'))
 const CultModeration = page(/^\/cult\/moderation$/, () => import('./pages/CultModeration.jsx'))
 const CultNotifications = page(/^\/cult\/notifications$/, () => import('./pages/CultNotifications.jsx'))
@@ -114,6 +116,8 @@ export default function App() {
         <Route path="/cult/members" element={<CultMembers />} />
         <Route path="/cult/stats" element={<CultStats />} />
         <Route path="/privacy" element={<Privacy />} />
+        <Route path="/terms" element={<Terms />} />
+        <Route path="/credits" element={<Credits />} />
         <Route path="/cult/privacy" element={<MovedPrivacy />} />
         <Route path="/cult/moderation" element={<CultModeration />} />
         <Route path="/cult/notifications" element={<CultNotifications />} />

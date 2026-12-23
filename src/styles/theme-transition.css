@@ -27,7 +27,8 @@
    * of the existing :root[data-theme] declarations.
    * Load this stylesheet after the main theme stylesheet.
    */
-  :root:root {
+  :root:root,
+  .look-mini--site {
     --theme-dark-weight: calc(var(--theme-progress) * 100%);
 
     --bg-primary: color-mix(

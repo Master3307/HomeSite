@@ -4,12 +4,15 @@
  *
  *   clock     auto | 12 | 24       how times are written
  *   timeZone  auto | IANA zone     which clock times are shown in
- *   accent    #rrggbb | null       tints the site in your colour (kept moody)
+ *   accent, cultAccent  #rrggbb | null  tint HomeSite / the cult in your colour (kept moody); null: their own look
  *   blockInsights  true: Cloudflare's page analytics send nothing (index.html, early script)
  *   loudSounds false: loud sounds (the calculator's explosion) stay muted; on by default
+ *   sounds    { ui, cat: boolean, volume: 1–5 }: the quiet sounds of buttons and pages, and the lobby cat's (lib/sounds.js)
  *   notify    { moderation | reports: { site, email } } (server/services/moderation.cjs)
  *   chrome    { themeSwitch, languageSwitch, account: full | avatar }: the site's own buttons (Root.jsx, Login.jsx)
  *   winter    { snow: auto (in winter) | on | off, amount | speed | size | opacity: 1–5, settle, christmas }: snowfall (components/Snowfall.jsx) and Christmas decorations (cult/Christmas.jsx)
+ *   catOutfit { skin, hat, bongos } (item ids or null) | null: what the lobby cat wears away from /cult; null: the same as there (cult/OwnOutfit.jsx)
+ *   future    { unlocked, on, seen }: the futuristic look (lib/future.js); its setting only shows once unlocked, `seen`: they have found it
  *   search    { safesearch: strict | moderate | off, language, newTab, suggest, infobox, thumbnails, hiddenTabs }: Master Search (pages/MasterSearch.jsx)
  *
  * The theme (dark / light) and language have their own keys (accountSettings).
@@ -19,13 +22,14 @@
  */
 
 import { levelOf, readDevice } from './device.js'
+import { isVisiting } from './future.js'
 
 const KEY = 'homesite:prefs'
-export const PREF_KEYS = ['clock', 'timeZone', 'accent', 'loudSounds', 'blockInsights', 'notify', 'chrome', 'search', 'winter']
+export const PREF_KEYS = ['clock', 'timeZone', 'accent', 'cultAccent', 'loudSounds', 'sounds', 'blockInsights', 'notify', 'chrome', 'search', 'winter', 'catOutfit', 'future']
 /* Safe search is strict until someone chooses otherwise. */
 export const SEARCH_DEFAULTS = { safesearch: 'strict', language: 'auto', newTab: false, suggest: true, infobox: true, thumbnails: true, hiddenTabs: [] }
 const WINTER_DEFAULTS = { snow: 'auto', amount: 3, speed: 3, size: 3, opacity: 3, settle: true, christmas: true }
-const DEFAULT_PREFS = { clock: 'auto', timeZone: 'auto', accent: null, loudSounds: true, blockInsights: false, notify: {}, chrome: { themeSwitch: true, languageSwitch: true, account: 'full' }, search: SEARCH_DEFAULTS, winter: WINTER_DEFAULTS }
+const DEFAULT_PREFS = { clock: 'auto', timeZone: 'auto', accent: null, loudSounds: true, sounds: { ui: true, cat: true, volume: 3 }, blockInsights: false, notify: {}, chrome: { themeSwitch: true, languageSwitch: true, account: 'full' }, search: SEARCH_DEFAULTS, winter: WINTER_DEFAULTS, catOutfit: null, future: { unlocked: false, on: false, seen: false } }
 /* Master Search tabs that can be hidden ("all" always stays). */
 const SEARCH_TABS = ['images', 'videos', 'news', 'maps', 'music', 'science', 'it', 'files', 'social']
 const cleanSearch = (raw) => {
@@ -47,14 +51,32 @@ const cleanWinter = (raw) => {
   return { snow: ['on', 'off'].includes(value.snow) ? value.snow : 'auto', amount: step(value.amount), speed: step(value.speed), size: step(value.size), opacity: step(value.opacity), settle: value.settle !== false, christmas: value.christmas !== false }
 }
 
+const cleanSounds = (raw) => {
+  const value = raw && typeof raw === 'object' ? raw : {}
+  return { ui: value.ui !== false, cat: value.cat !== false, volume: Number.isInteger(value.volume) && value.volume >= 1 && value.volume <= 5 ? value.volume : 3 }
+}
+
+const cleanOutfit = (raw) => {
+  if (!raw || typeof raw !== 'object') return null
+  const id = (value) => (/^\d{1,9}$/.test(String(value ?? '')) ? String(value) : null)
+  return { skin: id(raw.skin), hat: id(raw.hat), bongos: id(raw.bongos) }
+}
+
+const cleanFuture = (raw) => ({ unlocked: raw?.unlocked === true, on: raw?.unlocked === true && raw.on === true, seen: raw?.seen === true })
+
 /* Old values and broken ones become defaults. */
 function clean(prefs) {
   const chrome = prefs.chrome && typeof prefs.chrome === 'object' ? prefs.chrome : {}
   return {
     ...prefs,
+    // Before the cult had a colour of its own, the one colour counted for both.
+    cultAccent: prefs.cultAccent === undefined ? prefs.accent : prefs.cultAccent,
     chrome: { themeSwitch: chrome.themeSwitch !== false, languageSwitch: chrome.languageSwitch !== false, account: chrome.account === 'avatar' ? 'avatar' : 'full' },
     search: cleanSearch(prefs.search),
     winter: cleanWinter(prefs.winter),
+    sounds: cleanSounds(prefs.sounds),
+    catOutfit: cleanOutfit(prefs.catOutfit),
+    future: cleanFuture(prefs.future),
   }
 }
 
@@ -93,11 +115,17 @@ export function applyPrefs(prefs) {
   root.classList.toggle('motion-reduce', motion === 'reduce' || motion === 'none')
   root.classList.toggle('motion-none', motion === 'none')
   root.classList.remove('motion-full')
+  root.classList.toggle('is-future', prefs.future.on || isVisiting())
 
-  // The colours themselves are in main.css (:root.has-accent), so index.html can set them before the first paint too.
-  const accent = /^#[0-9a-f]{6}$/i.test(String(prefs.accent ?? '')) ? prefs.accent : null
-  root.classList.toggle('has-accent', Boolean(accent))
-  if (accent) root.style.setProperty('--user-tint', accent)
-  else root.style.removeProperty('--user-tint')
+  // The colours themselves are in accent.css, so index.html can set them before the first paint too.
+  for (const [key, name, variable] of [
+    ['accent', 'has-accent', '--user-tint'],
+    ['cultAccent', 'has-cult-accent', '--cult-tint'],
+  ]) {
+    const accent = /^#[0-9a-f]{6}$/i.test(String(prefs[key] ?? '')) ? prefs[key] : null
+    root.classList.toggle(name, Boolean(accent))
+    if (accent) root.style.setProperty(variable, accent)
+    else root.style.removeProperty(variable)
+  }
   document.getElementById('user-accent')?.remove()
 }

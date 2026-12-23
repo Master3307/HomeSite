@@ -8,7 +8,7 @@
   --m-card: color-mix(in srgb, var(--bg-secondary) 70%, transparent);
   --m-danger: #e5484d;
   box-sizing: border-box;
-  width: min(1180px, 100% - 32px);
+  width: min(1120px, 100% - 32px);
   min-height: 70vh;
   margin: 0 auto;
   padding: 104px 0 64px;
@@ -31,31 +31,47 @@ body.settings-from-dash[style*="--dash-accent"] .settings-main {
   --accent: var(--dash-accent);
 }
 
-.settings-page__top {
-  display: grid;
-  gap: 4px;
-  margin-bottom: 22px;
-}
-.settings-page__top h1 {
-  margin: 6px 0 0;
-  font-size: clamp(1.7rem, 4vw, 2.2rem);
-}
 .settings-back {
   justify-self: start;
-  margin-bottom: 4px;
+  margin-bottom: 14px;
   padding: 0;
   border: 0;
   background: none;
   font: inherit;
   cursor: pointer;
 }
+
+/* The index on the left (above on phones), the chosen part next to it. */
+.settings-page {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(24px, 4vw, 56px);
+}
+.settings-side {
+  position: sticky;
+  top: 88px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.settings-side h1 {
+  margin: 0;
+  font-size: 1.9rem;
+  letter-spacing: -0.02em;
+}
+.settings-side__saved {
+  margin: 0;
+  padding: 0 12px;
+  color: var(--m-muted);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
 .settings-search {
   display: flex;
   align-items: center;
   gap: 10px;
-  max-width: 520px;
-  margin-top: 12px;
-  padding: 0 14px;
+  padding: 0 12px;
   border-radius: 12px;
   background: var(--m-card);
   box-shadow: inset 0 0 0 1px var(--m-line);
@@ -79,71 +95,254 @@ body.settings-from-dash[style*="--dash-accent"] .settings-main {
   outline: none;
 }
 
-.settings-page__layout {
-  display: grid;
-  grid-template-columns: 232px minmax(0, 1fr);
-  align-items: start;
-  gap: 28px;
-}
 .settings-tabs {
-  position: sticky;
-  top: 88px;
   display: grid;
   gap: 2px;
 }
 .settings-tabs button {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: flex-start;
   gap: 12px;
   width: 100%;
-  padding: 10px 12px;
+  min-height: 42px;
+  padding: 8px 12px;
   border: 0;
-  border-radius: 12px;
+  border-radius: 11px;
   background: transparent;
-  color: inherit;
+  color: color-mix(in srgb, var(--text-primary) calc(74% + var(--quiet-lift, 0%)), transparent);
   font: inherit;
+  font-size: 0.95rem;
   text-align: left;
   cursor: pointer;
-  transition: background-color 0.12s ease;
+  transition:
+    background-color 0.12s ease,
+    color 0.12s ease;
 }
 .settings-tabs button:hover {
   background: var(--m-raised);
+  color: var(--text-primary);
 }
 .settings-tabs button.is-active {
-  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
 }
 .settings-tabs .material-symbols-outlined {
-  margin-top: 1px;
-  color: var(--m-muted);
-}
-.settings-tabs button.is-active .material-symbols-outlined {
-  color: color-mix(in srgb, var(--accent) calc(55% - 1.8 * var(--quiet-lift, 0%)), var(--text-primary));
-}
-.settings-tabs button > span:last-child {
-  display: grid;
-  gap: 1px;
-  min-width: 0;
-}
-.settings-tabs strong {
-  font-size: 0.95rem;
-}
-.settings-tabs small {
-  color: var(--m-muted);
-  font-size: 0.76rem;
-  line-height: 1.35;
+  font-size: 21px;
 }
 
 .settings-panels {
   display: grid;
-  gap: 28px;
+  gap: 40px;
   min-width: 0;
+  max-width: 830px;
 }
-.settings-panel__title {
-  margin: 0 0 10px;
-  font-size: 0.88rem;
+.settings-main--wide .settings-panels:has(.dash-embedded) {
+  max-width: none;
+}
+.settings-panel__head {
+  margin-bottom: 22px;
+}
+.settings-panel__head h2 {
+  margin: 0;
+  font-size: 1.55rem;
+  letter-spacing: -0.015em;
+}
+.settings-panel__head p {
+  margin: 3px 0 0;
   color: var(--m-muted);
 }
+.settings-grid {
+  display: grid;
+  gap: 30px;
+}
+
+/* A group: its name, then one panel with a row for every setting. */
+.settings-card > header {
+  margin: 0 2px 9px;
+}
+.settings-card h3 {
+  margin: 0;
+  font-size: 1.02rem;
+}
+.settings-card > header p {
+  max-width: 68ch;
+  margin: 2px 0 0;
+  color: var(--m-muted);
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+.settings-card__body {
+  border: 1px solid var(--m-line);
+  border-radius: 16px;
+  background: var(--m-card);
+}
+.settings-card__body > * {
+  padding: 14px 18px;
+}
+.settings-card__body > * + * {
+  border-top: 1px solid var(--m-line);
+}
+.settings-card--danger .settings-card__body {
+  border-color: color-mix(in srgb, #e5484d 45%, transparent);
+}
+.settings-card__body > .members-button {
+  margin: 14px 18px;
+  padding: 9px 16px;
+}
+/* The switch at the end of its row, like every other control. */
+.settings-card__body > .members-switch {
+  flex-direction: row-reverse;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.settings-card__body > .members-switch strong {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.settings-card__body > .members-switch small {
+  max-width: 62ch;
+}
+.settings-hint {
+  margin: 0;
+}
+.settings-block {
+  display: grid;
+  gap: 12px;
+}
+
+/* Colours: a part of the site as it looks now, next to what it can look like. */
+.colour-choice {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  gap: 12px 20px;
+}
+.colour-choice > .look-mini {
+  grid-row: 1 / 3;
+}
+.colour-choice > .settings-swatches {
+  align-self: start;
+}
+.colour-choice > p {
+  align-self: end;
+  display: grid;
+  gap: 2px;
+  margin: 0;
+}
+.colour-choice strong {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.colour-choice small {
+  color: var(--m-muted);
+  font-size: 0.82rem;
+}
+.look-mini {
+  display: grid;
+  align-content: start;
+  gap: 7px;
+  height: 112px;
+  padding: 9px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: linear-gradient(to bottom, var(--bg-secondary), var(--bg-primary) 80%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text-primary) 16%, transparent);
+}
+.look-mini :is(i, b) {
+  display: block;
+  height: 5px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--text-primary) 62%, transparent);
+}
+.look-mini__bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+.look-mini__bar img {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+}
+.look-mini__bar i {
+  width: 42px;
+  height: 7px;
+}
+.look-mini__card {
+  display: grid;
+  gap: 6px;
+  padding: 8px 9px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--text-primary) 9%, transparent);
+}
+.look-mini__card i:nth-of-type(2) {
+  width: 62%;
+  opacity: 0.6;
+}
+.look-mini__card b {
+  width: 38px;
+  height: 11px;
+  border-radius: 4px;
+  background: var(--accent);
+}
+
+.settings-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+/*
+ * "Automatic" isn't a colour: the part's own ones drift through it (moved as
+ * a whole, twice as wide, so the browser never repaints it).
+ */
+.settings-auto {
+  --own: #63369e, #3d29d4, #8a4bd0, #63369e;
+  position: relative;
+  isolation: isolate;
+  height: 28px;
+  min-height: 0;
+  padding: 0 13px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.settings-auto--cult {
+  --own: #8f0c0c, #b60b0b, #1f4a70, #8f0c0c;
+}
+.settings-auto::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: -1;
+  width: 400%;
+  background: linear-gradient(90deg, var(--own)) 0 0 / 50% 100%;
+  animation: settings-drift 9s linear infinite;
+}
+@keyframes settings-drift {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.settings-auto.is-active {
+  box-shadow:
+    0 0 0 2px var(--bg-secondary),
+    0 0 0 4px var(--text-primary);
+}
+.settings-auto:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 5px;
+}
+
 .settings-panel:has(.settings-grid:empty),
 .settings-panel:not(:has([data-settings-card]:not([hidden]))) {
   display: none;
@@ -155,11 +354,11 @@ body.settings-from-dash[style*="--dash-accent"] .settings-main {
 .settings-page[data-search-empty='true'] .settings-empty {
   display: block;
 }
-.settings-main .settings-grid {
-  grid-template-columns: 1fr;
-}
 .settings-card--wide {
   padding: 18px 20px;
+  border: 1px solid var(--m-line);
+  border-radius: 16px;
+  background: var(--m-card);
 }
 .settings-dash-head {
   display: flex;
@@ -171,9 +370,6 @@ body.settings-from-dash[style*="--dash-accent"] .settings-main {
 }
 .settings-dash-head p {
   max-width: 52ch;
-  margin: 0;
-}
-.settings-tab-intro {
   margin: 0;
 }
 .settings-about {
@@ -218,36 +414,69 @@ body.settings-from-dash[style*="--dash-accent"] .settings-main {
 }
 
 @media (max-width: 860px) {
-  .settings-page__layout {
-    grid-template-columns: 1fr;
-    gap: 16px;
+  .settings-page {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  /* Its parts stand in the page themselves, so the tabs can stay in view while scrolling. */
+  .settings-side {
+    display: contents;
+  }
+  .settings-side__saved {
+    order: 1;
+    padding: 0 2px;
   }
   .settings-tabs {
     position: sticky;
     top: 64px;
-    z-index: 5;
+    /* Over the rows' own pickers. */
+    z-index: 30;
     display: flex;
-    gap: 6px;
+    gap: 4px;
     padding: 5px;
-    border-radius: 18px;
+    border-radius: 15px;
     overflow-x: auto;
-    background: var(--bg-secondary);
+    background: color-mix(in srgb, var(--text-primary) 8%, var(--bg-secondary));
     box-shadow: 0 6px 18px rgb(0 0 0 / 0.18);
     scrollbar-width: none;
   }
   .settings-tabs button {
     flex: none;
-    align-items: center;
+    gap: 7px;
     width: auto;
-    padding: 8px 12px;
-    border-radius: 999px;
+    min-height: 40px;
+    padding: 6px 12px;
   }
-  .settings-tabs small {
-    display: none;
+  .settings-row > :is(.members-segment, .settings-range) {
+    flex: 1 1 100%;
   }
-  .settings-tabs .material-symbols-outlined {
-    margin: 0;
-    font-size: 1.15rem;
+  .settings-row > .members-segment > button {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+}
+@media (max-width: 560px) {
+  .settings-card__body > * {
+    padding: 13px 14px;
+  }
+  .colour-choice {
+    grid-template-columns: 104px minmax(0, 1fr);
+    gap: 14px;
+  }
+  .colour-choice > .look-mini {
+    grid-row: 1;
+    height: 76px;
+  }
+  .colour-choice > p {
+    align-self: center;
+  }
+  .colour-choice > .settings-swatches {
+    grid-column: 1 / -1;
+    gap: 9px 8px;
+  }
+  .settings-row > .members-segment > button {
+    padding: 6px 5px;
+    font-size: 0.82rem;
   }
 }
 /* The settings search hides cards and rows with `hidden`: it wins over their own display. */
@@ -366,4 +595,23 @@ body.settings-from-dash[style*="--dash-accent"] .settings-main {
   justify-content: flex-end;
   gap: 8px;
   width: 100%;
+}
+
+/* Next to the title of a setting that was just unlocked. */
+.settings-unlocked {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: 10px;
+  padding: 3px 9px 3px 7px;
+  border-radius: 99px;
+  background: var(--text-primary);
+  color: var(--bg-primary);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+  vertical-align: 2px;
+}
+.settings-unlocked .material-symbols-outlined {
+  font-size: 15px;
 }

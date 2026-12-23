@@ -68,11 +68,11 @@
   font-size: 19px;
 }
 .members-button--quiet {
-  background: var(--m-raised-2, color-mix(in srgb, var(--text-primary) 10%, transparent));
+  background: color-mix(in srgb, var(--text-primary) 17%, transparent);
   color: var(--text-primary);
 }
 .members-button--quiet:hover {
-  background: color-mix(in srgb, var(--text-primary) 16%, transparent);
+  background: color-mix(in srgb, var(--text-primary) 27%, transparent);
 }
 .members-button--danger {
   background: color-mix(in srgb, #e5484d 85%, black);
@@ -834,83 +834,35 @@
   white-space: nowrap;
 }
 
-/* ---------- settings ---------- */
+/* ---------- settings (cards and colours: settings-page.css) ---------- */
 
-.settings-grid {
-  display: grid;
-  gap: 16px;
-}
-.settings-card {
-  border: 1px solid var(--m-line);
-  border-radius: 18px;
-  background: var(--m-card);
-}
-.settings-card > header {
-  display: flex;
-  gap: 14px;
-  padding: 18px 20px 4px;
-}
-.settings-card > header > .material-symbols-outlined {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--accent) 20%, transparent);
-  color: color-mix(in srgb, var(--accent) 50%, var(--text-primary));
-}
-.settings-card h2 {
-  margin: 0;
-  font-size: 1.05rem;
-}
-.settings-card > header p {
-  margin: 2px 0 0;
-  color: var(--m-muted);
-  font-size: 0.86rem;
-}
-.settings-card__body {
-  display: grid;
-  gap: 16px;
-  padding: 14px 20px 20px 72px;
-}
-.settings-card--danger {
-  border-color: color-mix(in srgb, #e5484d 40%, transparent);
-}
-.settings-card--danger > header > .material-symbols-outlined {
-  background: color-mix(in srgb, #e5484d 18%, transparent);
-  color: #ff8a8f;
-}
 .settings-row {
-  display: grid;
-  grid-template-columns: 170px minmax(0, 1fr);
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px 16px;
+  justify-content: space-between;
+  gap: 10px 24px;
+}
+.settings-row__label {
+  flex: 1 1 200px;
+  min-width: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.settings-row__label small {
+  display: block;
+  max-width: 52ch;
+  margin-top: 2px;
+  color: var(--m-muted);
+  font-size: 0.82rem;
+  font-weight: 400;
+  line-height: 1.45;
+}
+.settings-row > .settings-range {
+  flex: 0 1 260px;
 }
 .settings-row > .members-input {
   max-width: 340px;
-}
-.settings-row__label {
-  font-size: 0.9rem;
-  font-weight: 600;
-}
-.settings-swatches {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-@media (max-width: 480px) {
-  /* All of them in one row. */
-  .settings-swatches {
-    gap: 4px;
-  }
-}
-/* The site's own colour (what "no colour picked" looks like). */
-.settings-swatch--default {
-  --swatch: var(--accent-default, #b60b0b);
-}
-.settings-hint {
-  margin: -4px 0 0;
 }
 .settings-links,
 .settings-inline {
@@ -957,6 +909,9 @@
 
 /* ---------- privacy ---------- */
 
+.settings-main:has(.privacy) {
+  max-width: 54rem;
+}
 .privacy {
   display: grid;
   gap: 16px;
@@ -1034,6 +989,9 @@
   padding: 0;
   list-style: none;
 }
+.privacy-list:last-child {
+  margin-bottom: 0;
+}
 .privacy-list li {
   position: relative;
   padding-left: 22px;
@@ -1046,7 +1004,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--accent);
+  background: color-mix(in srgb, var(--accent) 50%, var(--text-primary));
   content: "";
 }
 .privacy-note {
@@ -1057,6 +1015,58 @@
   margin: 8px 0 0;
   color: var(--m-muted);
   text-align: center;
+}
+.privacy-updated p {
+  margin: 0 0 6px;
+}
+.privacy-updated nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 18px;
+}
+
+/* /credits: who on the left, what for on the right */
+.credits-list strong {
+  font-weight: inherit;
+}
+.credits-list .brand-icon {
+  margin-right: 10px;
+  color: var(--text-primary);
+  vertical-align: -5px;
+}
+.credits-list + p {
+  margin-top: 8px;
+}
+.credits-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.credits-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 13rem) minmax(0, 1fr) auto;
+  gap: 2px 18px;
+  align-items: baseline;
+  padding: 9px 0;
+}
+.credits-list li + li {
+  border-top: 1px solid var(--m-line);
+}
+.credits-list small {
+  color: var(--m-muted);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+@media (max-width: 640px) {
+  .credits-list li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .credits-list li > span:not(:only-child) {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
 }
 
 /* ---------- /cult: taps counter ---------- */
@@ -1108,12 +1118,6 @@
   .member-hero__actions {
     grid-column: 1 / -1;
     padding-top: 6px;
-  }
-  .settings-card__body {
-    padding: 12px 16px 18px;
-  }
-  .settings-row {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
 

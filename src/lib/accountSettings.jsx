@@ -401,6 +401,8 @@ import {
           // The account's other settings win over this browser's.
           const remotePrefs = {}
           for (const key of PREF_KEYS) if (key in remoteSettings) remotePrefs[key] = remoteSettings[key]
+          // Saved before the cult had a colour of its own: the one colour counted for both.
+          if ('accent' in remotePrefs && !('cultAccent' in remotePrefs)) remotePrefs.cultAccent = remotePrefs.accent
           if (Object.keys(remotePrefs).length) {
             const merged = { ...readPrefs(), ...remotePrefs }
             writePrefs(merged)

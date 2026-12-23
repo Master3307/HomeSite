@@ -1,27 +1,33 @@
-import { Suspense, lazy, useEffect, useId, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
+import { flushSync } from 'react-dom'
 import { Trans, useTranslation } from 'react-i18next'
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router'
 
 import LanguageSwitch from '../components/LanguageSwitch.jsx'
 import TimeZonePicker from '../components/TimeZonePicker.jsx'
-import OriginShell from '../components/OriginShell.jsx'
+import OriginShell, { usePageOrigin } from '../components/OriginShell.jsx'
 import AvatarEditor from '../components/AvatarEditor.jsx'
 import SecuritySettings from '../components/cult/SecuritySettings.jsx'
 import PushSettings from '../components/cult/PushSettings.jsx'
 import VisibilityChoice from '../components/cult/VisibilityChoice.jsx'
 import { DashCustomize, DashSearchSettings } from '../components/dash/DashSettings.jsx'
 import { useAccountSettings } from '../lib/accountSettings.jsx'
+import { isCalm } from '../lib/catMoves.js'
+import { arrive, isVisiting, onVisit, slam, visitFuture } from '../lib/future.js'
 import { forgetAccountDash, useDashSettings, updateDashSettings } from '../lib/dashSettings.js'
 import { deleteAccount, forgetThisBrowser, GOODBYE_KEY, loadProfile, profilePath, updateProfile } from '../lib/members.js'
 import { loadStaff } from '../lib/moderation.js'
 import { timeOptions } from '../lib/prefs.js'
-import { siteConfig, discordInviteUrl } from '../lib/siteConfig.js'
+import { siteConfig, discordInviteUrl, isOwner } from '../lib/siteConfig.js'
+import { getFaviconSrc } from '../lib/seasonalAssets'
 import { accountFetch } from '../lib/account.js'
+import { purr, uiSound } from '../lib/sounds.js'
 
 /*
- * /settings[/<tab>]: everything someone can change, in tabs (general,
+ * /settings[/<tab>]: everything someone can change, in tabs (look, general,
  * account, notifications, dash, search, about), with a search over all of
  * them. Synced with the account, kept in this browser when logged out.
+ * Every setting is one row: its name and what it does, then the control.
  *
  * It wears the look of where it was opened from (components/OriginShell.jsx);
  * /cult/settings and its old #hash links lead here.
@@ -30,6 +36,7 @@ import { accountFetch } from '../lib/account.js'
 const Dash = lazy(() => import('./Dash.jsx'))
 
 const TABS = [
+  { id: 'look', icon: 'palette' },
   { id: 'general', icon: 'tune' },
   { id: 'account', icon: 'account_circle' },
   { id: 'notifications', icon: 'notifications' },
@@ -37,54 +44,156 @@ const TABS = [
   { id: 'search', icon: 'travel_explore' },
   { id: 'about', icon: 'info' },
 ]
-// The site's own colour comes first ("Default"); these are the others.
-const ACCENTS = ['#c2410c', '#a16207', '#4d7c0f', '#0f766e', '#1d4ed8', '#6d28d9', '#be185d', '#57534e']
-function Section({ icon, title, text, children, danger = false, id }) {
+const FIRST_TAB = 'look'
+const ACCENTS = ['#b91c1c', '#c2410c', '#a16207', '#4d7c0f', '#0f766e', '#1d4ed8', '#6d28d9', '#be185d', '#57534e']
+
+/* The futuristic look (lib/future.js), unlocked in the terminal on /card; with a badge the first time it's found. */
+function FutureChoice() {
+  const { t } = useTranslation('settings')
+  const { prefs, setPrefs } = useAccountSettings()
+  const { future } = prefs
+  const visiting = useSyncExternalStore(onVisit, isVisiting)
+  const [found] = useState(!future.seen)
+  const [thrown, setThrown] = useState(null) // where the switch falls while the look itself still waits for it
+  useEffect(() => {
+    if (!future.seen) setPrefs({ future: { ...future, seen: true } })
+  }, [future, setPrefs])
+  return (
+    <Section
+      title={
+        <>
+          {t('future.title')}
+          {found && (
+            <span className="settings-unlocked">
+              <span className="material-symbols-outlined" aria-hidden="true">
+                lock_open
+              </span>
+              {t('future.unlocked')}
+            </span>
+          )}
+        </>
+      }
+      text={t('future.text')}
+    >
+      <Switch
+        heavy
+        checked={thrown ?? future.on}
+        onChange={async (on, control) => {
+          if (thrown !== null) return
+          setThrown(on)
+          if (!isCalm()) await slam(control)
+          await arrive(control, isCalm(), on, () =>
+            flushSync(() => {
+              if (!on) visitFuture(false)
+              setPrefs({ future: { ...future, on } })
+            }),
+          )
+          setThrown(null)
+        }}
+        title={t('future.keep')}
+        text={visiting && !future.on ? t('future.visit') : null}
+      />
+    </Section>
+  )
+}
+
+function Section({ title, text, children, danger = false, id }) {
   return (
     <section id={id} className={`settings-card${danger ? ' settings-card--danger' : ''}`} data-settings-card>
       <header>
-        <span className="material-symbols-outlined" aria-hidden="true">
-          {icon}
-        </span>
-        <div>
-          <h2>{title}</h2>
-          {text && <p>{text}</p>}
-        </div>
+        <h3>{title}</h3>
+        {text && <p>{text}</p>}
       </header>
       <div className="settings-card__body">{children}</div>
     </section>
   )
 }
 
-function Segment({ label, value, options, onChange }) {
+function Row({ label, text, children, as: Tag = 'div' }) {
   return (
-    <div className="settings-row">
-      <span className="settings-row__label">{label}</span>
+    <Tag className="settings-row">
+      <span className="settings-row__label">
+        {label}
+        {text && <small>{text}</small>}
+      </span>
+      {children}
+    </Tag>
+  )
+}
+
+function Segment({ label, text, value, options, onChange }) {
+  return (
+    <Row label={label} text={text}>
       <div className="members-segment" role="radiogroup" aria-label={label}>
-        {options.map(([id, text, icon]) => (
+        {options.map(([id, name, icon]) => (
           <button key={id} type="button" role="radio" aria-checked={value === id} className={value === id ? 'is-active' : ''} onClick={() => onChange(id)}>
             {icon && (
               <span className="material-symbols-outlined" aria-hidden="true">
                 {icon}
               </span>
             )}
-            {text}
+            {name}
           </button>
         ))}
       </div>
-    </div>
+    </Row>
   )
 }
 
-function Switch({ checked, onChange, title, text }) {
+function Switch({ checked, onChange, title, text, heavy = false }) {
   return (
-    <label className="members-switch">
-      <input type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} />
+    <label className={`members-switch${heavy ? ' members-switch--heavy' : ''}`}>
+      <input type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked, event.target)} />
       <span>
         <strong>{title}</strong>
         {text && <small>{text}</small>}
       </span>
     </label>
+  )
+}
+
+/*
+ * The colour of one part of the site: a small picture of it as it looks now
+ * (the same colour rules as the pages, .look-mini), "Automatic" (its own
+ * look, which changes with the season) and the colours to choose from.
+ */
+function ColourChoice({ part, value, onChange }) {
+  const { t } = useTranslation('settings')
+  const name = t(`colours.${part}`)
+  const own = value && !ACCENTS.includes(value)
+  return (
+    <div className="colour-choice">
+      <div className={`look-mini look-mini--${part}`} aria-hidden="true">
+        <span className="look-mini__bar">
+          <img src={part === 'cult' ? getFaviconSrc() : '/img/HomeSiteIcon.svg'} alt="" width="22" height="22" />
+          <i />
+        </span>
+        <span className="look-mini__card">
+          <i />
+          <i />
+          <b />
+        </span>
+        <span className="look-mini__card">
+          <i />
+          <i />
+        </span>
+      </div>
+      <p>
+        <strong>{name}</strong>
+        <small>{t(`colours.${part}Text`)}</small>
+      </p>
+      <div className="settings-swatches" role="radiogroup" aria-label={name}>
+          <button type="button" role="radio" aria-checked={!value} className={`settings-auto settings-auto--${part}${value ? '' : ' is-active'}`} onClick={() => onChange(null)} title={t('colours.autoText')}>
+            <span>{t('colours.auto')}</span>
+          </button>
+          {ACCENTS.map((color) => (
+            <button key={color} type="button" role="radio" aria-checked={value === color} className={`settings-swatch${value === color ? ' is-active' : ''}`} style={{ '--swatch': color }} onClick={() => onChange(color)} aria-label={color} />
+          ))}
+          <label className={`settings-swatch settings-swatch--any${own ? ' is-active' : ''}`} title={t('look.anyColour')} style={own ? { '--swatch': value } : undefined}>
+            <input type="color" value={value ?? (part === 'cult' ? '#b60b0b' : '#63369e')} onChange={(event) => onChange(event.target.value)} aria-label={`${name}: ${t('look.anyColour')}`} />
+          </label>
+        </div>
+    </div>
   )
 }
 
@@ -158,21 +267,18 @@ function Confirmed({ openLabel, title, points, finalText, word = 'DELETE', confi
 
 /* ---------- tabs ---------- */
 
-function GeneralTab({ loggedIn }) {
+function LookTab({ loggedIn }) {
   const { t } = useTranslation('settings')
   const { themeChoice, setTheme, prefs, setPrefs, motion, motionLevel, setMotion } = useAccountSettings()
   const dash = useDashSettings()
   const [css, setCss] = useState(dash.customCss ?? '')
-  const [now] = useState(() => new Date())
-  const [insightsChanged, setInsightsChanged] = useState(false)
-  const example = now.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit', ...timeOptions(prefs) })
-  const chrome = prefs.chrome ?? { themeSwitch: true, languageSwitch: true, account: 'full' }
   const { winter } = prefs
   const setWinter = (patch) => setPrefs({ winter: { ...winter, ...patch } })
-  const setChrome = (patch) => setPrefs({ chrome: { ...chrome, ...patch } })
+  // Always both, so the other one is never taken from this one (lib/prefs.js).
+  const setColour = (patch) => setPrefs({ accent: prefs.accent, cultAccent: prefs.cultAccent, ...patch })
   return (
     <>
-      <Section icon="palette" title={t('look.title')} text={t('look.text')}>
+      <Section title={t('colours.title')} text={t('colours.text')}>
         <Segment
           label={t('look.theme')}
           value={themeChoice}
@@ -183,58 +289,98 @@ function GeneralTab({ loggedIn }) {
             ['system', t('look.system'), 'contrast'],
           ]}
         />
-        <div className="settings-row">
-          <span className="settings-row__label">{t('look.colour')}</span>
-          <div className="settings-swatches" role="radiogroup" aria-label={t('look.colour')}>
-            <button type="button" role="radio" aria-checked={!prefs.accent} className={`settings-swatch settings-swatch--default${!prefs.accent ? ' is-active' : ''}`} onClick={() => setPrefs({ accent: null })} title={t('look.defaultColour')} aria-label={t('look.defaultColour')} />
-            {ACCENTS.map((color) => (
-              <button key={color} type="button" role="radio" aria-checked={prefs.accent === color} className={`settings-swatch${prefs.accent === color ? ' is-active' : ''}`} style={{ '--swatch': color }} onClick={() => setPrefs({ accent: color })} aria-label={color} />
-            ))}
-            <label className={`settings-swatch settings-swatch--any${prefs.accent && !ACCENTS.includes(prefs.accent) ? ' is-active' : ''}`} title={t('look.anyColour')} style={prefs.accent && !ACCENTS.includes(prefs.accent) ? { '--swatch': prefs.accent } : undefined}>
-              <input type="color" value={prefs.accent ?? '#b60b0b'} onChange={(event) => setPrefs({ accent: event.target.value })} aria-label={t('look.anyColour')} />
-            </label>
-          </div>
-        </div>
+        <ColourChoice part="site" value={prefs.accent} onChange={(accent) => setColour({ accent })} />
+        <ColourChoice part="cult" value={prefs.cultAccent} onChange={(cultAccent) => setColour({ cultAccent })} />
+      </Section>
+
+      {prefs.future.unlocked && <FutureChoice />}
+
+      <Section title={t('look.motion')} text={t('look.motionDevice')}>
         <Segment
-          label={t('look.motion')}
+          label={t('look.motionLevel')}
+          text={motion === 'auto' ? t(motionLevel === 'light' ? 'look.motionAutoLight' : 'look.motionAutoFull') : t(`look.motionHint.${motion}`)}
           value={motion}
           onChange={setMotion}
           options={[
-            ['auto', t('look.motionAuto'), 'monitoring'],
-            ['full', t('look.motionAll'), 'animation'],
-            ['light', t('look.motionLighter'), 'speed'],
-            ['reduce', t('look.motionFewer'), 'motion_mode'],
-            ['none', t('look.motionNone'), 'block'],
+            ['auto', t('look.motionAuto')],
+            ['full', t('look.motionAll')],
+            ['light', t('look.motionLighter')],
+            ['reduce', t('look.motionFewer')],
+            ['none', t('look.motionNone')],
           ]}
         />
-        <p className="members-hint settings-hint">{motion === 'auto' ? t(motionLevel === 'light' ? 'look.motionAutoLight' : 'look.motionAutoFull') : t(`look.motionHint.${motion}`)} {t('look.motionDevice')}</p>
-        <Switch checked={prefs.loudSounds !== false} onChange={(loudSounds) => setPrefs({ loudSounds })} title={t('look.loudSounds')} text={t('look.loudSoundsText')} />
       </Section>
 
-      <Section icon="weather_snowy" title={t('winter.title')} text={t('winter.text')}>
+      <Section title={t('winter.title')} text={t('winter.text')}>
         <Segment
           label={t('winter.snow')}
+          text={['reduce', 'none'].includes(motion) && winter.snow !== 'off' ? t('winter.calm') : null}
           value={winter.snow}
           onChange={(snow) => setWinter({ snow })}
           options={[
-            ['auto', t('winter.snowAuto'), 'calendar_month'],
-            ['on', t('winter.snowOn'), 'weather_snowy'],
-            ['off', t('winter.snowOff'), 'block'],
+            ['auto', t('winter.snowAuto')],
+            ['on', t('winter.snowOn')],
+            ['off', t('winter.snowOff')],
           ]}
         />
         {winter.snow !== 'off' &&
           ['amount', 'speed', 'size', 'opacity'].map((key) => (
-            <label key={key} className="settings-row">
-              <span className="settings-row__label">{t(`winter.${key}`)}</span>
+            <Row key={key} as="label" label={t(`winter.${key}`)}>
               <input className="settings-range" type="range" min="1" max="5" step="1" value={winter[key]} onChange={(event) => setWinter({ [key]: Number(event.target.value) })} />
-            </label>
+            </Row>
           ))}
-        {['reduce', 'none'].includes(motion) && winter.snow !== 'off' && <p className="members-hint settings-hint">{t('winter.calm')}</p>}
         {winter.snow !== 'off' && <Switch checked={winter.settle} onChange={(settle) => setWinter({ settle })} title={t('winter.settle')} text={t('winter.settleText')} />}
         <Switch checked={winter.christmas} onChange={(christmas) => setWinter({ christmas })} title={t('winter.christmas')} text={t('winter.christmasText')} />
       </Section>
 
-      <Section icon="widgets" title={t('chrome.title')} text={t('chrome.text')}>
+      <Section title={t('css.title')} text={t('css.text')}>
+        <Switch checked={dash.customCssEnabled !== false} onChange={(value) => (loggedIn ? setPrefs({ customCssEnabled: value }) : updateDashSettings({ customCssEnabled: value }, { quiet: true }))} title={t('css.use')} />
+        <div className="settings-block">
+          <textarea className="members-input settings-css" rows={8} spellCheck={false} value={css} maxLength={20000} onChange={(event) => setCss(event.target.value)} placeholder={'body {\n  /* … */\n}'} aria-label={t('css.title')} />
+          <div className="settings-inline">
+            <button type="button" className="members-button" disabled={css === (dash.customCss ?? '')} onClick={() => (loggedIn ? setPrefs({ customCss: css }) : updateDashSettings({ customCss: css }, { quiet: true }))}>
+              {t('css.apply')}
+            </button>
+            <span className="members-hint">{t('css.count', { count: css.length.toLocaleString(), max: '20,000' })}</span>
+          </div>
+        </div>
+      </Section>
+    </>
+  )
+}
+
+function GeneralTab({ loggedIn }) {
+  const { t, i18n } = useTranslation('settings')
+  const { prefs, setPrefs } = useAccountSettings()
+  const [now] = useState(() => new Date())
+  const [insightsChanged, setInsightsChanged] = useState(false)
+  const example = now.toLocaleTimeString(i18n.language, { hour: 'numeric', minute: '2-digit', ...timeOptions(prefs) })
+  const { sounds } = prefs
+  const setSounds = (patch) => setPrefs({ sounds: { ...sounds, ...patch } })
+  const chrome = prefs.chrome ?? { themeSwitch: true, languageSwitch: true, account: 'full' }
+  const setChrome = (patch) => setPrefs({ chrome: { ...chrome, ...patch } })
+  return (
+    <>
+      <Section title={t('time.title')}>
+        <Row label={t('time.language')}>
+          <LanguageSwitch inline />
+        </Row>
+        <Segment
+          label={t('time.clock', { time: example })}
+          value={prefs.clock}
+          onChange={(clock) => setPrefs({ clock })}
+          options={[
+            ['auto', t('time.clockAuto')],
+            ['12', t('time.clock12')],
+            ['24', t('time.clock24')],
+          ]}
+        />
+        <Row label={t('time.zone')}>
+          <TimeZonePicker value={prefs.timeZone ?? 'auto'} onChange={(timeZone) => setPrefs({ timeZone })} />
+        </Row>
+      </Section>
+
+      <Section title={t('chrome.title')} text={`${t('chrome.text')} ${t('chrome.hint')}`}>
         <Switch checked={chrome.themeSwitch} onChange={(themeSwitch) => setChrome({ themeSwitch })} title={t('chrome.themeSwitch')} text={t('chrome.themeSwitchText')} />
         <Switch checked={chrome.languageSwitch} onChange={(languageSwitch) => setChrome({ languageSwitch })} title={t('chrome.languageSwitch')} text={t('chrome.languageSwitchText')} />
         {loggedIn && (
@@ -248,66 +394,71 @@ function GeneralTab({ loggedIn }) {
             ]}
           />
         )}
-        <p className="members-hint settings-hint">{t('chrome.hint')}</p>
       </Section>
 
-      <Section icon="translate" title={t('time.title')}>
-        <div className="settings-row">
-          <span className="settings-row__label">{t('time.language')}</span>
-          <LanguageSwitch inline />
-        </div>
-        <Segment
-          label={t('time.clock', { time: example })}
-          value={prefs.clock}
-          onChange={(clock) => setPrefs({ clock })}
-          options={[
-            ['auto', t('time.clockAuto')],
-            ['12', t('time.clock12')],
-            ['24', t('time.clock24')],
-          ]}
+      <Section title={t('look.sound')}>
+        <Switch
+          checked={sounds.ui}
+          onChange={(ui) => {
+            setSounds({ ui })
+            // Once it's saved (they read the setting themselves).
+            if (ui) setTimeout(() => uiSound())
+          }}
+          title={t('look.uiSounds')}
+          text={t('look.uiSoundsText')}
         />
-        <div className="settings-row">
-          <span className="settings-row__label">{t('time.zone')}</span>
-          <TimeZonePicker value={prefs.timeZone ?? 'auto'} onChange={(timeZone) => setPrefs({ timeZone })} />
-        </div>
-      </Section>
-
-      <Section icon="visibility_off" title={t('analytics.title')} text={t('analytics.text')}>
-        <label className="members-switch">
-          <input
-            type="checkbox"
-            checked={prefs.blockInsights === true}
-            onChange={(event) => {
-              setPrefs({ blockInsights: event.target.checked })
-              setInsightsChanged(true)
-            }}
-          />
-          <span>
-            <strong>{t('analytics.block')}</strong>
-            <small>
-              {t('analytics.blockText')} <Link to="/privacy#analytics">{t('analytics.what')}</Link>
-            </small>
-          </span>
-        </label>
-        {insightsChanged && (
-          <button type="button" className="members-button members-button--quiet" onClick={() => window.location.reload()}>
-            <span className="material-symbols-outlined" aria-hidden="true">
-              refresh
-            </span>
-            {t('analytics.reload')}
-          </button>
+        <Switch
+          checked={sounds.cat}
+          onChange={(cat) => {
+            setSounds({ cat })
+            if (cat) setTimeout(() => purr({ now: true }))
+          }}
+          title={t('look.catSounds')}
+          text={t('look.catSoundsText')}
+        />
+        {(sounds.ui || sounds.cat) && (
+          <Row as="label" label={t('look.volume')}>
+            <input
+              className="settings-range"
+              type="range"
+              min="1"
+              max="5"
+              step="1"
+              value={sounds.volume}
+              onChange={(event) => {
+                setSounds({ volume: Number(event.target.value) })
+                setTimeout(() => (sounds.ui ? uiSound() : purr({ now: true })))
+              }}
+            />
+          </Row>
         )}
+        <Switch checked={prefs.loudSounds !== false} onChange={(loudSounds) => setPrefs({ loudSounds })} title={t('look.loudSounds')} text={t('look.loudSoundsText')} />
       </Section>
 
-      <Section icon="code" title={t('css.title')} text={t('css.text')}>
-        <Switch checked={dash.customCssEnabled !== false} onChange={(value) => (loggedIn ? setPrefs({ customCssEnabled: value }) : updateDashSettings({ customCssEnabled: value }, { quiet: true }))} title={t('css.use')} />
-        <textarea className="members-input settings-css" rows={8} spellCheck={false} value={css} maxLength={20000} onChange={(event) => setCss(event.target.value)} placeholder={'body {\n  /* … */\n}'} aria-label={t('css.title')} />
-        <div className="settings-inline">
-          <button type="button" className="members-button" disabled={css === (dash.customCss ?? '')} onClick={() => (loggedIn ? setPrefs({ customCss: css }) : updateDashSettings({ customCss: css }, { quiet: true }))}>
-            {t('css.apply')}
-          </button>
-          <span className="members-hint">{t('css.count', { count: css.length.toLocaleString(), max: '20,000' })}</span>
-        </div>
+      <Section title={t('analytics.title')} text={t('analytics.text')}>
+        <Switch
+          checked={prefs.blockInsights === true}
+          onChange={(blockInsights) => {
+            setPrefs({ blockInsights })
+            setInsightsChanged(true)
+          }}
+          title={t('analytics.block')}
+          text={
+            <>
+              {t('analytics.blockText')} <Link to="/privacy#analytics">{t('analytics.what')}</Link>
+            </>
+          }
+        />
+        {insightsChanged && (
+          <div className="settings-block">
+            <button type="button" className="members-button members-button--quiet" onClick={() => window.location.reload()}>
+              <span className="material-symbols-outlined" aria-hidden="true">
+                refresh
+              </span>
+              {t('analytics.reload')}
+            </button>
+          </div>
+        )}
       </Section>
     </>
   )
@@ -316,7 +467,7 @@ function GeneralTab({ loggedIn }) {
 function LoginPrompt() {
   const { t } = useTranslation('settings')
   return (
-    <Section icon="login" title={t('account.title')} text={t('account.text')}>
+    <Section title={t('account.title')} text={t('account.text')}>
       <button type="button" className="members-button" onClick={() => window.dispatchEvent(new CustomEvent('homesite:open-login'))}>
         <span className="material-symbols-outlined" aria-hidden="true">
           login
@@ -339,7 +490,7 @@ function AccountTab({ account, loggedIn, isAccountLoading }) {
   if (!loggedIn) return isAccountLoading ? null : <LoginPrompt />
   return (
     <>
-      <Section icon="shield_person" title={t('profile.title')} text={t('profile.text')}>
+      <Section title={t('profile.title')} text={t('profile.text')}>
         {account.member === false ? (
           <p className="members-hint settings-hint">{t('profile.notMember')}</p>
         ) : (
@@ -374,15 +525,15 @@ function AccountTab({ account, loggedIn, isAccountLoading }) {
         </div>
       </Section>
 
-      <Section icon="face" title={t('avatar.title')} text={t('avatar.text')}>
+      <Section title={t('avatar.title')} text={t('avatar.text')}>
         <AvatarEditor />
       </Section>
 
-      <Section icon="lock" title={t('login.title')} text={t('login.text')}>
+      <Section title={t('login.title')} text={t('login.text')}>
         <SecuritySettings />
       </Section>
 
-      <Section icon="dashboard" title={t('dashData.title')} text={t('dashData.text')} danger>
+      <Section title={t('dashData.title')} text={t('dashData.text')} danger>
         <Confirmed
           icon="restart_alt"
           openLabel={t('dashData.open')}
@@ -400,7 +551,7 @@ function AccountTab({ account, loggedIn, isAccountLoading }) {
         />
       </Section>
 
-      <Section icon="warning" title={t('delete.section')} text={t('delete.sectionText')} danger>
+      <Section title={t('delete.section')} text={t('delete.sectionText')} danger>
         <Confirmed
           openLabel={t('delete.open')}
           title={t('delete.title')}
@@ -439,7 +590,7 @@ function NotificationsTab({ loggedIn, isAccountLoading }) {
     ...(staff ? [['reports', t('notify.reports'), t('notify.reportsText')]] : []),
   ]
   return (
-    <Section icon="notifications" title={t('notify.title')} text={t('notify.text')} id="notifications">
+    <Section title={t('notify.title')} text={t('notify.text')} id="notifications">
       <div className="notify-prefs">
         <PushSettings />
         {categories.map(([category, label, text]) => {
@@ -543,7 +694,6 @@ function DashTab({ account, loggedIn, owner, isAccountLoading }) {
   return (
     <>
       <div className="settings-dash-head">
-        <p className="members-hint">{t('dashTab.text')}</p>
         <div className="settings-inline">
           <DashPreview />
           <Link className="members-button members-button--quiet" to="/dash">
@@ -569,10 +719,8 @@ function DashTab({ account, loggedIn, owner, isAccountLoading }) {
 }
 
 function SearchTab({ owner }) {
-  const { t } = useTranslation('settings')
   return (
     <>
-      <p className="members-hint settings-tab-intro">{t('searchTab.text')}</p>
       <section className="settings-card settings-card--wide" data-settings-card>
         <DashSearchSettings owner={owner} />
       </section>
@@ -585,7 +733,7 @@ function AboutTab() {
   const issues = siteConfig.sourceRepoUrl ? `${siteConfig.sourceRepoUrl.replace(/\/+$/, '')}/issues` : ''
   return (
     <>
-      <Section icon="favorite" title={t('about.title')} text={t('about.text')}>
+      <Section title={t('about.title')} text={t('about.text')}>
         <p className="settings-about">
           <Trans t={t} i18nKey="about.credit" components={{ name: <strong /> }} />
         </p>
@@ -624,13 +772,25 @@ function AboutTab() {
           )}
         </div>
       </Section>
-      <Section icon="policy" title={t('about.legal')}>
+      <Section title={t('about.legal')}>
         <div className="settings-links">
           <Link className="members-button members-button--quiet" to="/privacy">
             <span className="material-symbols-outlined" aria-hidden="true">
               shield_person
             </span>
             {t('about.privacy')}
+          </Link>
+          <Link className="members-button members-button--quiet" to="/terms">
+            <span className="material-symbols-outlined" aria-hidden="true">
+              assignment
+            </span>
+            {t('about.terms')}
+          </Link>
+          <Link className="members-button members-button--quiet" to="/credits">
+            <span className="material-symbols-outlined" aria-hidden="true">
+              favorite
+            </span>
+            {t('about.credits')}
           </Link>
           <Link className="members-button members-button--quiet" to="/license">
             <span className="material-symbols-outlined" aria-hidden="true">
@@ -705,15 +865,18 @@ export default function Settings() {
   const location = useLocation()
   const { account, isAccountLoading } = useAccountSettings()
   const loggedIn = Boolean(account && !account.local && !account.isAdminSession)
-  const owner = loggedIn && Boolean(siteConfig.ownerDiscordId && account.discordUserId === siteConfig.ownerDiscordId)
+  const owner = isOwner(account)
+  // HomeSite's header already says "Settings of HomeSite"; the cult's has its own name.
+  const inCult = usePageOrigin() === 'cult'
   const [query, setQuery] = useState('')
   const rootRef = useRef(null)
   useSettingsSearch(query, rootRef)
-  const tab = TABS.some((entry) => entry.id === param) ? param : 'general'
+  const tab = TABS.some((entry) => entry.id === param) ? param : FIRST_TAB
   if (param && !TABS.some((entry) => entry.id === param)) return <Navigate to="/settings" replace />
   const searching = query.trim().length > 0
   const shown = searching ? TABS.map((entry) => entry.id) : [tab]
   const content = {
+    look: <LookTab loggedIn={loggedIn} />,
     general: <GeneralTab loggedIn={loggedIn} />,
     account: <AccountTab account={account} loggedIn={loggedIn} isAccountLoading={isAccountLoading} />,
     notifications: <NotificationsTab loggedIn={loggedIn} isAccountLoading={isAccountLoading} />,
@@ -723,17 +886,14 @@ export default function Settings() {
   }
   const body = (
     <div className="settings-page" ref={rootRef}>
-      <div className="settings-page__top">
-        <h1>{t('title')}</h1>
-        <p className="members-hint">{loggedIn ? t('savedAccount') : t('savedBrowser')}</p>
+      <aside className="settings-side">
+        {inCult && <h1>{t('title')}</h1>}
         <label className="settings-search">
           <span className="material-symbols-outlined" aria-hidden="true">
             search
           </span>
           <input type="search" value={query} placeholder={t('searchPlaceholder')} aria-label={t('searchPlaceholder')} onChange={(event) => setQuery(event.target.value)} />
         </label>
-      </div>
-      <div className="settings-page__layout">
         <nav className="settings-tabs" aria-label={t('title')} role="tablist">
           {TABS.map((entry) => (
             <button
@@ -744,33 +904,34 @@ export default function Settings() {
               className={!searching && tab === entry.id ? 'is-active' : ''}
               onClick={() => {
                 setQuery('')
-                navigate(`/settings${entry.id === 'general' ? '' : `/${entry.id}`}`, { state: location.state })
+                navigate(`/settings${entry.id === FIRST_TAB ? '' : `/${entry.id}`}`, { state: location.state })
               }}
             >
               <span className="material-symbols-outlined" aria-hidden="true">
                 {entry.icon}
               </span>
-              <span>
-                <strong>{t(`tabs.${entry.id}`)}</strong>
-                <small>{t(`tabs.${entry.id}Text`)}</small>
-              </span>
+              {t(`tabs.${entry.id}`)}
             </button>
           ))}
         </nav>
-        <div className="settings-panels">
-          {shown.map((id) => (
-            <div key={id} className="settings-panel" role="tabpanel" aria-label={t(`tabs.${id}`)}>
-              {searching && <h2 className="settings-panel__title">{t(`tabs.${id}`)}</h2>}
-              <div className="settings-grid">{content[id]}</div>
-            </div>
-          ))}
-          <p className="settings-empty">{t('searchEmpty', { query })}</p>
-        </div>
+        <p className="settings-side__saved">{loggedIn ? t('savedAccount') : t('savedBrowser')}</p>
+      </aside>
+      <div className="settings-panels">
+        {shown.map((id) => (
+          <div key={id} className="settings-panel" role="tabpanel" aria-label={t(`tabs.${id}`)}>
+            <header className="settings-panel__head">
+              <h2>{t(`tabs.${id}`)}</h2>
+              {!searching && <p>{t(`tabs.${id}Text`)}</p>}
+            </header>
+            <div className="settings-grid">{content[id]}</div>
+          </div>
+        ))}
+        <p className="settings-empty">{t('searchEmpty', { query })}</p>
       </div>
     </div>
   )
   return (
-    <OriginShell storeKey="homesite:settings:from" title={t('title')} heading={t('settings', { ns: 'title', defaultValue: 'Settings of HomeSite' })} backLabel={t('back')} wide>
+    <OriginShell title={t('title')} heading={t('settings', { ns: 'title', defaultValue: 'Settings of HomeSite' })} backLabel={t('back')} wide>
       {body}
     </OriginShell>
   )

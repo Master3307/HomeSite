@@ -1,9 +1,10 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useLayoutEffect } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 
 import { PageTitle } from './SiteLogo.jsx'
 import { CultFooter, CultHeader } from './cult/CultShell.jsx'
 import { backgroundCss, isColor, useDashSettings } from '../lib/dashSettings.js'
+import { currentArea, keepArea } from '../lib/pageArea.js'
 import '../styles/members.css'
 import '../styles/settings-page.css'
 
@@ -11,47 +12,23 @@ import '../styles/settings-page.css'
  * Pages every part of the site shares (/settings, /privacy) wear the look of
  * where they were opened from: the cult's from /cult, the dash's colours
  * (never its background picture) from /dash, HomeSite's own from anywhere
- * else (?from=, the link's state, else the page before; kept for the tab so
- * a reload keeps it). The back button goes one step back, or home when
+ * else (lib/pageArea.js; a reload keeps it). The back button goes one step back, or home when
  * there's nowhere to go back to.
  */
 
 /* Where the page was opened from: cult | dash | site. */
-export function usePageOrigin(storeKey) {
-  const location = useLocation()
-  return useMemo(() => {
-    const asked = new URLSearchParams(location.search).get('from') ?? location.state?.from ?? null
-    let from = ['cult', 'dash', 'site'].includes(asked) ? asked : null
-    if (!from) {
-      try {
-        from = sessionStorage.getItem(storeKey)
-      } catch {
-        from = null
-      }
-    }
-    if (!['cult', 'dash', 'site'].includes(from)) {
-      let path = ''
-      try {
-        const referrer = document.referrer ? new URL(document.referrer) : null
-        path = referrer && referrer.origin === window.location.origin ? referrer.pathname : ''
-      } catch {
-        path = ''
-      }
-      from = path.startsWith('/cult') ? 'cult' : path.startsWith('/dash') ? 'dash' : 'site'
-    }
-    try {
-      sessionStorage.setItem(storeKey, from)
-    } catch {
-      // this visit only
-    }
-    return from
-  }, [location.search, location.state, storeKey])
+export function usePageOrigin() {
+  const { search, state } = useLocation()
+  const from = currentArea(new URLSearchParams(search).get('from') ?? state?.from)
+  useEffect(() => keepArea(from), [from])
+  return from
 }
 
 /* The page's look: the cult's body class, the dash's colour / gradient and accent, or nothing (the site's own). */
 export function useOriginLook(from) {
   const { look } = useDashSettings()
-  useEffect(() => {
+  // Before the first paint, so the page never shows in the other look first.
+  useLayoutEffect(() => {
     const body = document.body
     if (from === 'cult') {
       body.classList.add('cult-page')
@@ -95,8 +72,8 @@ export function BackLink({ label }) {
   )
 }
 
-export default function OriginShell({ storeKey, title, heading, backLabel, wide = false, children }) {
-  const from = usePageOrigin(storeKey)
+export default function OriginShell({ title, heading, backLabel, wide = false, children }) {
+  const from = usePageOrigin()
   useOriginLook(from)
   const cult = from === 'cult'
   return (

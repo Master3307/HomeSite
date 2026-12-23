@@ -63,10 +63,16 @@ have fun and enjoy!
           if (["light", "reduce", "none"].includes(motion)) root.classList.add("motion-light");
           if (motion === "reduce" || motion === "none") root.classList.add("motion-reduce");
           if (motion === "none") root.classList.add("motion-none");
-          // The member's own colour (main.css :root.has-accent), so it doesn't flash in late.
+          if (prefs.future && prefs.future.on === true) root.classList.add("is-future");
+          // The member's own colours (accent.css), so they don't flash in late.
+          const cultAccent = prefs.cultAccent === undefined ? prefs.accent : prefs.cultAccent;
           if (/^#[0-9a-f]{6}$/i.test(prefs.accent || "")) {
             root.classList.add("has-accent");
             root.style.setProperty("--user-tint", prefs.accent);
+          }
+          if (/^#[0-9a-f]{6}$/i.test(cultAccent || "")) {
+            root.classList.add("has-cult-accent");
+            root.style.setProperty("--cult-tint", cultAccent);
           }
         } catch {
           // Keep the dark default if storage is unavailable.
@@ -115,16 +121,21 @@ have fun and enjoy!
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <style>
-      .boot-loading { position: fixed; inset: 0; display: grid; place-items: center; pointer-events: none; }
-      .boot-loading span {
-        width: 34px; height: 34px; border-radius: 50%; opacity: 0;
-        border: 3px solid rgb(238 238 238 / 0.14); border-top-color: rgb(238 238 238 / 0.7);
-        animation: boot-in 0.3s ease 0.6s forwards, boot-spin 0.8s linear infinite;
+      /* While the site or a page loads (components/PageLoading.jsx): a soft light passes through the title bar. */
+      .loading-sheen {
+        position: fixed; inset: 0 0 auto; z-index: 1001; height: 56px; overflow: hidden; pointer-events: none;
+        -webkit-mask-image: linear-gradient(#000 40%, transparent); mask-image: linear-gradient(#000 40%, transparent);
       }
-      :root[data-theme="light"] .boot-loading span { border-color: rgb(30 20 50 / 0.14); border-top-color: rgb(30 20 50 / 0.7); }
-      @keyframes boot-in { to { opacity: 1; } }
-      @keyframes boot-spin { to { transform: rotate(360deg); } }
-      @media (prefers-reduced-motion: reduce) { .boot-loading span { animation: boot-in 0.3s ease 0.6s forwards; } }
+      .loading-sheen::before {
+        content: ""; position: absolute; inset: 0 auto 0 0; width: 45%; transform: translateX(-100%);
+        background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.16), transparent);
+        animation: loading-sheen 1.5s ease-in-out 0.25s infinite;
+      }
+      :root[data-theme="light"] .loading-sheen::before { background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.26), transparent); }
+      @keyframes loading-sheen { to { transform: translateX(225%); } }
+      @keyframes loading-sheen-calm { 50% { opacity: 1; } }
+      @media (prefers-reduced-motion: reduce) { .loading-sheen::before { width: 100%; transform: none; opacity: 0; animation: loading-sheen-calm 2.4s ease-in-out 0.25s infinite; } }
+      :root.motion-reduce .loading-sheen::before { width: 100%; transform: none; opacity: 0; animation: loading-sheen-calm 2.4s ease-in-out 0.25s infinite; }
     </style>
 
     <!-- Favicons / PWA: the house icon (public/img/HomeSiteIcon.svg) for browser tabs, the square app icon for home screens and tiles. -->
@@ -164,7 +175,7 @@ have fun and enjoy!
       Until the app draws (React replaces it): a soft ring that only appears if
       loading takes a moment, the same as components/PageLoading.jsx.
     -->
-    <div id="root"><div class="boot-loading" aria-hidden="true"><span></span></div></div>
+    <div id="root"><span class="loading-sheen" aria-hidden="true"></span></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

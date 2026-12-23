@@ -225,11 +225,12 @@ body::before {
     display: none;
   }
 }
-/* What of it settles (lib/snowPile.js): on the cards, and along the window's bottom behind them. */
+/* What of it settles (lib/snowPile.js): on the cards and along the window's bottom, in front of all that's on the page (menus, the header and speech bubbles are higher). */
 .snow-pile {
   position: absolute;
   top: 0;
   left: 0;
+  z-index: 6;
   color: color-mix(in oklab, #fbfdff, #e9f1fb calc(var(--theme-progress, 1) * 100%));
   pointer-events: none;
 }
@@ -237,7 +238,6 @@ body::before {
   position: fixed;
   top: auto;
   bottom: 0;
-  z-index: -1;
 }
 .snow-pile svg {
   position: absolute;
@@ -262,7 +262,8 @@ a {
   text-decoration: none;
 }
 
-a:hover {
+/* Weaker than any class: a link that looks like a button keeps its own text colour. */
+a:where(:hover) {
   color: var(--accent-hover);
 }
 
@@ -401,8 +402,7 @@ button:where(:hover) {
 }
 
 .close-icon:hover {
-  color: red;
-  transform: scale(1.1);
+  color: var(--text-primary);
 }
 
 .back-icon:hover {
@@ -1434,23 +1434,9 @@ img.discord-emoji {
   white-space: nowrap;
 }
 
-/*
- * This replaces OverflowPan only for the multi-link artist row.
- * It deliberately clips long artist lists instead of wrapping them.
- */
-.discord-presence__artists-wrap {
-  display: block;
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  line-height: inherit;
-}
-
-.discord-presence__artists {
-  display: inline;
-  line-height: inherit;
-  vertical-align: baseline;
-  white-space: nowrap;
+/* Several links in one panning line: it stands still under the pointer. */
+.discord-presence__artists-wrap:is(:hover, :focus-within) .overflow-pan__inner {
+  animation-play-state: paused;
 }
 
 .discord-presence__artist-item,
@@ -1533,9 +1519,9 @@ legend,
 }
 
 /*
- * Loading (components/PageLoading.jsx and .is-loading parts): a soft ring that
- * fades in only after a moment, so fast loads never flash anything. With
- * fewer / no animations it pulses slowly or just stands still.
+ * Loading: the place a page keeps (components/PageLoading.jsx), and a small ring
+ * for parts of one, which fades in only after a moment, so fast loads never
+ * flash anything. Without animations it just stands still.
  */
 .page-loading {
   display: grid;
@@ -2091,7 +2077,7 @@ legend,
   gap: 8px;
   user-select: none;
 }
-.image-viewer__button {
+.image-viewer .image-viewer__button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -2107,8 +2093,8 @@ legend,
   background: rgba(30, 30, 36, 0.86);
   transition: background-color 0.15s ease;
 }
-.image-viewer__button:hover,
-.image-viewer__button:focus-visible {
+.image-viewer .image-viewer__button:hover,
+.image-viewer .image-viewer__button:focus-visible {
   background: rgba(60, 60, 70, 0.95);
 }
 .image-viewer__button .material-symbols-outlined {
@@ -2320,7 +2306,7 @@ legend,
 }
 /* Phones: the title grows with the screen, so "[logo] of MrKoby07" always fits one line. */
 @media (max-width: 750px) {
-  .head .tit {
+  .head .tit.tit { /* twice: over the margins pages give their paragraphs, the cult's title is one */
     font-size: clamp(1.35rem, 7.2vw, 2rem);
     white-space: nowrap;
     margin-block: 0.55em 0.45em;
@@ -2329,24 +2315,6 @@ legend,
     margin-top: -0.55em;
     margin-bottom: -0.02em;
   }
-}
-
-/*
- * The member's own colour (Settings → Look, src/lib/prefs.js; index.html sets
- * it before the first paint): --user-tint, mixed into the page so any colour
- * still feels moody. Strong selectors, so it wins over page styles that set
- * their own accent (cult.css) no matter which stylesheet loads last.
- */
-:root.has-accent:root,
-:root.has-accent[data-theme] {
-  --accent: color-mix(in srgb, var(--user-tint) 78%, #120a10) !important;
-  --accent-hover: color-mix(in srgb, var(--user-tint) 45%, #0b0508) !important;
-}
-html.has-accent body.cult-page {
-  --accent: color-mix(in srgb, var(--user-tint) 78%, #120a10) !important;
-  --accent-hover: color-mix(in srgb, var(--user-tint) 45%, #0b0508) !important;
-  --bg-primary: color-mix(in oklab, color-mix(in srgb, var(--user-tint) 30%, #d8bcb6), color-mix(in srgb, var(--user-tint) 22%, #120607) var(--cult-dark)) !important;
-  --bg-secondary: color-mix(in oklab, color-mix(in srgb, var(--user-tint) 8%, #f4ebe6), color-mix(in srgb, var(--user-tint) 8%, #0e0809) var(--cult-dark)) !important;
 }
 
 /* Icons, pictures and buttons are never text to select (texts and inputs stay selectable). */

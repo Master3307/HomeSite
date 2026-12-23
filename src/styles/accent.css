@@ -1,0 +1,37 @@
+/*
+ * The visitor's own colours (Settings → Look, src/lib/prefs.js; index.html
+ * sets them before the first paint): --user-tint for HomeSite, --cult-tint
+ * for the cult. Only the colour's hue and strength are taken, the lightness
+ * is the one the site needs, so text stays readable in any colour. Strong
+ * selectors, so they win over page styles that set their own accent
+ * (cult.css) no matter which stylesheet loads last. .look-mini: the small
+ * previews in the settings.
+ */
+/* A colour, not just text, so it can fade from one to another (lib/siteTint.js). */
+@property --user-tint {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #683da6;
+}
+/* How much of the page's own colours is left while another one passes over it (lib/siteTint.js keeps them in --own-*). */
+@property --own-share {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 0%;
+}
+:root.has-accent:root,
+:root.has-accent[data-theme],
+:root.has-accent .look-mini--site {
+  --accent: color-mix(in oklab, oklch(from var(--user-tint) min(l, 0.55) c h), var(--own-accent, #000) var(--own-share)) !important;
+  --accent-hover: color-mix(in oklab, oklch(from var(--user-tint) min(l, 0.44) c h), var(--own-accent-hover, #000) var(--own-share)) !important;
+  /* As light as the site's own purple in each theme. */
+  --bg-secondary: color-mix(in oklab, color-mix(in oklab, oklch(from var(--user-tint) 0.45 min(c, 0.14) h), oklch(from var(--user-tint) 0.42 min(c, 0.14) h) var(--theme-dark-weight)), var(--own-bg-secondary, #000) var(--own-share)) !important;
+  --bg-primary: color-mix(in oklab, color-mix(in oklab, oklch(from var(--user-tint) 0.49 min(c, 0.13) h), oklch(from var(--user-tint) 0.17 min(c, 0.035) h) var(--theme-dark-weight)), var(--own-bg-primary, #000) var(--own-share)) !important;
+  --text-secondary: color-mix(in oklab, color-mix(in oklab, oklch(from var(--user-tint) 0.92 min(c, 0.03) h), oklch(from var(--user-tint) 0.82 min(c, 0.05) h) var(--theme-dark-weight)), var(--own-text-secondary, #000) var(--own-share)) !important;
+}
+html.has-cult-accent :is(body.cult-page, .look-mini--cult) {
+  --accent: oklch(from var(--cult-tint) min(l, 0.5) c h) !important;
+  --accent-hover: oklch(from var(--cult-tint) min(l, 0.34) c h) !important;
+  --bg-primary: color-mix(in oklab, color-mix(in srgb, var(--cult-tint) 30%, #d8bcb6), color-mix(in srgb, var(--cult-tint) 22%, #120607) var(--cult-dark)) !important;
+  --bg-secondary: color-mix(in oklab, color-mix(in srgb, var(--cult-tint) 8%, #f4ebe6), color-mix(in srgb, var(--cult-tint) 8%, #0e0809) var(--cult-dark)) !important;
+}

@@ -3,7 +3,8 @@
  * `public: true` in config/settings.cjs). Change them in the hub's settings (/hub/settings) or
  * with `pnpm setup:gui`, then rebuild the site.
  */
-const config = import.meta.env.SITE_CONFIG ?? {};
+// No import.meta.env in the tests (plain Node).
+const config = (import.meta.env ? import.meta.env.SITE_CONFIG : null) ?? {};
 
 const trim = (value) => String(value ?? "").replace(/\/+$/, "");
 
@@ -32,3 +33,6 @@ export const siteConfig = Object.freeze({
 });
 
 export const discordInviteUrl = siteConfig.inviteCode ? `https://discord.gg/${siteConfig.inviteCode}` : "";
+
+/** The site's owner, logged in with Discord: the only one who sees anything of the hub. */
+export const isOwner = (account) => Boolean(siteConfig.ownerDiscordId && account && !account.local && !account.isAdminSession && account.discordUserId === siteConfig.ownerDiscordId)

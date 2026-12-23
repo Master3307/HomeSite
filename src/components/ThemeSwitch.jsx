@@ -6,6 +6,7 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAccountSettings } from '../lib/accountSettings.jsx'
+import { isCalm } from '../lib/catMoves.js'
 
 function clamp(value, min = 0, max = 1) {
   return Math.min(max, Math.max(min, value))
@@ -69,7 +70,7 @@ export default function ThemeSwitch() {
       settle(target)
       return
     }
-    const fewer = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const fewer = isCalm()
 
     const startedAt = performance.now()
     // Shorter for small distances (a drag released near the end), never sluggish; quick with fewer animations.

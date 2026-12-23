@@ -17,6 +17,8 @@
         "source": "Source code",
         "translate": "Translate the site",
         "privacy": "Privacy",
+        "terms": "Terms of use",
+        "credits": "All credits",
         "license": "License",
         "storyTitle": "The story",
         "story": "The first version was a static page, mostly written by AI and so bloated it was barely usable (<old>it's still online</old>). This one is a rewrite in Vite and React that I write myself, with real servers behind it, so it can do things a static page never could.",

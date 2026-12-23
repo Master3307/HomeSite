@@ -7,7 +7,7 @@
 
 import { isCalm } from './catMoves.js'
 
-const BUTTONS = 'button, summary, [role="button"], input:is([type="submit"], [type="button"], [type="reset"]), a[class*="button"], a.site-logo'
+export const BUTTONS = 'button, summary, [role="button"], input:is([type="submit"], [type="button"], [type="reset"]), a[class*="button"], a.site-logo'
 const DOWN_MS = 90
 const BACK_MS = 260
 /* A finger may be about to scroll: a moment to find out. */

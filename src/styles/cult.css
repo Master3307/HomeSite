@@ -4,23 +4,22 @@
  * 0 light, 1 dark), which the theme switch animates, so changing the theme
  * fades smoothly like on the main page.
  */
-body.cult-page {
+body.cult-page,
+.look-mini--cult {
   --cult-dark: calc(var(--theme-progress, 1) * 100%);
 
   --bg-secondary: color-mix(in oklab, #f4ebe6, #1a0b0b var(--cult-dark)) !important;
   --bg-primary: color-mix(in oklab, #c79c95, #470404 var(--cult-dark)) !important;
   /* The cult's red is the original one (#b60b0b, hover #610000) in both themes. */
   --accent: #b60b0b !important;
-  /* The cult's own accent, also when a member picked their colour (settings swatch). */
-  --accent-default: #b60b0b;
   --accent-hover: #610000 !important;
   --link: color-mix(in oklab, #7d0f1a, #00d5ff var(--cult-dark));
   --text-primary: color-mix(in oklab, #2c1618, #eeeeee var(--cult-dark)) !important;
   --text-secondary: color-mix(in oklab, #452827, #c0bfe6 var(--cult-dark)) !important;
 }
 
-/* Winter (December to February): a clear, cold night; by day, snow light. Someone's own colour (.has-accent, main.css) stays. */
-:root.is-winter:not(.has-accent) body.cult-page {
+/* Winter (December to February): a clear, cold night; by day, snow light. Someone's own colour (.has-cult-accent, accent.css) stays. */
+:root.is-winter:not(.has-cult-accent) :is(body.cult-page, .look-mini--cult) {
   --bg-secondary: color-mix(in oklab, #eef3f8, #0a101b var(--cult-dark)) !important;
   --bg-primary: color-mix(in oklab, #b3c6d9, #1b3a57 var(--cult-dark)) !important;
   --text-primary: color-mix(in oklab, #17222f, #eef3f8 var(--cult-dark)) !important;

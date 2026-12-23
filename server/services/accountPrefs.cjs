@@ -7,13 +7,16 @@
  *   language          a site language (passed in by the caller)
  *   clock             auto | 12 | 24
  *   timeZone          auto | an IANA zone ("Europe/Berlin")
- *   accent            #rrggbb (tints the site) or null
+ *   accent, cultAccent  #rrggbb (tints HomeSite / the cult) or null
  *   motion            full | light | reduce | none (only sent by pages from before it belonged to the device, lib/device.js)
  *   customCss         the user's own CSS (max 20 000 characters)
  *   customCssEnabled  boolean
  *   blockInsights     boolean: stop Cloudflare's page analytics from sending anything
  *   loudSounds        boolean: false keeps loud sounds (the calculator's explosion) muted
+ *   sounds            { ui, cat: boolean, volume: 1–5 }: quiet sounds of buttons and pages, and the lobby cat's
  *   winter            { snow: auto | on | off, amount, speed, size, opacity: 1–5, christmas: boolean }: snowfall and Christmas decorations
+ *   catOutfit         { skin, hat, bongos } (Bongo Cat item ids or null): their own lobby cat's clothes away from /cult; null = like there
+ *   future            { unlocked, on, seen: boolean }: the futuristic look, unlocked in the terminal on /card
  *   notify            { [category]: { site: boolean, email: boolean, push: boolean } }
  *   dash              the /dash start page: look, pages, widgets, search engines (src/lib/dashSettings.js), plain JSON up to 130 KB (no limit for the site owner)
  *   _at               when the settings were last changed (ms, by the browser): the
@@ -72,6 +75,7 @@ function cleanSetting(key, value, languages, { dashLimit = Infinity } = {}) {
     case "timeZone":
       return validTimeZone(value) ? { ok: true, value } : { ok: false };
     case "accent":
+    case "cultAccent":
       return value === null || HEX.test(String(value)) ? { ok: true, value: value === null ? null : String(value).toLowerCase() } : { ok: false };
     case "motion":
       return MOTION.has(value) ? { ok: true, value } : { ok: false };
@@ -118,6 +122,21 @@ function cleanSetting(key, value, languages, { dashLimit = Infinity } = {}) {
       const step = (number) => (Number.isInteger(number) && number >= 1 && number <= 5 ? number : 3);
       return { ok: true, value: { snow: ["on", "off"].includes(value.snow) ? value.snow : "auto", amount: step(value.amount), speed: step(value.speed), size: step(value.size), opacity: step(value.opacity), settle: value.settle !== false, christmas: value.christmas !== false } };
     }
+    case "sounds": {
+      if (!value || typeof value !== "object" || Array.isArray(value)) return { ok: false };
+      return { ok: true, value: { ui: value.ui !== false, cat: value.cat !== false, volume: Number.isInteger(value.volume) && value.volume >= 1 && value.volume <= 5 ? value.volume : 3 } };
+    }
+    case "catOutfit": {
+      if (value === null) return { ok: true, value };
+      if (!value || typeof value !== "object" || Array.isArray(value)) return { ok: false };
+      const id = (item) => (/^\d{1,9}$/.test(String(item ?? "")) ? String(item) : null);
+      return { ok: true, value: { skin: id(value.skin), hat: id(value.hat), bongos: id(value.bongos) } };
+    }
+    case "future": {
+      if (!value || typeof value !== "object" || Array.isArray(value)) return { ok: false };
+      const unlocked = value.unlocked === true;
+      return { ok: true, value: { unlocked, on: unlocked && value.on === true, seen: value.seen === true } };
+    }
     case "notify": {
       if (!value || typeof value !== "object" || Array.isArray(value)) return { ok: false };
       const clean = {};
@@ -134,7 +153,7 @@ function cleanSetting(key, value, languages, { dashLimit = Infinity } = {}) {
 
 /* Master Search tabs that can be hidden ("all" always stays). */
 const SEARCH_TABS = ["images", "videos", "news", "maps", "music", "science", "it", "files", "social"];
-const KEYS = ["theme", "language", "clock", "timeZone", "accent", "motion", "customCss", "customCssEnabled", "blockInsights", "loudSounds", "notify", "chrome", "search", "winter", "dash", "_at"];
+const KEYS = ["theme", "language", "clock", "timeZone", "accent", "cultAccent", "motion", "customCss", "customCssEnabled", "blockInsights", "loudSounds", "sounds", "notify", "chrome", "search", "winter", "catOutfit", "future", "dash", "_at"];
 
 /** Stored JSON -> the valid settings in it. */
 function parseSettings(json, languages) {
