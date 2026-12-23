@@ -283,5 +283,9 @@
         "home-server",
         "psychology",
         "Archiv aagucka"
-    ]
+    ],
+    "terminal": {
+        "label": "Terminal. Type help and press Enter",
+        "cat": "Wait. Wait! I LIVE here!"
+    }
 }

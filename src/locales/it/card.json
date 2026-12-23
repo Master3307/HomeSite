@@ -283,5 +283,9 @@
         "server domestico",
         "psicologia",
         "archivio"
-    ]
+    ],
+    "terminal": {
+        "label": "Terminal. Type help and press Enter",
+        "cat": "Wait. Wait! I LIVE here!"
+    }
 }
