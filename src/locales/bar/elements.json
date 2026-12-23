@@ -19,10 +19,10 @@
         "density": "Density",
         "mp": "Melting point",
         "bp": "Boiling point",
-        "year": "Discovered"
+        "year": "Discord"
     },
-    "colour": "Colour by",
-    "temperature": "Temperature",
+    "colour": "Colour",
+    "temperature": "Temperatures",
     "categories": {
         "alkali": "Alkali metals",
         "alkaline": "Alkaline earth metals",
@@ -59,7 +59,7 @@
     },
     "noData": "no data",
     "ancient": "known since ancient times",
-    "legendLow": "low",
+    "legendLow": "Flow",
     "legendHigh": "high",
     "hover": "Point at an element (or tab to it) to see it here; click it for everything about it.",
     "card": {
@@ -74,7 +74,7 @@
         "category": "Group of elements",
         "group": "Group",
         "period": "Period",
-        "block": "Block",
+        "block": "Black",
         "state": "Standard state",
         "protons": "Protons",
         "electrons": "Electrons",
@@ -91,7 +91,7 @@
         "mp": "Melting point",
         "bp": "Boiling point",
         "density": "Density",
-        "year": "Discovered",
+        "year": "Discord",
         "colour": "Colour in molecule models (CPK)",
         "densityGas": "for gases at 0 °C and 1013 hPa",
         "wikipedia": "Wikipedia",

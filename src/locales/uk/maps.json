@@ -1,10 +1,10 @@
 {
     "common": {
         "back": "Назад",
-        "cancel": "Cancel",
-        "close": "Close",
+        "cancel": "Скасувати",
+        "close": "Закрити",
         "edit": "Edit",
-        "loading": "Loading…",
+        "loading": "Завантаження…",
         "open": "Open",
         "save": "Save"
     },
@@ -13,7 +13,7 @@
     },
     "toolbar": {
         "label": "Map tools",
-        "directions": "Directions",
+        "directions": "Direction",
         "saved": "Saved places",
         "locate": "Show my location",
         "login": "Log in"
@@ -39,7 +39,7 @@
     "place": {
         "droppedPin": "Dropped pin",
         "loading": "Loading details…",
-        "directions": "Directions",
+        "directions": "Direction",
         "favorite": "Favourite",
         "favorited": "Favourite",
         "save": "Save",
@@ -57,11 +57,11 @@
         "nearby": "Also here"
     },
     "lists": {
-        "title": "Lists",
+        "title": "List",
         "saveTo": "Save to list",
         "empty": "No lists yet. Create one below.",
         "listEmpty": "This list is empty. Open a place and use Save to add it.",
-        "new": "Create list",
+        "new": "Create it",
         "newPlaceholder": "New list, e.g. Want to go",
         "name": "Name",
         "color": "Colour",
@@ -71,13 +71,13 @@
         "delete": "Delete list",
         "deleteConfirm": "Delete the list “{{name}}”? The places themselves stay on the map.",
         "remove": "Remove from list",
-        "showAll": "Show all on the map"
+        "showAll": "Show on the map"
     },
     "saved": {
         "title": "Saved",
         "favorites": "Favourites",
         "noFavorites": "Tap the heart on a place to keep it here.",
-        "unfavorite": "Remove favourite",
+        "unfavorite": "Remove from favourites",
         "recent": "Recent",
         "clearRecent": "Clear recent places",
         "showOnMap": "Show saved places on the map",
@@ -93,7 +93,7 @@
             "satellite": "Satellite",
             "hybrid": "Hybrid",
             "voyager": "Voyager",
-            "dark": "Темна",
+            "dark": "Dark",
             "light": "Світла",
             "topo": "Topographic",
             "cyclosm": "Cycling",
@@ -106,7 +106,7 @@
         }
     },
     "route": {
-        "title": "Directions",
+        "title": "Direction",
         "mode": "Travel mode",
         "profiles": {
             "car": "Car",
@@ -117,7 +117,7 @@
         "to": "Choose a destination",
         "clickMap": "Click on the map…",
         "yourLocation": "Your location",
-        "pickOnMap": "Choose on the map",
+        "pickOnMap": "Show on the map",
         "pickStart": "Click on the map to set the start.",
         "pickEnd": "Click on the map to set the destination.",
         "swap": "Swap start and destination",
@@ -131,7 +131,7 @@
         "directions": {
             "uturn": "make a U-turn",
             "sharp_right": "sharp right",
-            "right": "right",
+            "right": "Night",
             "slight_right": "slight right",
             "straight": "straight",
             "slight_left": "slight left",
@@ -173,13 +173,13 @@
         "source": "Source & licence",
         "connect": "Connect Panoramax",
         "connectHint": "Panoramax is optional: it's for street-level photos. Connect a free account (you log in with OpenStreetMap).",
-        "choose": "Choose a JPEG photo",
+        "choose": "Choose a photo",
         "upload": "Upload",
         "untitled": "Place photo",
         "uploadHint": "Uploaded to Panoramax as {{user}} under CC-BY-SA 4.0. Faces and number plates are blurred automatically; it can take a few minutes to appear.",
         "status": {
             "creating": "Preparing…",
-            "uploading": "Uploading…",
+            "uploading": "Uploading",
             "completing": "Finishing…",
             "done": "Uploaded! Panoramax is processing your photo.",
             "preparing": "Preparing…",
@@ -199,7 +199,7 @@
         "mapillaryMissing": "Mapillary street-level photos need VITE_MAPILLARY_CLIENT_TOKEN on this site.",
         "streetView": "Street view",
         "photoView": "Photo",
-        "uploadTo": "Upload to",
+        "uploadTo": "Upload",
         "commons": {
             "login": "Log in with Wikimedia",
             "loginHint": "Share your photo of this place on Wikimedia Commons, the free media library behind Wikipedia. You need a free Wikimedia account.",
@@ -256,7 +256,7 @@
         "defaultComment": "Update {{name}}",
         "defaultCommentNew": "Add a new place",
         "save": "Upload to OSM",
-        "saving": "Uploading…",
+        "saving": "Uploading",
         "saved": "Saved to OpenStreetMap (changeset {{id}}).",
         "geometryHint": "To move points or draw shapes, use the full editor:",
         "openId": "Open in iD",
@@ -272,12 +272,12 @@
         "submit": "Send note",
         "saving": "Sending…",
         "done": "Thanks! Your note was created.",
-        "view": "View note",
+        "view": "New note",
         "error": "The note couldn't be sent."
     },
     "osm": {
         "login": "Log in with OpenStreetMap",
-        "logout": "Вийти ➜",
+        "logout": "Logged out",
         "loginDone": "Logged in with OpenStreetMap.",
         "loginFailed": "OpenStreetMap login failed ({{error}}).",
         "devServer": "test server",
@@ -286,9 +286,9 @@
     "settings": {
         "title": "Map settings",
         "tabs": {
-            "appearance": "Appearance",
+            "appearance": "Вигляд",
             "map": "Map & routes",
-            "accounts": "Accounts",
+            "accounts": "Облікові записи",
             "css": "Custom CSS",
             "data": "Data"
         },
@@ -305,9 +305,9 @@
             },
             "tiles": "Map colours",
             "tileFilters": {
-                "auto": "Auto",
+                "auto": "Авто",
                 "none": "Original",
-                "dark": "Темна",
+                "dark": "Dark",
                 "dim": "Dimmed"
             },
             "tilesHint": "Darkens street maps to match the theme. Satellite imagery is never changed."
@@ -332,7 +332,7 @@
             }
         },
         "accounts": {
-            "connected": "Connected",
+            "connected": "Connect",
             "disconnect": "Disconnect",
             "soon": "Soon",
             "homesite": "HomeSite account",
@@ -341,7 +341,7 @@
             "homesiteLogin": "Log in",
             "osmHelp": "Log in to edit the map. Notes work without an account.",
             "osmSignedIn": "{{name}} · {{count}} changesets",
-            "osmServer": "Server",
+            "osmServer": "Сервер",
             "osmServerHelp": "Use the test server to try editing without changing the real map.",
             "servers": {
                 "production": "OpenStreetMap",
@@ -363,18 +363,18 @@
             "commonsUploads": "My uploads",
             "mapillaryHelp": "Main source of street-level photos. No login needed to view.",
             "active": "Active",
-            "inactive": "Not set up",
+            "inactive": "Не вказано",
             "mapillaryUpload": "Mapillary only accepts uploads through its own apps:",
             "mapillaryApps": "Mapillary apps",
-            "optional": "Optional"
+            "optional": "необов’язково"
         },
         "data": {
             "summary": "{{favorites}} favourites and {{lists}} lists are saved in this browser.",
             "help": "Export a backup file, or import one on another device. Once the HomeSite account works, this happens automatically.",
-            "export": "Export",
+            "export": "Експортувати",
             "import": "Import",
-            "imported": "Settings imported.",
-            "importFailed": "That file couldn't be imported.",
+            "imported": "Налаштування імпортовано.",
+            "importFailed": "Не вдалося прочитати файл.",
             "reset": "Reset everything",
             "resetConfirm": "Delete all map settings, favourites and lists in this browser?",
             "resetDone": "Map settings reset."

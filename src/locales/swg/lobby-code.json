@@ -24,7 +24,7 @@
     "copyButton": {
         "copy": "Copy",
         "copying": "Copying…",
-        "copied": "Copied!",
+        "copied": "Copied",
         "retry": "Retry",
         "copyAriaLabel": "Copy lobby code",
         "copiedAriaLabel": "Lobby code copied"
@@ -43,7 +43,7 @@
     "activeLabel": "Active",
     "lobbyCodeLabel": "Lobby code",
     "loadingPlaceholder": "Lad grad…",
-    "petCatLabel": "Pet the cat",
+    "petCatLabel": "Open {{name}}",
     "updatedAtLabel": "Updated",
     "noActiveLobbyPlaceholder": "No active lobby",
     "updatedByLabel": "Updated by",

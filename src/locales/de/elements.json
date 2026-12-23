@@ -6,7 +6,7 @@
         "constants": "Constants"
     },
     "close": "Schließen",
-    "back": "Zurück",
+    "back": "Back",
     "search": "Find an element: Fe, iron, 26…",
     "modes": {
         "category": "Groups of elements",
@@ -21,7 +21,7 @@
         "bp": "Boiling point",
         "year": "Discord"
     },
-    "colour": "Farbe",
+    "colour": "Colour",
     "temperature": "Einheit",
     "categories": {
         "alkali": "Alkali metals",
@@ -59,7 +59,7 @@
     },
     "noData": "ohne Datum",
     "ancient": "known since ancient times",
-    "legendLow": "low",
+    "legendLow": "Flow",
     "legendHigh": "high",
     "hover": "Point at an element (or tab to it) to see it here; click it for everything about it.",
     "card": {
@@ -74,7 +74,7 @@
         "category": "Group of elements",
         "group": "Group",
         "period": "Zeitraum",
-        "block": "Uhrzeit",
+        "block": "Black",
         "state": "Standard state",
         "protons": "Protons",
         "electrons": "Electrons",

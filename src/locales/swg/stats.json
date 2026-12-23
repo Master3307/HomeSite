@@ -15,7 +15,7 @@
             "manage": "designed in the FDC manager"
         },
         "reviewedBy": "approved by",
-        "person": "Member",
+        "person": "Members",
         "redesign": "redesigned",
         "reject": "turned down a suggestion for",
         "backfilled": "from before the log",
@@ -32,8 +32,8 @@
         "unknown_other": "{{count}} older designs have nobody on record.",
         "title": "Log"
     },
-    "hours_one": "{{count}} hour",
-    "hours_other": "{{count}} hours",
+    "hours_one": "{{count}} word",
+    "hours_other": "{{count}} word",
     "tile": {
         "pettedToday": "Petted the cat today",
         "suggestions": "Suggestions",
@@ -58,7 +58,7 @@
     },
     "title": "Stats",
     "col": {
-        "person": "Member",
+        "person": "Members",
         "periodDays": "Days (period)",
         "viaManage": "Manager",
         "rateHint": "How many of their answered suggestions were approved",
@@ -77,7 +77,7 @@
         "periodTaps": "Taps (period)",
         "suggested": "Suggested",
         "redesigns": "Redesigns",
-        "direct": "Direct",
+        "direct": "Direction",
         "viaSuggestion": "Suggestions",
         "activeDays": "Days active",
         "level": "Level"
@@ -97,17 +97,17 @@
         "utc": "Days in UTC",
         "today": "Today",
         "week": "7 days",
-        "month": "30 days",
+        "month": "10 days",
         "all": "All time"
     },
     "sortBy": "Sort by {{column}}",
-    "noDate": "no date",
+    "noDate": "No date",
     "sortHint": "Click a column to sort by it.",
     "intro": "For FDC editors: who migrated the most cats, and how the lobby cat is doing. Private profiles are counted but not named.",
     "dailySince": "Counted per day since {{date}}.",
     "perDay": "Per day",
     "mostMigrations": "Most migrations",
-    "split": "{{members}} from members, {{guests}} from guests",
+    "split": "{{members}} by members, {{guests}} by guests",
     "levelFrom": "from {{points}} trust points",
     "lobbyNote": "Taps and pets per member and day are counted since this page exists; the totals go back further.",
     "nobodyYet": "Nobody here yet.",
@@ -121,14 +121,14 @@
     "mostLobby": "Most taps and pets",
     "tab": {
         "migration": "Migration",
-        "lobby": "Lobby cat"
+        "lobby": "LobbyCat"
     },
-    "guests": "Guests",
+    "guests": "Gusts",
     "someone": "Someone",
     "members": "Members",
     "max_one": "max {{count}}",
     "max_other": "max {{count}}",
-    "loading": "Loading stats…",
+    "loading": "Coding stats",
     "private": "Private member",
     "levels": "Trust levels",
     "privateHint": "This member's profile is private, so their name isn't shown.",

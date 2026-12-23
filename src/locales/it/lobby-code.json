@@ -6,7 +6,7 @@
         "sending": "Sending…",
         "open": "Submit code",
         "close": "Chiudi",
-        "done": "Fatto",
+        "done": "Done",
         "hintGuest": "Submitting as {{name}}. The moderators review it before it’s posted.",
         "localAdmin": "Your admin session only works offline in this browser. Log in with the admin code again while the server is reachable to post lobby codes.",
         "send": "Submit code",
@@ -24,7 +24,7 @@
     "copyButton": {
         "copy": "Copy",
         "copying": "Copying…",
-        "copied": "Copied!",
+        "copied": "Copied",
         "retry": "Retry",
         "copyAriaLabel": "Copy lobby code",
         "copiedAriaLabel": "Lobby code copied"
@@ -43,7 +43,7 @@
     "activeLabel": "Active",
     "lobbyCodeLabel": "Lobby code",
     "loadingPlaceholder": "Caricamento…",
-    "petCatLabel": "Pet the cat",
+    "petCatLabel": "Open {{name}}",
     "updatedAtLabel": "Updated",
     "noActiveLobbyPlaceholder": "No active lobby",
     "updatedByLabel": "Updated by",

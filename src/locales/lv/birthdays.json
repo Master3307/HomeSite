@@ -15,7 +15,7 @@
         "title": "My birthday dress code"
     },
     "mine": {
-        "empty": "Not added yet.",
+        "empty": "Not saved yet",
         "month": "Month",
         "lockWarning": "Saving locks the date for 6 months.",
         "saved": "Saved. The bot's /birthday knows it too.",
@@ -36,9 +36,9 @@
         "next": "Next celebration: {{date}}"
     },
     "title": "Birthdays",
-    "inDays_zero": "in {{count}} day",
-    "inDays_one": "in {{count}} days",
-    "inDays_other": "in {{count}} days",
+    "inDays_zero": "{{count}} day",
+    "inDays_one": "",
+    "inDays_other": "{{count}} day",
     "banner": {
         "makeOne": "Pick your birthday dress code",
         "today": "Today we celebrate",
@@ -56,7 +56,7 @@
         "other": "It's {{name}}'s birthday today! 🎂 Say happy birthday!",
         "you": "Happy birthday!! 🎂 Today is all about you."
     },
-    "tomorrow": "tomorrow",
+    "tomorrow": "Tomorrow",
     "profileLine": "Birthday: {{date}}",
     "openDiscord": "Open their user card on Discord",
     "login": "Log in with Discord",

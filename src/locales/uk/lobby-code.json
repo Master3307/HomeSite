@@ -22,9 +22,9 @@
         "changeName": "Change name"
     },
     "copyButton": {
-        "copy": "Копіювати",
+        "copy": "Copy",
         "copying": "Copying…",
-        "copied": "Copied!",
+        "copied": "Copied",
         "retry": "Retry",
         "copyAriaLabel": "Copy lobby code",
         "copiedAriaLabel": "Lobby code copied"
@@ -43,7 +43,7 @@
     "activeLabel": "Active",
     "lobbyCodeLabel": "Lobby code",
     "loadingPlaceholder": "Завантаження…",
-    "petCatLabel": "Pet the cat",
+    "petCatLabel": "Open {{name}}",
     "updatedAtLabel": "Оновлення",
     "noActiveLobbyPlaceholder": "No active lobby",
     "updatedByLabel": "Updated by",

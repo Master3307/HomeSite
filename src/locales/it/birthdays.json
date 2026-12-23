@@ -15,7 +15,7 @@
         "title": "My birthday dress code"
     },
     "mine": {
-        "empty": "Not added yet.",
+        "empty": "Not saved yet",
         "month": "Month",
         "lockWarning": "Saving locks the date for 6 months.",
         "saved": "Saved. The bot's /birthday knows it too.",
@@ -23,7 +23,7 @@
         "add": "Add my birthday",
         "private": "Others see the day and month on the list and your profile (if they may see your profile). The year only helps the bot count your age.",
         "optional": "(optional, never shown)",
-        "save": "Salva",
+        "save": "Save",
         "title": "My birthday",
         "today": "Today is your celebration! 🎉",
         "locked": "You can change it again on {{date}}. Made a mistake? Ask <contact>MrKoby07</contact> to fix it.",
@@ -36,15 +36,15 @@
         "next": "Next celebration: {{date}}"
     },
     "title": "Compleanni",
-    "inDays_one": "in {{count}} day",
-    "inDays_many": "in {{count}} days",
-    "inDays_other": "in {{count}} days",
+    "inDays_one": "{{count}} day",
+    "inDays_many": "",
+    "inDays_other": "{{count}} day",
     "banner": {
         "makeOne": "Pick your birthday dress code",
         "today": "Today we celebrate",
         "yours": "Happy birthday to you!",
         "dressCode": "Birthday dress code",
-        "label": "Compleanno"
+        "label": "Birthday"
     },
     "loginText": "Log in to add your birthday and get reminders.",
     "reminderHint": "Reminders come as a DM from the bot. Your DMs from server members need to be open.",
@@ -56,7 +56,7 @@
         "other": "It's {{name}}'s birthday today! 🎂 Say happy birthday!",
         "you": "Happy birthday!! 🎂 Today is all about you."
     },
-    "tomorrow": "tomorrow",
+    "tomorrow": "Tomorrow",
     "profileLine": "Birthday: {{date}}",
     "openDiscord": "Open their user card on Discord",
     "login": "Unisciti al server Discord",

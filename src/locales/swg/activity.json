@@ -7,7 +7,7 @@
     },
     "levels": {
         "detail": "detail",
-        "normal": "normal",
+        "normal": "Normal",
         "risky": "risky"
     },
     "views": {
