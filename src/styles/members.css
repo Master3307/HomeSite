@@ -899,6 +899,12 @@
   flex-wrap: wrap;
   gap: 8px;
 }
+@media (max-width: 480px) {
+  /* All of them in one row. */
+  .settings-swatches {
+    gap: 4px;
+  }
+}
 /* The site's own colour (what "no colour picked" looks like). */
 .settings-swatch--default {
   --swatch: var(--accent-default, #b60b0b);

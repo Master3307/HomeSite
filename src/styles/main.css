@@ -2263,6 +2263,24 @@ legend,
 :root.motion-light .maps {
   --maps-glass: var(--maps-glass-strong);
 }
+/* Phones: these float over the text itself, so they can't be glass (and blurring is hard work there). */
+@media (max-width: 750px) {
+  :root :is(.login-below-head .loginButton, .picker .theme-toggle, .picker select, .accountMenu) {
+    background-color: var(--bg-secondary);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .picker.picker.picker {
+    --lang-surface: var(--bg-secondary);
+  }
+  .picker .picker-trigger {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .head {
+    background-color: color-mix(in srgb, var(--bg-secondary) 72%, transparent);
+  }
+}
 /* Over a picture of one's own the dash's glass needs more colour. */
 :root.motion-light .dash--backdrop {
   --dash-glass-share: 72%;

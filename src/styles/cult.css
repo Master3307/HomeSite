@@ -370,6 +370,13 @@ body.cult-page .lobby-panel {
   padding: 8px 16px 40px;
 }
 
+@media (max-width: 750px) {
+  /* The buttons at the bottom of the window float over the page's end. */
+  .cult-page .cult-footer {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+}
+
 .cult-page .cult-footer p {
   display: inline-flex;
   align-items: center;

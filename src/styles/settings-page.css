@@ -228,11 +228,11 @@ body.settings-from-dash[style*="--dash-accent"] .settings-main {
     z-index: 5;
     display: flex;
     gap: 6px;
-    margin: 0 -16px;
-    padding: 8px 16px;
+    padding: 5px;
+    border-radius: 18px;
     overflow-x: auto;
-    background: color-mix(in srgb, var(--bg-primary) 88%, transparent);
-    backdrop-filter: blur(10px);
+    background: var(--bg-secondary);
+    box-shadow: 0 6px 18px rgb(0 0 0 / 0.18);
     scrollbar-width: none;
   }
   .settings-tabs button {
