@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useLayoutEffect } from 'react'
 
 /* Dispatched on the cat's hitbox by lib/catEntrance.js whenever one of its animations starts. */
 const CAT_MOVES_EVENT = 'cat-moves'
@@ -22,6 +22,26 @@ function movementOf(elements) {
  * still while the cat is petted.
  */
 export function useBubbleFollow(hitboxRef, bubbleRef, bubbleId, side) {
+  // Above the cat it's wider than that: near the window's edge it moves aside, so all of it can be read.
+  useLayoutEffect(() => {
+    const bubble = bubbleRef.current
+    if (!bubble || !bubbleId || side !== 'above') return undefined
+    const stay = () => {
+      const cat = bubble.parentElement.getBoundingClientRect()
+      const middle = (cat.left + cat.right) / 2
+      const half = bubble.offsetWidth / 2
+      const over = Math.max(0, middle + half + 8 - document.documentElement.clientWidth) || Math.min(0, middle - half - 8)
+      // The tail needs its place between the round corners.
+      const most = Math.max(0, half - 26)
+      bubble.style.setProperty('--cat-aside', `${Math.max(-most, Math.min(most, over))}px`)
+    }
+    stay()
+    window.addEventListener('resize', stay)
+    return () => {
+      window.removeEventListener('resize', stay)
+      bubble.style.removeProperty('--cat-aside')
+    }
+  }, [bubbleRef, bubbleId, side])
   useEffect(() => {
     const hitbox = hitboxRef.current
     const bubble = bubbleRef.current

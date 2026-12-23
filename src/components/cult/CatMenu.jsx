@@ -24,11 +24,14 @@ export default function CatMenu({ name, atHome, dragging, children }) {
   }
   const trigger = useMenuTrigger(({ x, y }) => {
     if (dragging.current) return
+    const emotes = document.querySelector('.cat-host .cat-button--emotes')
     setMenu({
       x,
       y,
       label: name,
       items: [
+        // Its button, which is there when the game's emojis are imported (CatEmotes.jsx).
+        emotes && { label: t('ui.allEmotes'), icon: 'celebration', onSelect: () => emotes.click() },
         { label: t('ui.settings', { name }), icon: 'tune', onSelect: settings },
         { label: t('ui.visitHome', { name }), icon: 'home', onSelect: visit },
         !atHome && { label: t('ui.sendHome', { name }), icon: 'pets', onSelect: sendCatHome },
@@ -40,7 +43,7 @@ export default function CatMenu({ name, atHome, dragging, children }) {
       <div className="cat-menu-area" {...trigger}>
         {children}
       </div>
-      {createPortal(<DashMenu menu={menu} onClose={() => setMenu(null)} />, document.body)}
+      {createPortal(<DashMenu cat={false} menu={menu} onClose={() => setMenu(null)} />, document.body)}
       {editing && createPortal(<Suspense fallback={null}><CatSettings onClose={() => setEditing(false)} /></Suspense>, document.body)}
     </>
   )

@@ -150,108 +150,9 @@
     }
   }
 
-  /* =========================================================
-     Petting hearts
-     ========================================================= */
-
-  /* Overlay does not affect layout or intercept clicks. */
-  .cat-hearts {
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-
-    overflow: visible;
-    pointer-events: none;
-  }
-
-  .lobby-cat-wrap .cat-hearts {
-    z-index: 4;
-  }
-
-  /* Fixed-size hearts, centered on their spawn positions. */
-  .cat-heart-position {
-    position: absolute;
-    width: 36px;
-    transform: translate(-50%, -50%);
-    pointer-events: none;
-  }
-
-  /* Movement and opacity only: no mid-flight size change. */
-  .cat-petting-heart {
-    display: block;
-    width: 100%;
-    height: auto;
-    opacity: 0;
-    scale: none;
-    pointer-events: none;
-    transform-origin: center;
-
-    animation:
-      cat-heart-rise 1s linear 240ms both,
-      cat-heart-opacity 1s linear 240ms both;
-  }
-
-  /* Constant-speed upward movement. */
-  @keyframes cat-heart-rise {
-    from {
-      transform: translateY(4px);
-    }
-
-    to {
-      transform: translateY(-72px);
-    }
-  }
-
-  /* Fade in, remain visible, then fade out as movement ends. */
-  @keyframes cat-heart-opacity {
-    0% {
-      opacity: 0;
-      animation-timing-function: ease-out;
-    }
-
-    10% {
-      opacity: 1;
-    }
-
-    65% {
-      opacity: 1;
-      animation-timing-function: ease-in-out;
-    }
-
-    100% {
-      opacity: 0;
-    }
-  }
-
-  /* Reduced-motion hearts fade without rising or scaling. */
-  @keyframes cat-heart-fade {
-    0% {
-      opacity: 0;
-      animation-timing-function: ease-out;
-    }
-
-    10% {
-      opacity: 1;
-    }
-
-    65% {
-      opacity: 1;
-      animation-timing-function: ease-in-out;
-    }
-
-    100% {
-      opacity: 0;
-    }
-  }
-
   @media (prefers-reduced-motion: reduce) {
     .cat-idle-animation {
       animation: none;
-    }
-
-    .cat-petting-heart {
-      transform: none;
-      animation: cat-heart-fade 1.4s linear 500ms both;
     }
   }
 
@@ -379,7 +280,6 @@
   clip-path: path("M0 0H7C7.5 7 11.5 12.5 19 16.2C20.2 16.8 20 18 18.6 18H0Z");
 }
 
-
 .cat-speech__text {
   margin: 0;
 }
@@ -424,10 +324,6 @@
 .cat-speech__choice:hover:not(:disabled) {
   background: #ffe0e0;
   transform: translateY(-1px) scale(1.03);
-}
-
-.cat-speech__choice:active:not(:disabled) {
-  transform: scale(0.96);
 }
 
 .cat-speech__choice:focus-visible {
@@ -520,17 +416,18 @@
   transform: scaleX(-1);
 }
 .cat-speech--above {
-  right: 50%;
+  /* `--cat-aside`: as far as it has to move to stay inside the window (useBubbleFollow.js); its tail stays at the cat. */
+  right: calc(50% + var(--cat-aside, 0px));
   bottom: calc(100% + var(--cat-speech-gap));
   border-radius: 14px;
   translate: calc(50% + var(--cat-dx, 0px)) var(--cat-dy, 0);
-  transform-origin: center bottom;
+  transform-origin: calc(50% + var(--cat-aside, 0px)) bottom;
 }
 /* Straight down, at the middle of the cat. */
 .cat-speech--above::after {
   right: auto;
   bottom: -12px;
-  left: calc(50% - 10px);
+  left: calc(50% - 10px + var(--cat-aside, 0px));
   width: 20px;
   height: 13px;
   clip-path: path("M0 0H20V1C14.5 2.5 12.5 7 11.2 11.8C10.8 13.2 9.2 13.2 8.8 11.8C7.5 7 5.5 2.5 0 1Z");
@@ -865,45 +762,70 @@
   pointer-events: none;
   transform-origin: 50% 100%;
 }
+.snow-art {
+  --snow-line: #5f4949;
+}
 .snow-art svg {
   display: block;
   width: 100%;
   overflow: visible;
-  stroke: #3a2f2b;
-  stroke-width: 3.4;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 .snow-art [data-part] {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
+  transform-box: view-box;
+  transform-origin: 60px 118px;
+}
+.snow-art .edge {
+  fill: var(--snow-line);
+  stroke: var(--snow-line);
+  stroke-width: 9.6;
 }
 .snow-art .snow {
-  fill: #f7fbff;
+  fill: #fff;
 }
 .snow-art .shade {
-  fill: #cfdff0;
-  stroke: none;
+  fill: #dcf7fd;
+}
+.snow-art .ice {
+  fill: #abdce1;
 }
 .snow-art .coal {
-  fill: #3a2f2b;
-  stroke: none;
+  fill: var(--snow-line);
 }
-.snow-art :is(.twig, .smile) {
+.snow-art :is(.twig, .smile, .fold, .crack) {
   fill: none;
+  stroke: var(--snow-line);
 }
 .snow-art .twig {
-  stroke: #6b4a35;
+  stroke-width: 5.6;
 }
 .snow-art .smile {
-  stroke-width: 2.6;
-}
-.snow-art .carrot {
-  fill: #f0913a;
-  stroke-width: 2.4;
+  transform-box: fill-box;
+  transform-origin: center;
+  stroke-width: 3.6;
 }
 .snow-art .scarf {
-  fill: var(--scarf);
+  fill: #f34457;
+}
+.snow-art .scarf-shade {
+  fill: #d02a3a;
+}
+.snow-art .fold {
+  stroke: #d02a3a;
+  stroke-width: 3.6;
+}
+/* Flying about on its own: outlined all around. */
+.snow-art .piece {
+  stroke: var(--snow-line);
+  paint-order: stroke;
+}
+.snow-art .piece:not([stroke-width]) {
+  stroke-width: 9.6;
+}
+/* The heap it started with is in the body now, until that's gone again. */
+.snow-cat.has-body:not(.is-smashed) [data-part="pile"] {
+  opacity: 0;
 }
 /* Clickable as a box, whichever pieces are left of it. */
 .snow-cat svg {
@@ -913,21 +835,18 @@
   pointer-events: auto;
 }
 .snow-cat .crack {
-  fill: none;
-  stroke-width: 2.4;
+  stroke-width: 2.8;
   opacity: 0;
 }
 .snow-cat:is([data-hits="1"], [data-hits="2"]) .crack[data-hit="1"],
 .snow-cat[data-hits="2"] .crack[data-hit="2"] {
   opacity: 1;
 }
-.snow-cat .carrot {
-  transform-box: fill-box;
-  transform-origin: 0 50%;
-  transition: transform 0.15s ease-out;
+.snow-cat:is([data-hits="1"], [data-hits="2"]) .smile {
+  transform: scaleY(-1);
 }
-.snow-cat:is([data-hits="1"], [data-hits="2"]) .carrot {
-  transform: rotate(22deg);
+.snow-cat[data-hits="2"] .ear {
+  display: none;
 }
 .snow-cat[data-hits="2"] :is([data-part="head"], [data-part="face"]) {
   transform-box: view-box;
@@ -953,7 +872,168 @@
   z-index: 900;
   pointer-events: none;
 }
-html:has(.cat-entrance[data-moving], .cat-cloud, .cat-balloon, .cat-jetpack, .cat-heli) {
+.snow-cat__heart {
+  position: absolute;
+  bottom: 30%;
+  left: 27%;
+}
+/* Effects over the whole window (lib/catMoves.js `overWindow`), in front of the pages' headers, so those can be hit too. */
+.cat-over {
+  position: fixed;
+  inset: 0;
+  z-index: 10060;
+  pointer-events: none;
+}
+/* All of the page, and never makes it longer. */
+.cat-over--page,
+.cat-over--loose-page {
+  position: absolute;
+  overflow: clip;
+}
+/* Hearts and feelings that have left the cat: just above it (`.cat-host--away`). */
+.cat-over--loose-page,
+.cat-over--loose-window {
+  z-index: 901;
+}
+.cat-loose {
+  position: absolute;
+  transform-origin: 0 0;
+}
+.letter-storm {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* The colour its letters are drawn in (lib/letterStorm.js). */
+  color: var(--text-primary);
+}
+.cat-sky-show {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: transparent;
+  pointer-events: none;
+}
+/* Fireworks need a bit of night. */
+:root[data-theme="light"] .cat-sky-show {
+  background: rgb(24 16 48 / 45%);
+}
+.cat-rocket {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: center / 100% 100% no-repeat;
+  /* Its nose is what follows the path. */
+  transform-origin: 93% 50%;
+  offset-anchor: 93% 50%;
+}
+.cat-burst,
+.cat-snowball {
+  position: fixed;
+}
+.cat-snowball {
+  pointer-events: none;
+}
+.cat-over--page > .cat-snowball {
+  position: absolute;
+}
+/* Snow on the cat itself, over everything it wears. */
+.bongo-cat > .cat-snowed {
+  position: absolute;
+  z-index: 60;
+}
+/* Snow flying off where one hits (lib/snowSplash.js). */
+.cat-splash {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.cat-snowball__picture {
+  position: absolute;
+  background: center / contain no-repeat;
+}
+
+/* =========================================================
+   Pictures from the game for its animations (lib/catProps.js),
+   and what it does while nobody is there (lib/catAway.js)
+   ========================================================= */
+.cat-art {
+  display: block;
+  flex: none;
+}
+.cat-emote {
+  position: absolute;
+  top: 30%;
+  z-index: 4;
+  pointer-events: none;
+}
+/* Its origin: the middle of the cat, on the ground. */
+.cat-scene {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  z-index: 3;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.cat-scene--behind {
+  z-index: 0;
+}
+.cat-scene > * {
+  position: absolute;
+  bottom: 0;
+}
+.cat-scene > .cat-art {
+  transform-origin: 50% 100%;
+}
+.cat-scene > .cat-art[style*="YarnBall"] {
+  transform-origin: 38% 50%;
+}
+.cat-drop {
+  border: 1.5px solid #3a2f2b;
+  border-radius: 50%;
+  background: #7a4a33;
+}
+/* zZz */
+.cat-breaths {
+  position: absolute;
+  bottom: 62%;
+  z-index: 5;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.cat-breaths__one {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+}
+.cat-breaths__dream {
+  position: absolute;
+  top: 17%;
+  left: 27%;
+}
+.cat-hitbox.is-asleep .cat-idle-animation {
+  animation: cat-sleep-breath 4.4s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+@keyframes cat-sleep-breath {
+  0%,
+  100% {
+    transform: scaleY(0.97);
+  }
+  50% {
+    transform: scaleY(0.9);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cat-hitbox.is-asleep .cat-idle-animation {
+    animation: none;
+  }
+}
+html:has(.cat-entrance[data-moving], .cat-cloud, .cat-balloon, .cat-jetpack, .cat-heli, .cat-extra, .cat-scene) {
   overflow-x: hidden;
 }
 /* On the move it's caught where it's seen (with some room: it's quick), not where it belongs. */
@@ -1132,8 +1212,116 @@ html:has(.cat-entrance[data-moving], .cat-cloud, .cat-balloon, .cat-jetpack, .ca
 .cat-box.is-open {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 188 104'%3E%3Cg stroke='%233a2f2b' stroke-width='3' stroke-linejoin='round'%3E%3Cpath fill='%23b98a55' d='M24 18L3 34l3 12 18-12zM164 18l21 16-3 12-18-12z'/%3E%3Cpath fill='%23d3a670' d='M24 18h140v84H24z'/%3E%3Cpath fill='%23f0dcb0' d='M84 18h20v14H84z'/%3E%3C/g%3E%3Cg fill='%238a6238'%3E%3Cellipse cx='140' cy='84' rx='7' ry='5.5'/%3E%3Ccircle cx='131' cy='76' r='2.8'/%3E%3Ccircle cx='137' cy='72' r='2.8'/%3E%3Ccircle cx='144' cy='72' r='2.8'/%3E%3Ccircle cx='149.5' cy='76' r='2.8'/%3E%3C/g%3E%3C/svg%3E");
 }
+.cat-box__bow {
+  position: absolute;
+  bottom: 78%;
+  left: 50%;
+  margin-left: -21%;
+  transition: transform 0.35s ease-in, opacity 0.35s ease-in;
+}
+.cat-box.is-open .cat-box__bow {
+  transform: translate(70%, -120%) rotate(60deg);
+  opacity: 0;
+}
+.cat-pumpkin {
+  position: absolute;
+  bottom: calc(100% - var(--lobby-cat-full));
+  left: 3%;
+  z-index: 2;
+  transform-origin: center bottom;
+}
+/* Its paws on the edge it climbs over. */
+.cat-paw {
+  position: absolute;
+  bottom: -5%;
+  z-index: 3;
+  width: 17%;
+  aspect-ratio: 44 / 34;
+  margin-left: -8.5%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 34'%3E%3Cpath fill='%23fff' stroke='%235f4949' stroke-width='4.5' d='M22 2.5C34 2.5 41.5 9 41.5 18S35 31.5 22 31.5 2.5 27 2.5 18 10 2.5 22 2.5z'/%3E%3Cpath fill='none' stroke='%235f4949' stroke-width='3.5' stroke-linecap='round' d='M15.5 21.5V29M28.5 21.5V29'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.cat-sled {
+  position: absolute;
+  bottom: calc(100% - var(--lobby-cat-full));
+  left: -12%;
+  width: 124%;
+  aspect-ratio: 200 / 56;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 56'%3E%3Cg stroke='%235f4949' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M48 26v20M100 26v20M146 26v20' fill='none' stroke-width='7'/%3E%3Cpath d='M10 49h152c20 0 30-10 29-24-1-9-12-12-16-5' fill='none' stroke-width='7'/%3E%3Cpath d='M10 49h152c20 0 30-10 29-24-1-9-12-12-16-5' fill='none' stroke='%23f34457' stroke-width='2.5'/%3E%3Cpath fill='%23d39a5e' d='M14 16h146c5 0 8 2 8 5s-3 6-8 6H14c-5 0-7-3-7-6s2-5 7-5z'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  transform-origin: 50% 100%;
+  pointer-events: none;
+}
+/* It sits in these: they turn the way it goes (`--way`). */
+.cat-plane,
+.cat-board {
+  position: absolute;
+  z-index: 4;
+  scale: var(--way, 1) 1;
+  pointer-events: none;
+}
+.cat-plane {
+  top: 50%;
+  left: -32%;
+  width: 164%;
+  aspect-ratio: 220 / 96;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 96'%3E%3Cg stroke='%235f4949' stroke-width='4.5' stroke-linejoin='round'%3E%3Cpath fill='%23cfe3ee' d='M58 44L214 26 84 90z'/%3E%3Cpath fill='%23fff' d='M6 34L214 26 60 58z'/%3E%3Cpath fill='%23e6f1f7' d='M60 58L214 26 84 90z'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+}
+.cat-board {
+  top: calc(var(--lobby-cat-full) - 3%);
+  left: -4%;
+  width: 108%;
+  aspect-ratio: 200 / 48;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 48'%3E%3Cg stroke='%235f4949' stroke-width='4.5' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath fill='%23f34457' d='M8 6c4-4 8 0 14 5 5 4 10 5 16 5h124c6 0 11-1 16-5 6-5 10-9 14-5 3 3 0 8-6 13-7 6-14 8-24 8H38c-10 0-17-2-24-8C8 14 5 9 8 6z'/%3E%3Ccircle fill='%23ffd66b' cx='52' cy='36' r='9'/%3E%3Ccircle fill='%23ffd66b' cx='148' cy='36' r='9'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+}
+.cat-hitbox > .cat-board {
+  z-index: 1;
+}
+.cat-crumb {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  z-index: 3;
+  border: 1.5px solid #5f4949;
+  border-radius: 45% 55% 50% 40%;
+  background: #8b684a;
+  pointer-events: none;
+}
+.cat-suitcase {
+  position: absolute;
+  top: calc(var(--lobby-cat-full) - 8%);
+  z-index: 4;
+  width: 42%;
+  aspect-ratio: 100 / 82;
+  margin-left: -21%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 82'%3E%3Cg stroke='%235f4949' stroke-width='5' stroke-linejoin='round'%3E%3Cpath fill='none' d='M37 20V9c0-3 2-5 5-5h16c3 0 5 2 5 5v11'/%3E%3Crect fill='%23c98a4e' x='4' y='20' width='92' height='58' rx='9'/%3E%3Cpath fill='%23f0c98a' d='M20 20h12v58H20zM68 20h12v58H68z'/%3E%3C/g%3E%3Cg fill='%23fff'%3E%3Cellipse cx='50' cy='55' rx='7.5' ry='6'/%3E%3Ccircle cx='40.5' cy='47' r='3'/%3E%3Ccircle cx='46.5' cy='42.5' r='3'/%3E%3Ccircle cx='53.5' cy='42.5' r='3'/%3E%3Ccircle cx='59.5' cy='47' r='3'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+  translate: 0 -100%;
+  pointer-events: none;
+}
+.cat-ufo {
+  position: absolute;
+  bottom: 0;
+  left: -30%;
+  z-index: 3;
+  width: 160%;
+  aspect-ratio: 220 / 100;
+  pointer-events: none;
+}
+.cat-ufo__ship {
+  position: absolute;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 100'%3E%3Cg stroke='%235f4949' stroke-width='4.5' stroke-linejoin='round'%3E%3Cpath fill='%23bfeef2' d='M66 48c0-28 18-43 44-43s44 15 44 43z'/%3E%3Cpath fill='%23b8a9e8' d='M110 42c56 0 104 12 104 27 0 13-46 25-104 25S6 82 6 69c0-15 48-27 104-27z'/%3E%3C/g%3E%3Cpath d='M80 32c3-9 9-14 17-16' fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round'/%3E%3Cg fill='%23ffe27a' stroke='%235f4949' stroke-width='3'%3E%3Ccircle cx='36' cy='68' r='7'/%3E%3Ccircle cx='72' cy='76' r='7'/%3E%3Ccircle cx='110' cy='79' r='7'/%3E%3Ccircle cx='148' cy='76' r='7'/%3E%3Ccircle cx='184' cy='68' r='7'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+}
+.cat-ufo__beam {
+  position: absolute;
+  top: 84%;
+  left: 14%;
+  width: 72%;
+  height: 210%;
+  background: linear-gradient(to bottom, rgb(255 240 160 / 75%), rgb(255 240 160 / 22%));
+  clip-path: polygon(27% 0, 73% 0, 100% 100%, 0 100%);
+  transform-origin: 50% 0;
+}
 /* The blurred page head would cut through whatever hangs from above. */
-:root:has(.cat-vine, .cat-balloon, .cat-jetpack, .cat-heli) .head {
+:root:has(.cat-vine, .cat-balloon, .cat-jetpack, .cat-heli, .cat-extra) .head {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }

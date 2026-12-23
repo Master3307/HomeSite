@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import twemoji from '@twemoji/api'
-import { supportedLngs } from '../lib/i18n'
+import { borrowLanguage, giveLanguageBack, supportedLngs } from '../lib/i18n'
+import { letterStorm } from '../lib/letterStorm'
 import { useAccountSettings } from '../lib/accountSettings.jsx'
 
 const twemojiOptions = {
@@ -37,9 +38,11 @@ function EmojiText({ text }) {
 
 /** `inline`: inside a page (settings), opening downwards; else the corner switch. */
 export default function LanguageSwitch({ inline = false }) {
-  const { t } = useTranslation('language')
+  const { t, i18n } = useTranslation('language')
   const { language, setLanguage } = useAccountSettings()
   const pickerRef = useRef(null)
+  // What the page shows: another one for a moment after a snowball (lib/letterStorm.js).
+  const shown = supportedLngs.includes(i18n.language) ? i18n.language : language
 
   const languageLabel = t('label', {
     defaultValue: 'Language',
@@ -77,10 +80,15 @@ export default function LanguageSwitch({ inline = false }) {
       }
     }
 
+    const picker = pickerRef.current
+    const handleSnowball = () => letterStorm(picker, { borrow: borrowLanguage, giveBack: giveLanguageBack })
+
     document.addEventListener('pointerdown', handlePointerDown)
     document.addEventListener('keydown', handleKeyDown)
+    picker.addEventListener('snowball', handleSnowball)
 
     return () => {
+      picker.removeEventListener('snowball', handleSnowball)
       document.removeEventListener('pointerdown', handlePointerDown)
       document.removeEventListener('keydown', handleKeyDown)
     }
@@ -91,9 +99,9 @@ export default function LanguageSwitch({ inline = false }) {
       <details ref={pickerRef} className="picker-dropdown">
         <summary
           className="picker-trigger"
-          aria-label={`${languageLabel}: ${getLanguageName(language)}`}
+          aria-label={`${languageLabel}: ${getLanguageName(shown)}`}
         >
-          <EmojiText text={getLanguageName(language)} />
+          <EmojiText text={getLanguageName(shown)} />
 
           <span
             className="material-symbols-outlined"

@@ -862,6 +862,26 @@ function registerFdcWeb(app, { requireStorage, getRequestSession, getDatabase = 
   );
 
   let emojiCache = null;
+  // One request to the bot at a time, however many ask.
+  const allEmojis = (maxAge) => {
+    if (!emojiCache || emojiCache.at < Date.now() - maxAge) {
+      const value = botFetch("/fdc/emojis");
+      const mine = { value, at: Date.now() };
+      emojiCache = mine;
+      value.catch(() => emojiCache === mine && (emojiCache = null));
+    }
+    return emojiCache.value;
+  };
+
+  // The lobby cat's emoji bar (CatEmotes.jsx), for everyone: only names and ids, which every message with them shows as well.
+  app.get(
+    "/lobby-cat/emojis",
+    readLimiter,
+    route(async () => {
+      const { guild, bot } = await allEmojis(10 * 60_000);
+      return { emojis: [...guild, ...bot].map(({ id, name, animated }) => ({ id, name, animated })) };
+    }),
+  );
 
   app.get(
     "/fdc/emojis",
@@ -873,10 +893,7 @@ function registerFdcWeb(app, { requireStorage, getRequestSession, getDatabase = 
         throw httpError(403, "Only FDC editors can browse server emojis here.");
       }
 
-      if (!emojiCache || emojiCache.expires < Date.now()) {
-        emojiCache = { value: await botFetch("/fdc/emojis"), expires: Date.now() + 60_000 };
-      }
-      return emojiCache.value;
+      return allEmojis(60_000);
     }),
   );
 

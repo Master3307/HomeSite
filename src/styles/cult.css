@@ -442,7 +442,7 @@ body.cult-page .lobby-panel {
   position: absolute;
   top: 10px;
   /* Left of the cat (its drums hang below the line). */
-  right: calc(24px + 130px + 14px);
+  right: calc(24px + var(--cat-width, 130px) + 14px);
   z-index: 1;
   display: flex;
   flex-direction: column;
@@ -468,11 +468,21 @@ body.cult-page .lobby-panel {
 @media (max-width: 760px) {
   .cult-page .cult-section--game > .tap-counter {
     top: 6px;
-    right: calc(16px + 110px + 10px);
+    right: calc(16px + var(--cat-width, 110px) + 10px);
     flex-direction: row;
     gap: 10px;
   }
   .cult-page .cult-section--game > .tap-counter .tap-counter__mine {
     display: none;
+  }
+}
+/* Next to the cat there's only room for the icons and numbers. */
+@media (max-width: 480px) {
+  .cult-page .cult-section--game > .tap-counter .tap-counter__what {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }

@@ -109,8 +109,22 @@ export const i18nReady = i18n
 
 document.documentElement.setAttribute('lang', i18n.language)
 
+/* Another language for a moment (a snowball on the switch, lib/letterStorm.js). It's never stored: what the visitor picked, also meanwhile, stays theirs. */
+let borrowed = null
+export async function borrowLanguage() {
+  const others = supportedLngs.filter((code) => code !== i18n.language && code !== getInitialLanguage())
+  if (!others.length) return
+  borrowed = others[Math.floor(Math.random() * others.length)]
+  await i18n.changeLanguage(borrowed)
+}
+export async function giveLanguageBack() {
+  borrowed = null
+  if (i18n.language !== getInitialLanguage()) await i18n.changeLanguage(getInitialLanguage())
+}
+
 i18n.on('languageChanged', (lng) => {
   document.documentElement.setAttribute('lang', lng)
+  if (lng === borrowed) return
   try {
     localStorage.setItem(LANGUAGE_KEY, lng)
   } catch {

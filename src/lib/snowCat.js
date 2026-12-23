@@ -1,48 +1,59 @@
-import { dust, isCalm, land, node, puff } from './catEntrance.js'
+import { dust, floatUp, land, node, puff } from './catMoves.js'
+import { art, emote, loadArt, poof } from './catProps.js'
 
 /*
- * In winter the lobby cat builds a snow cat next to itself when nobody has
- * touched anything for a while, and shows it when someone is back. It melts a
- * little later, or falls apart when the cat goes somewhere else. Three clicks
- * smash it: a crack, then an ear and an arm, then all of it.
+ * In winter the lobby cat builds a snow cat next to itself while nobody is
+ * there (lib/catAway.js), and shows it when someone is back. It melts a little
+ * later, or falls apart when the cat goes somewhere else. Three clicks
+ * smash it: a crack, then an ear and an arm, then all of it. That one it pays
+ * back with a snowball.
  */
 
-const QUIET_MS = [90_000, 300_000] // how long nobody must be there: somewhere in between, another time each time
-const CHECK_MS = 3000
-const MELT_AFTER_MS = 30_000
 const BUILDING_MS = 7600
 
 /** December to February. */
 export const isSnowy = (date = new Date()) => [11, 0, 1].includes(date.getMonth())
-export const quietTime = (random = Math.random) => QUIET_MS[0] + random() * (QUIET_MS[1] - QUIET_MS[0])
 
-const SCARVES = ['#d9534f', '#4f8fd1', '#e0a43a', '#5aa66a']
-const HEAD = 'M32 45C29 34 30 23 33 13C34 9 38 9 41 12L51 22C57 20 65 20 71 22L80 11C83 8 87 9 88 13C90 23 90 34 88 45C91 60 79 69 60 69C41 69 29 60 32 45Z'
-const HEAD_BROKEN = HEAD.replace('C29 34 30 23 33 13C34 9 38 9 41 12L51 22', 'C30.5 39 30 33 30.5 28L35 30L38 24.5L43 26.5L46 20.5L51 22')
-const TWIG_LEFT = '<path class="twig" d="M24 84L6 70M13 75.5L5 78M12 74.5L13 65"/>'
-const TWIG_RIGHT = '<path class="twig" d="M96 84L114 68M107 74L116 77M108 73L106 63"/>'
-const CARROT = '<path class="carrot" d="M57 44.5C60 42 63 43 77 48.5C65 51 58 51 57 44.5Z"/>'
-const SCARF = '<path class="scarf" d="M75 73L87 95L76 99L66 77Z"/><path class="scarf" d="M33 62C46 71 75 71 88 61C92 65 91 71 88 74C75 81 46 82 34 75C30 71 30 66 33 62Z"/>'
+/*
+ * Drawn like the game's own snow cat emoji, but in pieces: one outline around
+ * all of it (`edge`, under every fill), nothing between the parts.
+ */
+const BODY = 'M30 58C23 71 20 82 20.5 91C22 107 35 116 55 116.5H68C88 116 102 104 102 87C102 79 98 70 92 58Z'
+const HEAD_FROM = 'M28.2 32C27 39 27 46 30 57C45 66 75 66 91 57C92 46 92 39 91.3 32C91 27 94.5 22 94.7 17C95 12 94.5 10 92 10C86 10.5 81 12 76 14.3C66 12.8 54 12.8 45.3 14.3'
+const HEAD = `${HEAD_FROM}C40 12 34 9.5 28 9C25.5 9 25.5 12 25.5 16C26 22 28.5 27 28.2 32Z`
+const BREAK = 'L41 18L38 15.5L35 21L31 20.5L31.5 26L28.2 32'
+const HEAD_BROKEN = `${HEAD_FROM}${BREAK}Z`
+const EAR = 'M28.2 32L31.5 26L31 20.5L35 21L38 15.5L41 18L45.3 14.3C40 12 34 9.5 28 9C25.5 9 25.5 12 25.5 16C26 22 28.5 27 28.2 32Z'
+const SCARF_ROUND = 'M22 56C22 54 24 53 27 54C45 61.5 72 60 92 51.5C95 50 97.5 50.5 97.5 53C97.5 58 98 63 98.7 67C99 70 97 72 94 74C75 86.5 45 88 24 75C21.5 73 21.5 71 21.7 68C22.3 64 22 60 22 56Z'
+const SCARF_END = 'M69 80L92 74C93 82 95 89 96.3 95C96.5 98.5 95 100.5 92 102.5L84.5 107C81 108 78.5 107.5 77.8 104.5C76 96 74 90 69 80Z'
+const TWIG_LEFT = '<path class="twig" d="M24 87L11 74.5L5 64M11.5 76.5L3.5 77.5"/>'
+const TWIG_RIGHT = '<path class="twig" d="M101 77L111 66.5L110 53.5M111 66.5L117.5 63"/>'
+const BUTTON = '<ellipse class="coal" cx="59" cy="90.5" rx="5" ry="4"/>'
+const SCARF = `<path class="scarf" d="${SCARF_END}"/><path class="scarf-shade" d="M69 80L92 74L93.2 81.5C87 84 80 87 74 90Z"/><path class="scarf" d="${SCARF_ROUND}"/><path class="fold" d="M28.8 66C31 67.2 33.5 68.3 35.6 69.3M77 70C83 68.5 88 66.5 92 63.5"/>`
 const DRAWING = `<svg viewBox="0 0 120 126" focusable="false">
-  <g data-part="pile"><path class="snow" d="M5 123C8 113 20 115 29 110C44 104 78 104 91 110C101 114 112 114 116 123Z"/></g>
+  <g data-part="pile"><path class="edge" d="M10 118C13 109 23 112 31 108C45 103 77 103 90 108C99 112 108 110 111 118Z"/><path class="snow" d="M10 118C13 109 23 112 31 108C45 103 77 103 90 108C99 112 108 110 111 118Z"/></g>
+  <g data-part="arms">${TWIG_RIGHT}</g>
+  <path data-part="body" class="edge" d="${BODY}"/>
+  <path data-part="head" class="edge skull" d="${HEAD}"/>
+  <path data-part="scarf" class="edge" d="${SCARF_ROUND}"/>
   <g data-part="body">
-    <path class="snow" d="M60 60C84 59 100 74 100 93C100 111 85 118 60 118C35 118 20 111 20 93C20 75 36 61 60 60Z"/>
-    <path class="shade" d="M22 97C29 108 45 111 62 110C80 110 93 105 98 95C98 110 84 116 60 116C37 116 23 110 22 97Z"/>
-    <path class="coal" d="M58 83h4.6v4.4h-4.6zM57.6 96h4.8v4.6h-4.8z"/>
+    <path class="snow" d="${BODY}"/>
+    <path class="shade" d="M24 74C21 82 20 88 20.5 93C22 108 35 116 55 116.5H68C82 116 92 110 98 100C86 110 70 112.5 58 112C42 111 32 102 31.5 92C31 86 32 82 33 79Z"/>
+    ${BUTTON}<ellipse class="coal" cx="60.5" cy="105" rx="5" ry="4.1"/>
   </g>
-  <g data-part="arms">${TWIG_LEFT}${TWIG_RIGHT}</g>
+  <g data-part="arms">${TWIG_LEFT}</g>
   <g data-part="head">
-    <path class="snow" d="${HEAD}"/>
-    <path class="shade" d="M33 51C38 62 49 64 61 64C74 64 83 61 87 50C89 61 78 67 60 67C43 67 33 61 33 51Z"/>
+    <path class="snow skull" d="${HEAD}"/>
+    <path class="ice ear" d="M29 16.5C29 14.8 35 14 40.3 18.5L34 27C32 28.5 30.5 24 29 16.5Z"/>
+    <path class="ice" d="M79.7 18.5C84 14.8 90 14 90.2 16C90.2 21 89 26.5 87.5 27C86 27 82 21.5 79.7 18.5Z"/>
   </g>
   <g data-part="face">
-    <path class="coal" d="M43.5 40a3.3 3.5 0 1 0 6.6 0a3.3 3.5 0 1 0 -6.6 0M70 40a3.3 3.5 0 1 0 6.6 0a3.3 3.5 0 1 0 -6.6 0"/>
-    <path class="smile" d="M51 53C52 57.5 58 57.5 59.5 53C61 57.5 67 57.5 68.5 53"/>
-    ${CARROT}
+    <ellipse class="coal" cx="36.4" cy="44" rx="4.6" ry="5.8"/><ellipse class="coal" cx="81.2" cy="43.2" rx="4.6" ry="5.8"/>
+    <path class="smile" d="M50.4 48.8C52.5 52.4 58 52.4 60 47.6C62 52 68 51.8 70 46.8"/>
   </g>
   <g data-part="scarf">${SCARF}</g>
-  <path class="crack" data-hit="1" d="M25 80L34 84L31 91L41 96"/>
-  <path class="crack" data-hit="2" d="M88 24L82 27L85 32L79 34M48 117L53 109L47 105L52 98"/>
+  <path class="crack" data-hit="1" d="M22 96L31 93L33 100L43 98L46 104"/>
+  <path class="crack" data-hit="2" d="M92 30L85 28L82 33L75 29M99 92L91 91"/>
 </svg>`
 
 /* A piece of the drawing flies off its middle [x, y] (in the drawing's units, `speed` per second), falls onto the ground and is gone. */
@@ -64,15 +75,16 @@ function fling(rest, unit, piece, [x, y], [across, up], turn) {
   picture.animate([...frames, { ...last, offset: 1 - 250 / duration }, { transform: `${last.transform} scale(0)`, offset: 1 }], { duration, fill: 'forwards' })
 }
 const between = (from, to) => from + Math.random() * (to - from)
-/* A lump of snow, never the same shape. */
-function lump(x, y, radius) {
+/** A lump of snow as a path, never the same shape. */
+export function lumpShape(x, y, radius) {
   const corners = Array.from({ length: 7 }, (_, index) => {
     const angle = (index / 7) * Math.PI * 2
     const far = radius * between(0.72, 1.12)
     return `${(x + Math.cos(angle) * far).toFixed(1)} ${(y + Math.sin(angle) * far).toFixed(1)}`
   })
-  return `<path class="snow" stroke-width="${radius > 4 ? 3 : 1.8}" d="M${corners.join('L')}Z"/>`
+  return `M${corners.join('L')}Z`
 }
+const lump = (x, y, radius) => `<path class="snow piece" stroke-width="${radius > 4 ? 8 : 5}" d="${lumpShape(x, y, radius)}"/>`
 function lumps(rest, unit, count, [x, y], spread, [small, big], speed) {
   for (let i = 0; i < count; i += 1) {
     const at = [x + between(-spread, spread), y + between(-spread, spread)]
@@ -95,7 +107,7 @@ function roomAround(stage) {
 }
 
 /* Where it can stand: [its middle from the cat's middle, how far below the cat's line], or null. In a home it stands on the floor in front of the bed. */
-function spotFor(stage, size, prefer) {
+export function spotFor(stage, size, prefer) {
   const home = stage.closest('.cat-home--cozy')
   const cat = stage.getBoundingClientRect()
   const under = home ? home.getBoundingClientRect().bottom - cat.bottom - 2 : 0
@@ -108,7 +120,7 @@ function spotFor(stage, size, prefer) {
 }
 
 /* The cat jumps with fright, `height` in shares of its width. */
-const startle = (cat, height) =>
+export const startle = (cat, height) =>
   cat.firstElementChild.animate(
     [
       { transform: 'none', easing: 'ease-out' },
@@ -121,14 +133,14 @@ const startle = (cat, height) =>
   )
 
 /** Builds it next to the cat. Returns { done (a promise), melt, crumble }, or null when there's no room. `tap(left | right | up)` moves the cat's paws, `onHit(1 | 2 | 3)` is called when someone hits it. */
-export function buildSnowCat(cat, stage, { tap, onHit, prefer = 1 }) {
+export function buildSnowCat(cat, stage, { tap, onHit, onRevenge, prefer = 1 }) {
   const width = stage.offsetWidth
   const size = width * (stage.closest('.cat-home--cozy') ? 0.5 : 0.6)
   const spot = spotFor(stage, size, prefer)
   if (!spot) return null
   const [x, under] = spot
   const figure = node(stage, 'snow-cat snow-art')
-  figure.style.cssText = `width:${size}px;left:${width / 2 + x - size / 2}px;bottom:${-under}px;--scarf:${SCARVES[Math.floor(Math.random() * SCARVES.length)]}`
+  figure.style.cssText = `width:${size}px;left:${width / 2 + x - size / 2}px;bottom:${-under}px`
   figure.innerHTML = DRAWING
   const unit = size / 120
   const timers = []
@@ -158,21 +170,25 @@ export function buildSnowCat(cat, stage, { tap, onHit, prefer = 1 }) {
     at(to, () => tap?.('up'))
   }
   // A piece turns up: pushed into shape, or put on top from above.
-  const add = (part, delay, duration, from) =>
-    figure.querySelector(`[data-part="${part}"]`).animate(
-      [
-        { transform: from, opacity: 0 },
-        { opacity: 1, offset: 0.12 },
-        { transform: 'scale(1.07, 0.92)', offset: 0.72 },
-        { transform: 'scale(0.98, 1.03)', offset: 0.88 },
-        { transform: 'none', opacity: 1 },
-      ],
-      { duration, delay, easing: 'ease-out', fill: 'backwards' },
-    )
+  const add = (part, delay, duration, from) => {
+    for (const piece of figure.querySelectorAll(`[data-part="${part}"]`)) {
+      piece.animate(
+        [
+          { transform: from, opacity: 0 },
+          { opacity: 1, offset: 0.12 },
+          { transform: 'scale(1.07, 0.92)', offset: 0.72 },
+          { transform: 'scale(0.98, 1.03)', offset: 0.88 },
+          { transform: 'none', opacity: 1 },
+        ],
+        { duration, delay, easing: 'ease-out', fill: 'backwards' },
+      )
+    }
+  }
   add('pile', 200, 1000, 'scale(0.3, 0)')
   pat(100, 1300, 0.08)
   add('body', 1500, 1500, 'scale(0.25)')
   pat(1500, 3000, 0.35)
+  at(2200, () => figure.classList.add('has-body'))
   add('head', 3400, 1200, 'scale(0.25)')
   pat(3400, 4600, 0.7)
   add('arms', 5000, 380, 'scale(0.2)')
@@ -186,10 +202,11 @@ export function buildSnowCat(cat, stage, { tap, onHit, prefer = 1 }) {
   const loose = () => {
     const box = figure.getBoundingClientRect()
     const rest = node(document.body, 'snow-cat__rest snow-art')
-    rest.style.cssText = `left:${box.left}px;top:${box.top}px;width:${box.width}px;height:${box.height}px;--scarf:${figure.style.getPropertyValue('--scarf')}`
+    rest.style.cssText = `left:${box.left}px;top:${box.top}px;width:${box.width}px;height:${box.height}px`
     setTimeout(() => rest.remove(), 2600)
     return rest
   }
+  loadArt('Face Surprise Emoji', 'Face Fear Emoji', 'Face Scream Emoji', 'Face Mad Emoji', 'Heart Broken Emoji')
   let hits = 0
   const hit = (event) => {
     // Not the cat's: no petting, no dragging.
@@ -207,32 +224,32 @@ export function buildSnowCat(cat, stage, { tap, onHit, prefer = 1 }) {
     if (hits === 1) {
       lumps(rest, unit, 6, spotHit, 4, [1.5, 3.2], 110)
       startle(cat, 0.05)
+      emote(stage, 'Face Surprise Emoji')
     } else if (hits === 2) {
-      figure.querySelector('[data-part="head"] .snow').setAttribute('d', HEAD_BROKEN)
-      figure.querySelector('.twig').remove()
-      fling(rest, unit, '<path class="snow" d="M30.5 28L35 30L38 24.5L43 26.5L46 20.5L51 22L41 12C38 9 34 9 33 13C31.5 18 30.7 23 30.5 28Z"/>', [40, 20], [-22, 190], -300)
+      for (const skull of figure.querySelectorAll('.skull')) skull.setAttribute('d', HEAD_BROKEN)
+      figure.querySelectorAll('.twig')[1].remove()
+      fling(rest, unit, `<path class="snow piece" d="${EAR}"/>`, [34, 20], [-22, 190], -300)
       fling(rest, unit, TWIG_LEFT, [14, 75], [-16, 110], -100)
       lumps(rest, unit, 12, spotHit, 8, [1.8, 5], 160)
       startle(cat, 0.14)
+      emote(stage, 'Face Fear Emoji')
     } else {
       figure.classList.add('is-smashed')
-      const cloudy = node(rest, 'cat-cloud snow-cat__flakes')
-      cloudy.style.bottom = '35%'
-      for (let i = 0; i < 13; i += 1) {
-        // The first few fill the middle.
-        const far = i < 4 ? 0.2 : 0.5
-        const angle = (i / (i < 4 ? 4 : 9)) * Math.PI * 2
-        puff(cloudy, size * (i < 4 ? 0.55 : between(0.3, 0.46)), [Math.cos(angle) * size * far, Math.sin(angle) * size * far * 0.68], 1.3, { duration: between(480, 700) })
-      }
+      poof(rest, 0, [0, size * 0.1], size * 1.15)
       lumps(rest, unit, 14, [60, 88], 26, [5, 12], 190)
       lumps(rest, unit, 10, [60, 42], 18, [4, 10], 220)
       lumps(rest, unit, 18, [60, 66], 30, [1.5, 3.4], 280)
-      fling(rest, unit, CARROT, [67, 47], [120, 250], 700)
-      fling(rest, unit, SCARF, [61, 70], [-40, 230], -160)
+      fling(rest, unit, BUTTON, [59, 90], [130, 270], 700)
+      fling(rest, unit, `<path class="edge" d="${SCARF_ROUND}"/><path class="edge" d="${SCARF_END}"/>${SCARF}`, [61, 70], [-40, 230], -160)
       fling(rest, unit, TWIG_RIGHT, [105, 74], [130, 170], 330)
       startle(cat, 0.3)
+      emote(stage, 'Face Scream Emoji')
+      emote(stage, 'Face Mad Emoji', { delay: 1120 })
+      const heart = art(rest, 'Heart Broken Emoji', size * 0.46, 'snow-cat__heart')
+      if (heart) floatUp(heart, { rise: size * 0.85, duration: 1500, delay: 650 })
       // Furious.
       for (let i = 0; i < 12; i += 1) at(750 + i * 80, () => tap?.(['left', 'up', 'right', 'up'][i % 4]))
+      at(1900, () => onRevenge?.([event.clientX, event.clientY]))
       // Only the pile is left, for a moment.
       at(2600, () => (figure.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700, fill: 'forwards' }).onfinish = remove))
     }
@@ -264,82 +281,5 @@ export function buildSnowCat(cat, stage, { tap, onHit, prefer = 1 }) {
       dust(rest, 0)
       remove()
     },
-  }
-}
-
-/** Watches for quiet times. `onBack` is called when someone sees the finished snow cat, `onHit(1 | 2 | 3)` when they hit it. Returns how to stop. */
-export function watchForSnow(cat, stage, { tap, prefer, onBack, onHit }) {
-  let last = Date.now()
-  let quiet = quietTime()
-  let mouse = ''
-  let snow = null
-  let ready = false
-  let greeted = false
-  let melting = 0
-  const host = () => stage.closest('.cat-host')
-
-  const back = () => {
-    if (!ready || greeted) return
-    greeted = true
-    onBack()
-    meltLater()
-  }
-  const meltLater = () => {
-    clearTimeout(melting)
-    melting = setTimeout(() => {
-      snow?.melt()
-      snow = null
-    }, MELT_AFTER_MS)
-  }
-  const wasHit = (hits) => {
-    if (hits < 3) meltLater()
-    onHit(hits)
-  }
-  const crumble = () => {
-    clearTimeout(melting)
-    snow?.crumble()
-    snow = null
-  }
-  const onInput = (event) => {
-    if (event.type === 'pointermove') {
-      // The page moving under a resting mouse also sends this.
-      const at = `${event.screenX},${event.screenY}`
-      if (at === mouse) return
-      const first = !mouse
-      mouse = at
-      if (first) return
-      if (snow && host()?.matches('.is-dragged')) return crumble()
-    }
-    last = Date.now()
-    quiet = quietTime()
-    if (document.visibilityState === 'visible') back()
-  }
-  const check = () => {
-    if (snow || document.visibilityState !== 'visible' || Date.now() - last < quiet || !isSnowy() || isCalm()) return
-    if (cat.hasAttribute('data-moving') || !cat.querySelector('img') || document.querySelector('dialog[open]')) return
-    ready = false
-    greeted = false
-    const mine = buildSnowCat(cat, stage, { tap, prefer, onHit: wasHit })
-    // No room here: another try later.
-    if (!mine) return void (last = Date.now())
-    snow = mine
-    mine.done.then(() => {
-      if (snow !== mine) return
-      ready = true
-      if (Date.now() - last < quiet) back()
-    })
-  }
-  const INPUTS = ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart']
-  INPUTS.forEach((type) => window.addEventListener(type, onInput, { capture: true, passive: true }))
-  document.addEventListener('visibilitychange', onInput)
-  // It goes home, or away.
-  stage.addEventListener('cat-moves', crumble)
-  const timer = setInterval(check, CHECK_MS)
-  return () => {
-    clearInterval(timer)
-    crumble()
-    INPUTS.forEach((type) => window.removeEventListener(type, onInput, { capture: true }))
-    document.removeEventListener('visibilitychange', onInput)
-    stage.removeEventListener('cat-moves', crumble)
   }
 }

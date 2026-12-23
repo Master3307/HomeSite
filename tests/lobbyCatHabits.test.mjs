@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { adventCandles, favoriteRoom, holidayOf, isUsualHour, noteHour, noteRoom } from '../src/lib/lobbyCatBrain/habits.js'
-import { ENTRANCES, along, pickEntrance } from '../src/lib/catEntrance.js'
+import { ENTRANCES, notNow, pickEntrance } from '../src/lib/catEntrance.js'
+import { along } from '../src/lib/catMoves.js'
 
 test('knows the room someone likes most, once it is clear', () => {
   const memory = {}
@@ -45,7 +46,10 @@ test('Advent and the holidays', () => {
 test('never enters the same way twice in a row', () => {
   for (const last of ENTRANCES) for (const at of [0, 0.3, 0.6, 0.999]) assert.notEqual(pickEntrance(last, () => at), last)
   assert.ok(ENTRANCES.includes(pickEntrance(null, () => 0.999)))
-  for (let at = 0; at < 1; at += 0.01) assert.notEqual(pickEntrance(null, () => at, 'zombie'), 'zombie')
+  for (let at = 0; at < 1; at += 0.01) assert.notEqual(pickEntrance(null, () => at, ['zombie']), 'zombie')
+  assert.deepEqual(notNow(new Date(2026, 11, 22)), ['pumpkin'])
+  assert.deepEqual(notNow(new Date(2026, 9, 30)), ['sled'])
+  assert.deepEqual(notNow(new Date(2026, 5, 1)), ['sled', 'pumpkin'])
 })
 
 test('the swing goes smoothly through every point of its path', () => {

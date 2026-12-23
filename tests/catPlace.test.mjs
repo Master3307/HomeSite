@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { catAtHome, catOptionsOf, fromPlace, nearHome, snapToCard, toPlace, widthInHome } from '../src/lib/catPlace.js'
+import { catAtHome, catOptionsOf, fromPlace, nearHome, placeOn, snapToCard, toPlace, widthInHome } from '../src/lib/catPlace.js'
 
 const size = { width: 132, height: 90 }
 const desktop = { width: 1920, height: 1080 }
@@ -63,4 +63,22 @@ test('its home shrinks with a small widget, and never grows', () => {
     const scale = widthInHome(200, room) / 132
     assert.ok(268 * scale <= room.width && 166 * scale <= room.height)
   }
+})
+
+test('by itself only on its own pages, anywhere else when it was called', () => {
+  const kept = { x: 0.2, y: 0.2 }
+  const visit = { x: 0.5, y: 0.5 }
+  assert.equal(placeOn({ kept }, '/'), null)
+  assert.equal(placeOn({ kept }, '/culture'), null)
+  assert.equal(placeOn({ kept }, '/cult/members'), kept)
+  assert.equal(placeOn({ kept, dash: { widget: false } }, '/dash'), null)
+  assert.equal(placeOn({ kept, dash: { widget: true } }, '/dash'), kept)
+  assert.equal(placeOn({ kept, visit }, '/maps'), visit)
+})
+
+test('called it leaves its home, also where it may not roam by itself', () => {
+  const place = { x: 0.5, y: 0.5 }
+  const home = { always: true }
+  assert.equal(catAtHome({ place, home, movedHere: false, own: { roam: 'dash' } }), true)
+  assert.equal(catAtHome({ place, home, movedHere: false, own: { roam: 'dash' }, visit: place }), false)
 })

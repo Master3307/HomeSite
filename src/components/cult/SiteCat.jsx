@@ -3,16 +3,21 @@ import { createPortal, flushSync } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router'
 
-import { catchCat, isCalm, stopCat, travel } from '../../lib/catEntrance.js'
+import { catchCat, stopCat, travel } from '../../lib/catEntrance.js'
+import { isCalm } from '../../lib/catMoves.js'
 import { findPerches, perchBox, perchKey, perchOf } from '../../lib/catPerch.js'
 import { createShakeMeter } from '../../lib/catShake.js'
-import { CAT_WIDTH, catAtHome, catWhere, fromPlace, moveCat, nearHome, onCatLeaving, sendCatHome, snapToCard, toPlace, useCatPlace, widthInHome } from '../../lib/catPlace.js'
+import { CAT_WIDTH, catAtHome, catState, catWhere, fromPlace, moveCat, nearHome, onCatLeaving, sendCatHome, setCatAvailable, setCatPage, snapToCard, toPlace, useCatPlace, widthInHome } from '../../lib/catPlace.js'
+import { loadLobbyStyle } from '../../lib/bongo.js'
 import { catNotice } from '../../lib/lobbyCat.js'
+import CatLoading from './CatLoading.jsx'
+import { useCallCat } from './useCallCat.js'
 
 /*
  * The one lobby cat of the whole site (mounted once in Root.jsx). It is drawn
  * into an element of its own that moves between a page's CatHome and its spot
- * in the window, so its bubble, question and counts survive both. Drag it
+ * in the window, so its bubble, question and counts survive both. Called while
+ * it's on the page already, it goes over there. Drag it
  * anywhere; arrow keys move it, Home sends it home. Its code only loads on
  * pages where it shows.
  */
@@ -20,6 +25,7 @@ import { catNotice } from '../../lib/lobbyCat.js'
 const LobbyCatView = lazy(() => import('./LobbyCat.jsx').then((module) => ({ default: module.LobbyCatView })))
 const TapCounter = lazy(() => import('./TapCounter.jsx'))
 const CatMenu = lazy(() => import('./CatMenu.jsx'))
+const DashMenu = lazy(() => import('../dash/menus.jsx').then((module) => ({ default: module.DashMenu })))
 
 const DRAG_FROM = 6
 const SHAKE_REMARK_MS = 2800 // between two complaints about the same shaking
@@ -168,13 +174,30 @@ function Cat({ state, atHome }) {
   const sendLabel = t('ui.sendHome', { name })
   useSiteNotices(pathname)
 
+  // Called to a page that isn't its own: a word once it's there. On a dash without its widget it would like to move in.
+  const visiting = Boolean(state.visit)
+  useEffect(() => {
+    if (!visiting) return undefined
+    const timer = setInterval(() => {
+      const [cat] = partsOf(host)
+      if (!cat?.querySelector('img') || cat.hasAttribute('data-moving') || cat.style.opacity === '0') return
+      clearInterval(timer)
+      catNotice('called', { addWidget: catState().dash?.add })
+    }, 400)
+    return () => clearInterval(timer)
+  }, [host, visiting])
+
   // Going home on its own: the way there, and the spot it had before.
   const onItsWay = useRef(null)
   // Puts everything back that was set up for the way.
   const endTrip = useRef(null)
   // Off to a home on another page (true), or already gone there ('gone').
   const leaving = useRef(false)
+  // Where it's going: 'home', or the place it was called to.
+  const heading = useRef(null)
   const spotBefore = useRef(state.place)
+  const callsBefore = useRef(state.calls)
+  const homeBefore = useRef(atHome)
   const droppedAtHome = useRef(false)
   // Dragged, sent or called home, given a name: it has something to say about that.
   const known = useRef({ place: state.place, name: options.name })
@@ -200,42 +223,54 @@ function Cat({ state, atHome }) {
     latest.current = state
     if (dragging.current) return
     const called = atHome && spotBefore.current && !state.place && !droppedAtHome.current
+    const summoned = !atHome && state.calls !== callsBefore.current
+    const wasHome = homeBefore.current
     spotBefore.current = state.place
+    callsBefore.current = state.calls
+    homeBefore.current = atHome
     droppedAtHome.current = false
     const [cat, stage] = partsOf(host)
-    if (onItsWay.current) {
-      if (atHome) return
-      stopCat(cat, stage)
-    }
+    if (onItsWay.current && heading.current === (atHome ? 'home' : state.place)) return
     const gone = leaving.current === 'gone'
-    if (gone) {
+    // Where it's seen right now, also in the middle of another way.
+    const seenAt = cat && (cat.hasAttribute('data-moving') ? cat : host.querySelector('.lobby-cat-wrap')).getBoundingClientRect()
+    if (onItsWay.current || gone) {
       leaving.current = false
       stopCat(cat, stage)
+      endTrip.current?.()
     }
-    if (called && !gone && cat && !isCalm() && host.classList.contains('cat-host--away')) {
+    const canTravel = !gone && cat && !isCalm() && cat.style.opacity !== '0'
+    if (canTravel && (summoned || (called && host.classList.contains('cat-host--away')))) {
       // Stays in the window's own layer until it's there: its home may be cut off at the edges of a widget.
       const wrap = host.querySelector('.lobby-cat-wrap')
-      const box = wrap.getBoundingClientRect()
-      const scale = (state.own.width ?? CAT_WIDTH) / box.width
+      if (summoned) {
+        attach(host, document.body, true)
+        host.classList.toggle('cat-host--counters', counters !== 'off')
+      }
+      const [width, height] = [wrap.offsetWidth, wrap.offsetHeight]
+      const own = state.own.width ?? CAT_WIDTH
+      // The size it had, compared to the one it gets.
+      const scale = (wasHome && state.home ? widthInHome(own, state.home.room) : own) / width
       // Its home keeps its width until the cat is in it (as while dragging).
-      const place = latest.current.home.element
-      place.style.minWidth = `${box.width}px`
-      const spot = homeSpot(state.home, wrap.offsetWidth, wrap.offsetHeight)
+      const place = atHome ? latest.current.home.element : null
+      if (place) place.style.minWidth = `${width}px`
+      const spot = place ? homeSpot(state.home, width, height) : fromPlace(state.place, sizeOf(host), viewOf())
       setHeldSide(sideBefore.current)
-      const seen = spot && spot.top > -box.height && spot.top < window.innerHeight - 20
-      // Flying it's part of the page, so it scrolls along with its home; leaving, it stays where it's seen.
-      host.classList.toggle('cat-host--card', Boolean(seen))
+      const seen = spot && spot.top > -height && spot.top < window.innerHeight - 20
+      // Flying home it's part of the page, so it scrolls along with that; leaving, it stays where it's seen.
+      host.classList.toggle('cat-host--card', Boolean(place && seen))
       host.classList.add('is-travelling')
       if (!seen) {
         // Leaves in the size it had here, not in the one for its home.
-        put(host, { left: box.left, top: box.top })
+        put(host, { left: seenAt.left, top: seenAt.top })
         wrap.style.transformOrigin = '0 0'
         wrap.style.transform = `scale(${scale})`
-      }
-      const from = seen && { x: box.left + (box.width * scale) / 2 - spot.left - box.width / 2, y: box.top + box.height * scale - spot.top - box.height, scale }
+      } else if (!place) put(host, spot)
+      const from = seen && { x: (seenAt.left + seenAt.right) / 2 - spot.left - width / 2, y: seenAt.bottom - spot.top - height, scale }
       wrap.dataset.travel = from ? `${Math.min(1, scale)} 1` : `1 ${scale}`
       const way = travel(cat, stage, from)
       onItsWay.current = way
+      heading.current = atHome ? 'home' : state.place
       // Its home may move meanwhile (widgets making room, another page): the flight goes along.
       const follow = () => {
         if (onItsWay.current !== way) return
@@ -244,12 +279,12 @@ function Cat({ state, atHome }) {
         if (now) put(host, { left: now.left - page.left, top: now.top - page.top })
         requestAnimationFrame(follow)
       }
-      if (from) follow()
+      if (from && place) follow()
       const end = () => {
         if (endTrip.current !== end) return
         endTrip.current = null
         onItsWay.current = null
-        place.style.minWidth = ''
+        if (place) place.style.minWidth = ''
         delete wrap.dataset.travel
         setHeldSide(null)
         wrap.style.transform = ''
@@ -258,7 +293,11 @@ function Cat({ state, atHome }) {
       }
       endTrip.current = end
       way.then((there) => {
+        // Caught, or called somewhere else on its way.
+        if (endTrip.current !== end) return
         end()
+        // The window may have another size by now.
+        if (!place) return there && put(host, fromPlace(latest.current.place ?? state.place, sizeOf(host), viewOf()))
         const home = latest.current.home?.element
         if (!there || !home) return
         attach(host, home, false)
@@ -311,7 +350,7 @@ function Cat({ state, atHome }) {
   }, [host])
 
   useEffect(() => {
-    if (roam === 'off' || (roam === 'dash' && !pathname.startsWith('/dash'))) return undefined
+    if (!visiting && (roam === 'off' || (roam === 'dash' && !pathname.startsWith('/dash')))) return undefined
     let stop = null
     const onDown = (event) => {
       if (event.button !== 0 || !event.isPrimary || !event.target.closest('.cat-hitbox')) return
@@ -434,10 +473,11 @@ function Cat({ state, atHome }) {
       host.removeEventListener('pointerdown', onDown)
       host.removeEventListener('keydown', onKey)
     }
-  }, [host, roam, pathname])
+  }, [host, roam, pathname, visiting])
 
   return createPortal(
-    <Suspense fallback={null}>
+    // Away from its pages the cat's styles come with its code, so there is nothing to place a ring with yet.
+    <Suspense fallback={atHome ? <CatLoading width={options.width} /> : null}>
       <CatMenu name={name} atHome={atHome} dragging={dragging}>
         <LobbyCatView {...options} width={(heldHome ?? atHome) && state.home ? widthInHome(options.width ?? CAT_WIDTH, state.home.room) : options.width} name={name} bubble={bubble}>
           {counters !== 'off' && (
@@ -459,10 +499,49 @@ function Cat({ state, atHome }) {
   )
 }
 
+/* These keep the browser's own menu (it's needed there), and so does everything on a second right click (lib/nativeMenu.js). Dialogs would cover the cat. */
+const OWN_MENU = 'a, video, audio, iframe, input, textarea, select, [contenteditable="true"], [role="dialog"], dialog, .cat-host'
+/* Selected text under the pointer: to copy it. */
+function onSelection({ clientX: x, clientY: y }) {
+  const selection = window.getSelection()
+  return !selection.isCollapsed && [...selection.getRangeAt(0).getClientRects()].some((box) => x >= box.left && x <= box.right && y >= box.top && y <= box.bottom)
+}
+
+/* A right click anywhere calls the cat; the menus that are there already have the entry, too (dash/menus.jsx, pages/Maps.jsx). */
+function CatCaller() {
+  const [menu, setMenu] = useState(null)
+  const entry = useCallCat()
+  const latest = useRef(entry)
+  useEffect(() => {
+    latest.current = entry
+  })
+  useEffect(() => {
+    const idle = window.requestIdleCallback ?? ((callback) => setTimeout(callback, 1500))
+    idle(() => loadLobbyStyle().then((style) => setCatAvailable(Boolean(style?.available)), () => {}))
+    const onMenu = (event) => {
+      if (event.defaultPrevented || event.shiftKey || event.target.closest?.(OWN_MENU) || onSelection(event)) return
+      const at = { x: event.clientX, y: event.clientY }
+      const entry = latest.current(at)
+      if (!entry) return
+      event.preventDefault()
+      setMenu({ ...at, label: entry.label, items: [] })
+    }
+    document.addEventListener('contextmenu', onMenu)
+    return () => document.removeEventListener('contextmenu', onMenu)
+  }, [])
+  return menu && createPortal(<Suspense fallback={null}><DashMenu menu={menu} onClose={() => setMenu(null)} /></Suspense>, document.body)
+}
+
 export default function SiteCat() {
   const { pathname } = useLocation()
+  useLayoutEffect(() => void setCatPage(pathname), [pathname])
   const state = useCatPlace()
   const atHome = catAtHome(state)
-  if (atHome === null || (!atHome && state.own.roam === 'dash' && !pathname.startsWith('/dash'))) return null
-  return <Cat state={state} atHome={atHome} />
+  const away = atHome === null || (!atHome && !state.visit && state.own.roam === 'dash' && !pathname.startsWith('/dash'))
+  return (
+    <>
+      <CatCaller />
+      {!away && <Cat state={state} atHome={atHome} />}
+    </>
+  )
 }

@@ -629,6 +629,16 @@
             "Merry Christmas! The tree fell over. By itself. I was just also there.",
             "Merry Christmas! I'd wrap a present for you, but the paper and I had a fight. The paper lost."
         ],
+        "newYearsEve": [
+            "It's New Year's Eve! I found some rockets. Nobody has to know.",
+            "Last day of the year! Stand back. I've got matches and no thumbs.",
+            "New Year's Eve! I'm only lighting the quiet ones. My ears are very big."
+        ],
+        "midnight": [
+            "HAPPY NEW YEAR! Look up! LOOK UP!",
+            "Happy New Year! I lit all of them. All of them!",
+            "It's a new year! Best place to see it: right next to me."
+        ],
         "newYear": [
             "Happy New Year! My resolution: more naps. I've already started.",
             "Happy New Year! If it gets loud outside, I'm under the search bar.",
@@ -759,7 +769,7 @@
             ],
             "newYear": [
                 "New year, new naps.",
-                "I don't like fireworks. I like the part after, when it's quiet."
+                "I like fireworks best when they're mine. Then I know when to cover my ears."
             ],
             "halloween": [
                 "*tries to look spooky, looks fluffy*",
@@ -823,6 +833,119 @@
             "Welcome back, {{name}}! I kept your spot warm.",
             "Oh, {{name}}! I was just about to come looking for you.",
             "*pretends I wasn't waiting* Oh, hi {{name}}."
+        ],
+        "prank": [
+            "Snowball fight! You just didn't know yet.",
+            "Bullseye! Was that your screen?",
+            "That wasn't me. That was the weather.",
+            "You looked warm. I fixed it.",
+            "Hehehe."
+        ],
+        "called": {
+            "hello": [
+                "You called?",
+                "I came as fast as my paws could carry me!",
+                "Here I am! What did I miss?"
+            ],
+            "widget": [
+                "Nice dash! I don't have a place here yet, though. Can I move in?",
+                "It's cozy here. Would you add my widget, so I can stay?"
+            ],
+            "yes": "Move in!",
+            "no": "Just visiting",
+            "after_yes": [
+                "Home sweet home!",
+                "Best. Dash. Ever."
+            ],
+            "after_no": [
+                "Okay! You know how to call me.",
+                "Fair. I'll just look around a bit."
+            ]
+        },
+        "snowballHit": {
+            "cat": {
+                "1": [
+                    "Hey! I'm the one who throws!",
+                    "Did you just… with MY snowball?!",
+                    "Brrr! That was my good ear."
+                ],
+                "2": [
+                    "Again?! It's running down my back.",
+                    "I'm a cat, not a target.",
+                    "Cold. Wet. Betrayed."
+                ],
+                "3": [
+                    "That's it. You asked for it!",
+                    "Okay. My turn. RUN.",
+                    "Three times? THREE? Hold my bongos."
+                ]
+            },
+            "mine": [
+                "Right in the face! Ten points!",
+                "You threw that at your own picture. I just want you to know that.",
+                "Look at them spin!"
+            ],
+            "face": [
+                "Uh-oh. Do they know it was you?",
+                "Bullseye! I'll say it was the wind.",
+                "They'll feel that tomorrow."
+            ],
+            "mascot": [
+                "Hey, that's family!",
+                "You hit the boss. Act natural.",
+                "The cult will remember this."
+            ],
+            "theme": [
+                "You hit the light switch! From here!",
+                "Lights! That was a trick shot.",
+                "Okay, that was actually impressive."
+            ],
+            "logo": [
+                "That's the sign! They just cleaned it.",
+                "Now it says HomeSnow.",
+                "The house is fine. It's built for winter."
+            ],
+            "language": [
+                "Oops. Do you speak… whatever this is?",
+                "I still only speak meow.",
+                "Give it a second, it's thawing back."
+            ],
+            "number": [
+                "You broke the numbers! …Oh. They fix themselves.",
+                "What does that say now? Snow o'clock?",
+                "I never trusted those digits anyway."
+            ],
+            "button": [
+                "That's one way to press a button.",
+                "It didn't click. It crunched.",
+                "Careful, someone still needs that."
+            ],
+            "game": [
+                "Hey! That's my day job!",
+                "Careful, I live in there, too.",
+                "Snow in the game! Is that an update?"
+            ],
+            "server": [
+                "You hit the whole server at once. Efficient.",
+                "Everybody duck!",
+                "They're all online, and now they all know."
+            ]
+        },
+        "woken": [
+            "*yaaawn* I was only resting my eyes.",
+            "Huh? What? I'm awake! I was guarding.",
+            "Five more minutes… oh, it's you!",
+            "I dreamed about shrimp. Then you moved the mouse."
+        ],
+        "cold": [
+            "B-b-brrr… could someone pet me warm?",
+            "It's f-f-freezing in this browser.",
+            "My b-b-beans are cold!"
+        ],
+        "warm": [
+            "Ahhh. Much better. Thank you.",
+            "Warm paws, warm heart.",
+            "You're better than a radiator."
         ],
         "snowcat": [
             "You're back! Look, I made a friend.",
@@ -1577,7 +1700,37 @@
             ]
         }
     },
+    "birthday": {
+        "own": [
+            "Happy birthday! I wanted to bake a cake. Then I ate it.",
+            "It's your birthday! Extra purrs all day long!"
+        ],
+        "ownNamed": [
+            "Happy birthday, {{name}}! I wanted to bake a cake. Then I ate it.",
+            "It's your birthday, {{name}}! Extra purrs all day long!",
+            "{{name}}! Another year of petting me. Congratulations!"
+        ],
+        "other": [
+            "It's {{name}}'s birthday today! Is there cake?",
+            "Psst, {{name}} has a birthday today. Say something nice!"
+        ]
+    },
     "entrance": {
+        "climb": [
+            "Phew. That edge was higher than it looked.",
+            "I took the stairs. There are no stairs.",
+            "Nobody saw me slip. Right?"
+        ],
+        "sled": [
+            "Again! Again!",
+            "The brakes on that thing are more of a suggestion.",
+            "Best way to travel. Downhill only."
+        ],
+        "pumpkin": [
+            "Boo! Did it work?",
+            "It smells like soup in there.",
+            "I live in a pumpkin now. For a month."
+        ],
         "vine": [
             "Ta-da! Your brand-new desktop buddy! …Wrong decade?",
             "Hello there! I sing, I tell jokes, and I install nothing. Promise.",
@@ -1604,8 +1757,18 @@
     "ui": {
         "name": "LobbyCat",
         "sendHome": "Send {{name}} home",
+        "call": "Call {{name}}",
         "callHome": "Call {{name}} home",
         "visitHome": "Visit {{name}}'s home",
-        "settings": "{{name}}'s settings"
+        "settings": "{{name}}'s settings",
+        "emotes": "Emojis for {{name}}",
+        "allEmotes": "All emojis",
+        "searchEmotes": "Search emojis",
+        "noEmotes": "No emoji like that.",
+        "pinEmotes": "Choose your quick emojis",
+        "pinHint": "Click an emoji to add it to the top or take it away.",
+        "pinsFull": "The top is full. Take one away to add another.",
+        "pinEmote": "Add {{emoji}}",
+        "unpinEmote": "Take {{emoji}} away"
     }
 }

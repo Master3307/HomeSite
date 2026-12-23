@@ -3,14 +3,21 @@ import { useTranslation } from "react-i18next";
 import twemoji from "@twemoji/api";
 import { getCurrentAccount } from "/src/lib/account";
 import { CAT_NOTICE_EVENT, CAT_SAY_EVENT } from "/src/lib/lobbyCat";
-import { catHomeLook, catWhere } from "/src/lib/catPlace";
+import { catHomeLook, catState, catWhere } from "/src/lib/catPlace";
 import { enterCat } from "/src/lib/catEntrance";
-import { watchForSnow } from "/src/lib/snowCat";
+import { watchAway } from "/src/lib/catAway";
+import { fireworks } from "/src/lib/catEffects";
+import { emote, heart, loadArt, party, setGameArt } from "/src/lib/catProps";
+import { loadTodaysBirthdays } from "/src/lib/birthdays";
+import { keyOf, moodFor } from "/src/lib/lobbyCatBrain/moods";
 import { createLobbyCatBrain } from "/src/lib/lobbyCatBrain/brain";
+import CatEmotes from "./CatEmotes";
+import CatLoading from "./CatLoading";
 import { useBubbleFollow } from "./useBubbleFollow";
 import { useCatSpeech } from "./useCatSpeech";
 import { BONGO_TAP_EVENT, loadLobbyStyle, loadWardrobe, textureUrl, useCatalog } from "/src/lib/bongo";
-import { BongoCat } from "/src/components/bongo/BongoRender";
+import { useImagesReady } from "/src/lib/bongoImages";
+import { BongoCat, CAT_POSES } from "/src/components/bongo/BongoRender";
 import { outfitLayers, unionBounds } from "/shared/bongo-design.mjs";
 import { useUrlParam } from "/src/lib/urlState";
 import { countPet, countTap, GOODBYE_KEY } from "/src/lib/members";
@@ -23,7 +30,6 @@ const LobbyWardrobe = lazy(() => import("/src/components/bongo/LobbyWardrobe"));
 const CAT_WIDTH = 132;
 const CAT_WIDTH_SMALL = 108;
 const TAP_MS = 110;
-const MAX_HEARTS = 12;
 const LOBBY_STYLE_EVENT = "homesite:lobby-style";
 
 /*
@@ -93,8 +99,19 @@ export function useLobbyCatAvailable() {
  *   children more buttons on it
  */
 export function LobbyCatView(props) {
-  const { catalog, style } = useLobbyLook();
-  if (!catalog || !style?.available) return null;
+  const { catalog, loading, style } = useLobbyLook();
+  const available = Boolean(catalog && style?.available);
+  const pictures = useMemo(
+    () => (available ? ["up", "left", "right", "down"].flatMap((name) => outfitLayers(catalog, style.outfit, CAT_POSES[name])).map((layer) => textureUrl(catalog, layer.file)) : []),
+    [available, catalog, style],
+  );
+  const drawable = useImagesReady(pictures) && available;
+  // Only for the first look: another outfit later on doesn't start it all over.
+  const [loaded, setLoaded] = useState(false);
+  if (drawable && !loaded) setLoaded(true);
+  if (!available) return loading || (catalog && !style) ? <CatLoading width={props.width} /> : null;
+  // Nothing starts before it can be seen: no entrance, no words, no taps.
+  if (!loaded) return <CatLoading width={props.width} />;
   return <BobbingCatCard catalog={catalog} outfit={style.outfit} {...props} />;
 }
 
@@ -186,16 +203,17 @@ function BobbingCatCard({ catalog, outfit, width = null, bubble = "left", talk =
   const { box, scale, aboveLine } = catShape(catalog, outfit, catWidth);
   // How far its bongos hang down (a share of its width): its home seats it by that, also while it's away.
   const hang = (box.h * scale - aboveLine) / catWidth;
-  useLayoutEffect(() => document.documentElement.style.setProperty("--cat-hang", hang.toFixed(3)), [hang]);
+  useLayoutEffect(() => {
+    document.documentElement.style.setProperty("--cat-hang", hang.toFixed(3));
+    // The counters on /cult start next to it (cult.css).
+    document.documentElement.style.setProperty("--cat-width", `${catWidth}px`);
+  }, [hang, catWidth]);
 
   const hitboxRef = useRef(null);
   const petRef = useRef(null);
   const animationRef = useRef(null);
   const bubbleRef = useRef(null);
 
-  const heartIdRef = useRef(0);
-  const heartTimersRef = useRef(new Set());
-  const [hearts, setHearts] = useState([]);
 
   // Speech queue + the brain that decides what to say (lib/lobbyCatBrain).
   const speech = useCatSpeech();
@@ -206,6 +224,8 @@ function BobbingCatCard({ catalog, outfit, width = null, bubble = "left", talk =
   const tCatRef = useRef(tCat);
   const nameRef = useRef(name);
   const entranceRef = useRef(null);
+  const awayRef = useRef(null);
+  const birthdayRef = useRef(false);
 
   useEffect(() => {
     tCatRef.current = tCat;
@@ -219,6 +239,11 @@ function BobbingCatCard({ catalog, outfit, width = null, bubble = "left", talk =
       speak: say,
       ask,
       isBusy: busy,
+      birthdays: () =>
+        loadTodaysBirthdays().then((today) => {
+          birthdayRef.current = today.ownBirthday;
+          return today;
+        }),
     });
     brainRef.current = brain;
 
@@ -241,7 +266,7 @@ function BobbingCatCard({ catalog, outfit, width = null, bubble = "left", talk =
         });
     }
 
-    const tick = talk ? setInterval(() => brain.tick(), BRAIN_TICK_MS) : null;
+    const tick = talk ? setInterval(() => !awayRef.current?.isAway() && brain.tick(), BRAIN_TICK_MS) : null;
 
     function onSay(event) {
       if (event.detail?.text) say([event.detail.text]);
@@ -274,19 +299,22 @@ function BobbingCatCard({ catalog, outfit, width = null, bubble = "left", talk =
       await Promise.race([Promise.all(pictures), new Promise((done) => setTimeout(done, 3000))]);
       setGuise(id);
     };
-    return enterCat(entranceRef.current, hitboxRef.current, { onEntered: (kind) => brainRef.current?.entrance(kind), tap: setPose, dress: zombies.length ? dress : null });
+    return enterCat(entranceRef.current, hitboxRef.current, { onEntered: (kind) => brainRef.current?.entrance(kind), tap: setPose, dress: zombies.length ? dress : null, turn: catState().calls });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the cat appears
   }, []);
-  // Nobody there for a while: in winter it builds a snow cat (lib/snowCat.js), away from its bubble.
+  setGameArt(catalog, textureUrl);
+  // Where its emojis pop up: not on the bubble's side.
+  const side = bubble === "right" ? -1 : 1;
+  // Nobody there for a while: it falls asleep, or finds something to do (lib/catAway.js).
   useEffect(() => {
     if (!idle) return undefined;
-    return watchForSnow(entranceRef.current, hitboxRef.current, {
-      tap: setPose,
-      prefer: bubble === "right" ? -1 : 1,
-      onBack: () => brainRef.current?.notice("snowcat"),
-      onHit: (hits) => brainRef.current?.notice("snowcat-hit", { hits }),
-    });
-  }, [idle, bubble]);
+    const away = watchAway(entranceRef.current, hitboxRef.current, { pose: setPose, side, notice: (type, detail) => brainRef.current?.notice(type, detail) });
+    awayRef.current = away;
+    return () => {
+      awayRef.current = null;
+      away.stop();
+    };
+  }, [idle, side]);
   const worn = useMemo(() => (guise ? { skin: guise } : outfit), [guise, outfit]);
 
   // Emoji in the bubble look like the rest of the site.
@@ -294,50 +322,34 @@ function BobbingCatCard({ catalog, outfit, width = null, bubble = "left", talk =
   useEffect(() => {
     if (currentId && bubbleRef.current) twemoji.parse(bubbleRef.current, TWEMOJI_OPTIONS);
   }, [currentId]);
+  // Some lines come with a face (lib/lobbyCatBrain/moods.js).
+  const currentText = speech.current?.text;
+  useEffect(() => {
+    const key = currentId && keyOf(currentText);
+    if (!key) return;
+    const emoji = moodFor(key, { birthday: birthdayRef.current });
+    if (!emoji) return;
+    // Once the line has been read a bit, not together with it.
+    const pause = new Promise((done) => setTimeout(done, 700 + Math.random() * 700));
+    Promise.all([loadArt(emoji), pause]).then(() => {
+      const stage = hitboxRef.current;
+      if (!stage) return;
+      emote(stage, emoji);
+      if (key.startsWith("birthday.own")) party(stage);
+      if (key.startsWith("context.newYear")) fireworks(entranceRef.current, stage, { count: 7, tap: setPose });
+    });
+  }, [currentId, currentText]);
   useBubbleFollow(hitboxRef, bubbleRef, bubble !== "off" && currentId, bubble);
 
   useEffect(() => {
-    const heartTimers = heartTimersRef.current;
-
     return () => {
       animationRef.current?.cancel();
       animationRef.current = null;
-
-      heartTimers.forEach(clearTimeout);
-      heartTimers.clear();
     };
   }, []);
 
-  function createHeart() {
-    const hitbox = hitboxRef.current;
-
-    if (!hitbox) {
-      return;
-    }
-
-    const rect = hitbox.getBoundingClientRect();
-    const id = heartIdRef.current++;
-
-    const heart = {
-      id,
-      x: rect.width * (0.2 + Math.random() * 0.6),
-      y: rect.height * 0.3,
-      drift: 0,
-      rotation: 0,
-    };
-
-    setHearts((current) => [...current.slice(1 - MAX_HEARTS), heart]);
-
-    const timer = setTimeout(() => {
-      setHearts((current) => current.filter((item) => item.id !== id));
-      heartTimersRef.current.delete(timer);
-    }, 2700);
-
-    heartTimersRef.current.add(timer);
-  }
-
   function petCat() {
-    createHeart();
+    heart(hitboxRef.current);
     countPet();
     brainRef.current?.pet();
   }
@@ -484,31 +496,9 @@ function BobbingCatCard({ catalog, outfit, width = null, bubble = "left", talk =
             </div>
           </div>
         </div>
-
-        {/* Outside the squishing wrappers, so hearts don't distort. */}
-        <div className="cat-hearts" aria-hidden="true">
-          {hearts.map((heart) => (
-            <span
-              key={heart.id}
-              className="cat-heart-position"
-              style={{
-                left: heart.x,
-                top: heart.y,
-                "--heart-drift": `${heart.drift}px`,
-                "--heart-rotation": `${heart.rotation}deg`,
-              }}
-            >
-              <img
-                src="/img/bongo-cat/sparkly.svg"
-                className="cat-petting-heart"
-                alt=""
-                draggable={false}
-              />
-            </span>
-          ))}
-        </div>
       </div>
       {children}
+      {idle && <CatEmotes catalog={catalog} parts={() => ({ cat: entranceRef.current, stage: hitboxRef.current })} bubble={bubble} pose={setPose} name={name} />}
       {editor && (
         <button type="button" className="cat-button cat-button--dress" onClick={() => setWardrobeOpen(true)} title="Dress the lobby cat">
           <span className="material-symbols-outlined" aria-hidden="true">

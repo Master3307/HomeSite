@@ -436,7 +436,7 @@ export const MODULES = {
         const count = adventCandles(ctx.date);
         if (!holiday || (holiday === "advent" ? ctx.memory.candles === `${ctx.date.getFullYear()}-${count}` : !ctx.daily(`holiday-${holiday}`))) return false;
         if (holiday === "advent") ctx.memory.candles = `${ctx.date.getFullYear()}-${count}`;
-        ctx.later([holiday === "advent" ? ctx.line(`context.advent${count}`) : ctx.line(`context.${holiday}`)]);
+        ctx.later([ctx.line(`context.${holiday === "advent" ? `advent${count}` : holiday === "newYear" && ctx.date.getMonth() === 11 ? "newYearsEve" : holiday}`)]);
         return true;
       },
     },
@@ -655,7 +655,7 @@ export const MODULES = {
     {
       id: "entrance",
       run(ctx, kind) {
-        if (!["vine", "zombie", "helicopter", "jetpack"].includes(kind)) return false;
+        if (!["vine", "zombie", "helicopter", "jetpack", "climb", "sled", "pumpkin"].includes(kind)) return false;
         ctx.say([ctx.line(`entrance.${kind}`)]);
         return true;
       },
@@ -761,6 +761,98 @@ export const MODULES = {
         session.noticed.add(`site:${what}`);
         const favorite = ctx.event.detail.room && favoriteRoom(ctx.memory) === what && ctx.daily("favorite-room");
         ctx.say([favorite ? ctx.line("notice.favoriteRoom", { count: ctx.memory.rooms[what] }) : ctx.line(`notice.site.${what}`)], { priority: "low" });
+        return true;
+      },
+    },
+    {
+      // Yours, on the day itself; someone else's when they celebrate.
+      id: "birthday",
+      run(ctx) {
+        const { type, detail } = ctx.event;
+        if (type !== "birthday") return false;
+        if (detail.ownBirthday) {
+          if (ctx.daily("birthday")) ctx.say([ctx.line(ctx.name ? "birthday.ownNamed" : "birthday.own", { name: ctx.name })], { priority: "now" });
+          return true;
+        }
+        const others = detail.people.filter((person) => !person.self);
+        if (!others.length || !ctx.daily("birthday-others")) return false;
+        ctx.later([ctx.line("birthday.other", { name: others[0].name })]);
+        return true;
+      },
+    },
+    {
+      // The year changes while the page is open (lib/catAway.js), with fireworks.
+      id: "midnight",
+      run(ctx) {
+        if (ctx.event.type !== "midnight") return false;
+        ctx.daily("holiday-newYear");
+        ctx.say([ctx.line("context.midnight")], { priority: "now" });
+        return true;
+      },
+    },
+    {
+      // It threw a snowball at the screen (lib/catEffects.js). Not a word about it every time.
+      id: "prank",
+      run(ctx) {
+        if (ctx.event.type !== "prank") return false;
+        if (Math.random() < 0.6) ctx.say([ctx.line("notice.prank")]);
+        return true;
+      },
+    },
+    {
+      // Called to a page that isn't its own (SiteCat.jsx). On a dash without its widget it asks to move in, until someone says no (then not again that day).
+      id: "called",
+      run(ctx) {
+        const { type, detail } = ctx.event;
+        if (type !== "called") return false;
+        if (!detail.addWidget || ctx.memory.daily["dash-widget"] === ctx.today) {
+          ctx.say([ctx.line("notice.called.hello")], { priority: "low" });
+          return true;
+        }
+        ctx.ask({
+          id: "dash-widget",
+          once: true,
+          text: ctx.line("notice.called.widget"),
+          choices: [["yes", "🏠"], ["no", "🐾"]].map(([id, emoji]) => ({ id, emoji, label: ctx.t(`notice.called.${id}`) })),
+          onAnswer(answer) {
+            if (answer === "yes") detail.addWidget();
+            else ctx.daily("dash-widget");
+            ctx.say([ctx.line(`notice.called.after_${answer}`)]);
+          },
+        });
+        return true;
+      },
+    },
+    {
+      // The visitor's snowball hit something (lib/snowSplash.js): the cat itself always gets a word in.
+      id: "snowball-hit",
+      run(ctx) {
+        const { type, detail } = ctx.event;
+        if (type !== "snowball-hit") return false;
+        const { kind, times } = detail;
+        if (kind === "cat") ctx.say([ctx.line(`notice.snowballHit.cat.${times}`)], { priority: "now" });
+        else if (!ctx.busy() && Math.random() < (kind === "button" ? 0.25 : 0.8)) ctx.say([ctx.line(`notice.snowballHit.${kind}`)]);
+        return true;
+      },
+    },
+    {
+      // Woken up by someone coming back (lib/catAway.js): a word about it after a real nap, not every time.
+      id: "woken",
+      run(ctx) {
+        const { type, detail } = ctx.event;
+        if (type !== "woken" || detail.slept < 60_000 || ctx.busy() || ctx.now - (ctx.session.wokenAt ?? 0) < 900_000) return false;
+        ctx.session.wokenAt = ctx.now;
+        ctx.say([ctx.line("notice.woken")]);
+        return true;
+      },
+    },
+    {
+      // It's shivering, or was just warmed up by a pet.
+      id: "cold",
+      run(ctx) {
+        const { type } = ctx.event;
+        if (type !== "cold" && type !== "warm") return false;
+        ctx.say([ctx.line(`notice.${type}`)], { priority: "now" });
         return true;
       },
     },

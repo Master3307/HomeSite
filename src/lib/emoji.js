@@ -91,6 +91,20 @@ export async function loadCustomEmojis() {
   return readJson(await accountFetch("/fdc/emojis", { cache: "no-store" }));
 }
 
+let catEmojis;
+/** The same emojis for the lobby cat's bar, for everyone: `[{ id, name, animated }]`; empty when the bot can't be asked. */
+export function loadCatEmojis() {
+  catEmojis ??= accountFetch("/lobby-cat/emojis")
+    .then(readJson)
+    .then(({ emojis }) => emojis)
+    .catch(() => {
+      // Asked again when the bar is opened the next time.
+      catEmojis = undefined;
+      return [];
+    });
+  return catEmojis;
+}
+
 function fileToBase64(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();

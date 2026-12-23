@@ -1,4 +1,6 @@
-import { LEAVING, cloud, isCalm, stopCat } from '../../lib/catEntrance.js'
+import { stopCat } from '../../lib/catEntrance.js'
+import { cloud, isCalm } from '../../lib/catMoves.js'
+import { LEAVING } from '../../lib/catTrips.js'
 
 /*
  * How a removed widget goes, a random way each time. `was` is its place on the

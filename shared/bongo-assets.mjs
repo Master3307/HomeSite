@@ -46,6 +46,8 @@ export const UI_ICONS = {
 }
 /* Theme backgrounds that are standalone textures. */
 export const UI_EXTRAS = ['PanelBackground.png', 'PopupBackgroundPattern.png']
+/* The game's effects, frame by frame (src/lib/catEffects.js): the firework rocket and its burst, a snowball with its splats and target, a puff. */
+export const EFFECTS = /^(Trail|Fireworks\d+|Snowball|SnowballSplat_\d+|TargetNoPaw|PawTarget|Explosion)\.png$/
 
 export const ATLAS = /^sactx-\d+-\d+x\d+-[^-]+-(.+)-[0-9a-f]{6,}\.png$/
 const SPRITE_NAME = /^[A-Za-z][\w-]{0,63}$/
@@ -228,6 +230,7 @@ export function planImport({ items, sprites = [], textureNames, fontNames = [] }
   }
   for (const file of Object.values(ui)) files.set(file, 'ui')
   for (const file of UI_EXTRAS) if (has(file)) files.set(file, 'extra')
+  for (const file of textureNames) if (EFFECTS.test(file)) files.set(file, 'extra')
 
   const planned = []
   const skipped = []

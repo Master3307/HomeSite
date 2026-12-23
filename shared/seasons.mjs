@@ -1,4 +1,4 @@
-import SEASONS from "./seasons.json";
+import SEASONS from "./seasons.json" with { type: "json" };
 
 /*
  * Seasonal looks (logo, favicon, emails): the code of the season for a date.

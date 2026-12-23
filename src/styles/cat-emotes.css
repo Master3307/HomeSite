@@ -1,0 +1,217 @@
+/*
+ * The visitor's emojis (components/cult/CatEmotes.jsx): a button on the
+ * cat's lower corner, in line with those on the upper ones, only while one is
+ * at the cat (on touch: after a tap on it), and a slim bar beside the cat.
+ */
+.lobby-cat-wrap .cat-button--emotes {
+  top: calc(var(--lobby-cat-full) - 30px);
+  right: -14px;
+}
+.lobby-cat-wrap--flip .cat-button--emotes {
+  right: auto;
+  left: -14px;
+}
+.lobby-cat-wrap .cat-button--emotes[aria-expanded="true"] {
+  opacity: 1;
+}
+@media (hover: none) {
+  .lobby-cat-wrap:not(:hover) .cat-button--emotes[aria-expanded="false"]:not(:focus-visible) {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+.cat-button--emotes svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.cat-button--emotes[aria-expanded="true"] {
+  background: color-mix(in srgb, var(--bg-secondary) 90%, var(--bg-primary));
+}
+.cat-emotes {
+  position: absolute;
+  /* Behind the speech bubble (5): that's always readable. */
+  z-index: 4;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(100vw - 16px);
+  padding: 5px;
+  border: 1px solid color-mix(in srgb, var(--text-primary) 12%, transparent);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--bg-primary) 92%, var(--bg-secondary));
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.32);
+  color: var(--text-primary);
+}
+.cat-emotes__quick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+}
+/* Seven in a row, five on phones. */
+.cat-emotes__pins {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  max-width: 278px;
+}
+@media (max-width: 480px) {
+  .cat-emotes__pins {
+    max-width: 198px;
+  }
+}
+.cat-emotes__line {
+  width: 1px;
+  height: 22px;
+  margin: 0 4px;
+  background: color-mix(in srgb, var(--text-primary) 18%, transparent);
+}
+.cat-emotes__item {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 11px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.cat-emotes__item:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--text-primary) 11%, transparent);
+}
+.cat-emotes__item img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+.cat-emotes__item:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+/* Choosing the quick ones: what's up there already. */
+.cat-emotes__item.is-pinned {
+  position: relative;
+}
+.cat-emotes__item.is-pinned::after {
+  content: "";
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  /* A minus. */
+  background:
+    linear-gradient(var(--bg-primary) 0 0) center / 8px 2px no-repeat,
+    var(--text-primary);
+}
+.cat-emotes__tools svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cat-emotes__more .material-symbols-outlined {
+  font-size: 22px;
+  transition: rotate 0.18s ease-out;
+}
+.cat-emotes__more[aria-expanded="true"] .material-symbols-outlined {
+  rotate: 180deg;
+}
+.cat-emotes__tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  /* As wide as the row above, not wider. */
+  width: 0;
+  min-width: 100%;
+  margin: 6px 0;
+}
+.cat-emotes__tools .cat-emotes__item {
+  flex: none;
+}
+.cat-emotes__hint {
+  width: 0;
+  min-width: 100%;
+  margin: 0 0 6px;
+  font-size: 0.85rem;
+}
+.cat-emotes__search {
+  box-sizing: border-box;
+  flex: 1;
+  min-width: 0;
+  padding: 7px 11px;
+  border: 0;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--text-primary) 8%, transparent);
+  color: inherit;
+  /* 16px: iOS zooms into smaller fields. */
+  font: inherit;
+  font-size: 16px;
+}
+.cat-emotes__all {
+  display: grid;
+  /* As wide as the row above, not wider. */
+  width: 0;
+  min-width: 100%;
+  max-height: min(236px, 21dvh);
+  grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
+  justify-items: center;
+  gap: 2px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.cat-emotes__all p {
+  grid-column: 1 / -1;
+  margin: 12px 0;
+  font-size: 0.9rem;
+}
+/* Aiming a snowball: over everything, the game's target follows the pointer. */
+.cat-aim {
+  position: fixed;
+  inset: 0;
+  /* Also over the account button (9999), so it can be hit. */
+  z-index: 10070;
+  cursor: none;
+  touch-action: none;
+}
+.cat-aim.is-over-bar {
+  cursor: pointer !important;
+}
+.cat-aim.is-over-bar .cat-aim__target {
+  visibility: hidden;
+}
+.cat-emotes__item[aria-pressed='true']:not(.is-pinned) {
+  background: color-mix(in srgb, var(--text-primary) 16%, transparent);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--text-primary) 55%, transparent);
+}
+.cat-aim__target {
+  position: absolute;
+  width: 72px;
+  height: 72px;
+  margin: -36px;
+}
+.cat-aim__target img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* As fast as in the game. */
+.cat-aim__ring {
+  animation: cat-aim-turn 3.6s linear infinite;
+}
+@keyframes cat-aim-turn {
+  to {
+    rotate: 1turn;
+  }
+}

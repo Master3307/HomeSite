@@ -6,20 +6,20 @@ import { useEffect, useMemo, useRef, useState } from "react";
  *   say(["Hi!", "I'm LobbyCat."], { priority })
  *     - a question is open: not said (petting still gives hearts)
  *     - in the middle of several lines: they are finished, the new one is dropped
- *     - during a single line: the new one takes over once that could be read
+ *     - during a single line: the new one takes over once that has been read
  *     - priority "low" is only said when the cat is quiet
- *     - priority "now" takes over at once (not from a question)
+ *     - priority "now" takes over almost at once (not from a question)
  *   ask({ text, choices: [{ id, label, emoji }], onAnswer(id) })
  *     waits until the cat is quiet, then stays until it's answered
  *   busy()   talking, asking or about to
  */
 
 const LEAVE_MS = 220;
-const GAP_MS = 160;
-const MIN_READ_MS = 1400;
+const GAP_MS = 550;
+const NOW_READ_MS = 900;
 
 function durationFor(text) {
-  return Math.min(7000, Math.max(2600, 1800 + text.length * 55));
+  return Math.min(10_000, Math.max(3600, 2400 + text.length * 65));
 }
 
 export function useCatSpeech() {
@@ -83,7 +83,7 @@ export function useCatSpeech() {
         lines = texts.map((text) => ({ text }));
         if (shown && !shown.leaving) {
           const { id } = shown;
-          later(() => leave(id), now ? 0 : Math.max(0, MIN_READ_MS - (Date.now() - shownAt)));
+          later(() => leave(id), Math.max(0, (now ? NOW_READ_MS : durationFor(shown.text) * 0.8) - (Date.now() - shownAt)));
         }
         start();
         return true;

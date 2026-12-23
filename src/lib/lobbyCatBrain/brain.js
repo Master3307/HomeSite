@@ -12,6 +12,7 @@ import {
 import { createProgressSync, fetchServerProgress, levelFor } from "./progress";
 import { noteHour } from "./habits";
 import { MODULES, reopenQuestion } from "./modules";
+import { noteLine } from "./moods.js";
 
 /*
  * LobbyCat's brain: keeps memory and trust progress, and runs the modules
@@ -63,7 +64,7 @@ function accountKind(account) {
 
 const between = ([min, max]) => min + Math.random() * (max - min);
 
-export function createLobbyCatBrain({ getT, getSelf, speak, ask, isBusy }) {
+export function createLobbyCatBrain({ getT, getSelf, speak, ask, isBusy, birthdays = null }) {
   const memory = loadMemory();
   const session = {
     pets: 0,
@@ -181,11 +182,11 @@ export function createLobbyCatBrain({ getT, getSelf, speak, ask, isBusy }) {
       line(key, extra = {}) {
         const vars = { cat: self.name, ...extra };
         const variants = t(key, { ...vars, returnObjects: true });
-        if (!Array.isArray(variants)) return t(key, vars);
+        if (!Array.isArray(variants)) return noteLine(t(key, vars), key);
 
         const index = nextVariant(memory, key, variants.length);
         saveMemory(memory);
-        return t(`${key}.${index}`, vars);
+        return noteLine(t(`${key}.${index}`, vars), key);
       },
       /**
        * A sequence of lines. `key` holds either one sequence (strings) or
@@ -194,14 +195,14 @@ export function createLobbyCatBrain({ getT, getSelf, speak, ask, isBusy }) {
       seq(key, extra = {}) {
         const vars = { cat: self.name, ...extra };
         const value = t(key, { ...vars, returnObjects: true });
-        if (!Array.isArray(value)) return [t(key, vars)];
+        if (!Array.isArray(value)) return [noteLine(t(key, vars), key)];
 
         if (value.length && Array.isArray(value[0])) {
           const index = nextVariant(memory, key, value.length);
           saveMemory(memory);
-          return value[index].map((_line, line) => t(`${key}.${index}.${line}`, vars));
+          return value[index].map((_line, line) => noteLine(t(`${key}.${index}.${line}`, vars), key));
         }
-        return value.map((_line, index) => t(`${key}.${index}`, vars));
+        return value.map((_line, index) => noteLine(t(`${key}.${index}`, vars), key));
       },
       levelName: (value) => t(`levels.${value}`),
 
@@ -219,13 +220,15 @@ export function createLobbyCatBrain({ getT, getSelf, speak, ask, isBusy }) {
         const asked = ask({
           ...question,
           onAnswer(answer) {
-            memory.openQuestion = null;
+            if (!question.once) memory.openQuestion = null;
             saveMemory(memory);
             question.onAnswer(answer);
           },
         });
         if (!asked) return;
         session.lastSpokeAt = Date.now();
+        // About this very moment (`once`): not asked again later.
+        if (question.once) return;
         // Still open after a reload (or on another page): asked again, until it's answered.
         memory.openQuestion = { id, text };
         saveMemory(memory);
@@ -291,6 +294,12 @@ export function createLobbyCatBrain({ getT, getSelf, speak, ask, isBusy }) {
     run("arrive");
     run("context");
     runAll("milestones");
+    // Who celebrates today: only members can see that.
+    if (birthdays && account) {
+      birthdays()
+        .then((today) => !disposed && run("notice", { type: "birthday", detail: today }))
+        .catch(() => {});
+    }
   }
 
   // Coming back to the tab after a while is worth a little remark.

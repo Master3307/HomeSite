@@ -6,84 +6,24 @@
  * Everything moves upwards or in from the left: that never makes the page wider.
  */
 
-const WEIGHTS = { poof: 2, drop: 2, peek: 2, roll: 2, vine: 1, hops: 2, skid: 2, long: 2, coin: 2, levelup: 2, modem: 2, balloon: 2, box: 2, zombie: 2, helicopter: 2, jetpack: 2 }
+import { APPROACH, DEPARTURE, FULL, HOLD, IN, OUT, SWING, along, balloonOver, cloud, coming, dust, face, flight, frames, helicopter, hop, isCalm, land, leaving, letGo, node, outOfSight, smooth, spin, touchDown } from './catMoves.js'
+import { art, hasArt, loadArt, loadPoof, poof } from './catProps.js'
+import { HOMEWARD, LEAVING } from './catTrips.js'
+import { isSnowy } from './snowCat.js'
+import { seasonFor } from '../../shared/seasons.mjs'
+
+const WEIGHTS = { poof: 2, drop: 2, peek: 2, roll: 2, vine: 1, hops: 2, skid: 2, long: 2, coin: 2, levelup: 2, modem: 2, balloon: 2, box: 2, zombie: 2, helicopter: 2, jetpack: 2, climb: 2, sled: 3, pumpkin: 5 }
 export const ENTRANCES = Object.keys(WEIGHTS)
 
-/** A random way in, not the `last` one, nor `without` (no zombie skins imported). */
-export function pickEntrance(last, random = Math.random, without = null) {
-  const pool = ENTRANCES.filter((kind) => kind !== last && kind !== without).flatMap((kind) => Array(WEIGHTS[kind]).fill(kind))
+/** A random way in, not the `last` one, nor any `without` (see `notNow`). */
+export function pickEntrance(last, random = Math.random, without = []) {
+  const pool = ENTRANCES.filter((kind) => kind !== last && !without.includes(kind)).flatMap((kind) => Array(WEIGHTS[kind]).fill(kind))
   return pool[Math.floor(random() * pool.length)]
 }
+/** What it can't do today: a sled needs winter, a pumpkin Halloween. */
+export const notNow = (date = new Date()) => [!isSnowy(date) && 'sled', seasonFor(date) !== 'halloween' && 'pumpkin'].filter(Boolean)
 
-const OUT = 'cubic-bezier(0.2, 0.7, 0.3, 1)'
-const IN = 'cubic-bezier(0.5, 0, 0.9, 0.5)'
-const SWING = 'cubic-bezier(0.45, 0, 0.55, 1)'
-const landing = (weight) => [
-  { transform: `scale(${1 + 0.18 * weight}, ${1 - 0.3 * weight})`, easing: OUT },
-  { transform: `scale(${1 - 0.05 * weight}, ${1 + 0.07 * weight})`, easing: SWING },
-  { transform: 'none' },
-]
 const PURPLE = 'brightness(0.47) sepia(1) saturate(2.3) hue-rotate(228deg)'
-
-export function node(parent, className) {
-  const element = document.createElement('span')
-  element.className = className
-  element.setAttribute('aria-hidden', 'true')
-  parent.append(element)
-  return element
-}
-
-/* When a cloud is at its fullest (ms after its start), and for how long: whatever changes behind it changes then. */
-const FULL = 240
-const HOLD = 90
-
-/* Round puffs that grow together to a cloud over all of the cat, then drift apart. */
-export function cloud(stage, delay = 0, [x, y] = [0, 0], width = stage.offsetWidth) {
-  const box = node(stage, 'cat-cloud')
-  box.style.top = 'calc(var(--lobby-cat-full, 100%) / 2)'
-  box.style.margin = `${y}px 0 0 ${x}px`
-  for (let i = 0; i < 14; i += 1) {
-    // The first few fill the middle.
-    const inner = i < 4
-    const angle = inner ? i * 1.6 + 0.4 : ((i - 4) / 10) * Math.PI * 2
-    const size = width * (inner ? 0.46 : 0.24 + Math.random() * 0.14)
-    const far = width * (inner ? 0.2 : 0.46)
-    puff(box, size, [Math.cos(angle) * far, Math.sin(angle) * far * 0.7], inner ? 1.4 : 1.2, { duration: 680 + Math.random() * 260, delay })
-  }
-  setTimeout(() => box.remove(), delay + 1000)
-}
-
-/* Dust kicked up left and right where it lands. */
-export function dust(stage, delay, x = 0) {
-  const width = stage.offsetWidth
-  const box = node(stage, 'cat-cloud cat-cloud--ground')
-  box.style.marginLeft = `${x * width}px`
-  for (const side of [-1, 1]) {
-    for (const [size, far, y] of [[0.17, 0.46, -0.05], [0.12, 0.58, -0.03], [0.08, 0.52, -0.15]]) {
-      puff(box, width * size, [side * far * width, y * width], 1.3, { duration: 480 + Math.random() * 120, delay })
-    }
-  }
-  setTimeout(() => box.remove(), delay + 700)
-}
-
-export function puff(box, size, [x, y], spread, timing) {
-  const element = node(box, 'cat-cloud__puff')
-  element.style.cssText = `width:${size}px;height:${size}px;margin:${-size / 2}px`
-  const at = (part, scale) => `translate(${x * part}px, ${y * part}px) scale(${scale})`
-  element.animate(
-    [
-      { transform: at(0.35, 0.2), opacity: 1, easing: OUT },
-      { transform: at(1, 1), opacity: 1, offset: FULL / timing.duration },
-      { transform: at(1.02, 1), opacity: 1, offset: (FULL + HOLD) / timing.duration, easing: SWING },
-      { transform: `${at(spread, 0)} translateY(${-size * 0.4}px)`, opacity: 1 },
-    ],
-    // Not visible before its time (.cat-cloud__puff), nor after.
-    timing,
-  )
-}
-
-/* A soft landing: only the cat inside gives way, whatever its shell is doing. */
-export const land = (cat, delay, weight = 1) => cat.firstElementChild.animate(landing(weight), { duration: 420 * weight, delay })
 
 /*
  * The way a certain purple ape swung onto the desktop, taken from its own
@@ -104,149 +44,6 @@ const SWING_IN = [
   [-0.32, 0.32, 4, 0.97],
   [-0.22, 0.32, -5, 1],
 ]
-
-/* A smooth curve through the rows of a path (Catmull-Rom), `t` from 0 to 1. */
-export function along(path, t) {
-  const at = t * (path.length - 1)
-  const row = Math.min(Math.floor(at), path.length - 2)
-  const u = at - row
-  const [a, b, c, d] = [-1, 0, 1, 2].map((offset) => path[Math.min(Math.max(row + offset, 0), path.length - 1)])
-  return b.map((value, i) => value + (u * (c[i] - a[i] + u * (2 * a[i] - 5 * value + 4 * c[i] - d[i] + u * (3 * (value - c[i]) + d[i] - a[i])))) / 2)
-}
-
-/* Frames for `samples` steps of a movement: `at(u)` gives the transform (and more) at u from 0 to 1. */
-const frames = (samples, at) => Array.from({ length: samples + 1 }, (_, i) => at(i / samples))
-/* Turned around its own middle, not around its feet. */
-const spin = (stage, turn) => `translateY(${-stage.offsetHeight / 2}px) ${turn} translateY(${stage.offsetHeight / 2}px)`
-const mix = (from, to, u) => from + (to - from) * u
-
-/*
- * Hopping from `from` ([x, y] in px) to its place, one hop per entry of `heights`
- * (in cat widths); higher ones take longer. It gives way at every touch.
- */
-function hop(cat, stage, [x, y], heights, { scale = 1, fade = false } = {}) {
-  const width = stage.offsetWidth
-  const times = heights.map((height) => 230 + 260 * height)
-  const total = times.reduce((sum, time) => sum + time, 0)
-  const list = []
-  let start = 0
-  heights.forEach((height, i) => {
-    for (let step = i ? 1 : 0; step <= 10; step += 1) {
-      const u = step / 10
-      const way = (i + u) / heights.length
-      list.push({
-        transform: `translate(${mix(x, 0, way)}px, ${mix(y, 0, way) - 4 * height * width * u * (1 - u)}px) rotate(${(x < 0 ? 1 : -1) * (u - 0.5) * 16}deg) scale(${mix(scale, 1, way)})`,
-        offset: Math.min(1, (start + times[i] * u) / total),
-        ...(fade && { opacity: Math.min(1, way * 8) }),
-      })
-    }
-    start += times[i]
-    land(cat, start, i === heights.length - 1 ? 1 : 0.55)
-  })
-  dust(stage, total)
-  return cat.animate(list, total)
-}
-
-/* A balloon on a string over its head, moving with the cat until it's let go. */
-function balloonOver(cat) {
-  const balloon = node(cat, 'cat-balloon')
-  cat.style.transformOrigin = '50% -110%'
-  return balloon
-}
-const letGo = (balloon, stage, delay) => {
-  const width = stage.offsetWidth
-  balloon.animate(frames(16, (u) => ({ transform: `translate(${Math.sin(u * 9) * width * 0.12}px, ${-width * 3.2 * u * u}px) rotate(${Math.sin(u * 9) * 8}deg)`, opacity: u < 0.7 ? 1 : (1 - u) / 0.3 })), { duration: 1500, delay, fill: 'forwards' }).onfinish = () => balloon.remove()
-}
-
-/* From 0 to 1 between `start` and `end`, softly. */
-const smooth = (value, start, end) => {
-  const u = Math.min(1, Math.max(0, (value - start) / (end - start)))
-  return u * u * (3 - 2 * u)
-}
-
-/*
- * On a jetpack for `duration` ms, `at(t)` (0 to 1) = [x, y, lean]. It lights
- * up first, leaves a trail, and runs dry after `fuel` ms.
- */
-function strapOn(cat, stage, duration, fuel, at) {
-  const width = stage.offsetWidth
-  const pack = node(cat, 'cat-jetpack')
-  pack.animate([{ transform: 'scale(0)', easing: OUT }, { transform: 'scale(1.12)', offset: 0.75 }, { transform: 'none' }], 260)
-  const lit = 200
-  for (const side of ['left', 'right']) {
-    const flame = node(pack, `cat-jetpack__flame cat-jetpack__flame--${side}`)
-    flame.animate([0.75, 1.15, 0.85, 1.3, 0.75].map((size) => ({ transform: `scale(${1.1 - size * 0.12}, ${size})`, opacity: 1 })), { duration: 150, delay: lit, iterations: (fuel - lit) / 150 })
-  }
-  const trail = node(stage, 'cat-cloud')
-  // Behind the cat, which flies back down through it.
-  trail.style.zIndex = '0'
-  stage.prepend(trail)
-  trail.style.top = 'var(--lobby-cat-full)'
-  for (let time = lit, i = 0; time < fuel; time += 80, i += 1) {
-    const [x, y] = at(time / duration)
-    const size = width * (0.1 + 0.05 * (i % 3))
-    const smoke = node(trail, 'cat-cloud__puff')
-    smoke.style.cssText = `width:${size}px;height:${size}px;margin:${y - size / 2}px 0 0 ${x + (i % 2 ? 0.5 : -0.5) * width - size / 2}px`
-    smoke.animate([{ transform: 'scale(0.3)', opacity: 1, easing: OUT }, { transform: `translateY(${width * 0.16}px)`, opacity: 1, offset: 0.35, easing: SWING }, { transform: `translateY(${width * 0.2}px) scale(0)`, opacity: 1 }], { duration: 620, delay: time })
-  }
-  setTimeout(() => trail.remove(), fuel + 700)
-  return pack
-}
-
-/* A flight that ends here: the tank is empty at `dry` (0 to 1), and the pack comes off after the landing. */
-function touchDown(cat, stage, duration, dry, at, sizeAt = () => 1) {
-  const pack = strapOn(cat, stage, duration, duration * dry, at)
-  pack.animate([{ transform: 'none', easing: IN }, { transform: 'scale(0)' }], { duration: 200, delay: duration + 320, fill: 'forwards' }).onfinish = () => pack.remove()
-  land(cat, duration)
-  dust(stage, duration)
-  return cat.animate(
-    frames(60, (t) => {
-      const [left, top, lean] = at(t)
-      return { transform: `translate(${left}px, ${top}px) ${spin(stage, `rotate(${lean}deg)`)} scale(${sizeAt(t)})` }
-    }),
-    duration,
-  )
-}
-
-/*
- * A helicopter around the cat: what's behind it (glass, mast, rotor) and the
- * hull in front. `seat`: how far up the cat sits in it.
- */
-function helicopter(cat, stage) {
-  const seat = stage.offsetWidth * 0.21
-  const back = node(stage, 'cat-heli cat-heli--back')
-  const front = node(stage, 'cat-heli cat-heli--front')
-  stage.prepend(back)
-  // All of them turn around the ground under the cat.
-  cat.style.transformOrigin = '50% var(--lobby-cat-full)'
-  node(back, 'cat-heli__rotor').animate([{ transform: 'none' }, { transform: 'scaleX(0.12)' }, { transform: 'none' }], { duration: 170, iterations: 90 })
-  return {
-    seat,
-    /* The cat in front of all of it, or sitting inside. */
-    out: (delay, outside) => setTimeout(() => front.classList.toggle('is-behind', outside), delay),
-    isHere: () => front.isConnected,
-    remove: () => [back, front].forEach((part) => part.remove()),
-  }
-}
-/* `samples` steps of a flight given as `at(u)` = [x, y (up), lean] in cat widths. */
-const flight = (stage, samples, at) => Array.from({ length: samples + 1 }, (_, i) => at(i / samples)).map(([x, y, lean]) => `translate(${x * stage.offsetWidth}px, ${-y * stage.offsetWidth}px) rotate(${lean}deg)`)
-/*
- * How far up (in cat widths) a helicopter is wholly out of the window, over a
- * landing place `y` px from the cat's own: it always comes from out there and
- * leaves to there. Longer ways take longer.
- */
-function outOfSight(stage, y = 0, size = 1) {
-  const box = stage.getBoundingClientRect()
-  const foot = Number.parseFloat(getComputedStyle(stage).getPropertyValue('--lobby-cat-full')) || stage.offsetHeight
-  return Math.max(2, box.top / box.width + (foot + y) / stage.offsetWidth) + 0.4 * size
-}
-const coming = (up) => Math.min(3000, 1100 + 200 * up)
-const leaving = (up) => Math.min(2400, 900 + 160 * up)
-const APPROACH = (u, up) => {
-  const left = 1 - smooth(u, 0, 0.8)
-  return [-Math.max(2.6, up * 0.8) * left, up * (1 - smooth(u, 0, 0.72)) ** 1.2 + 0.32 * (1 - smooth(u, 0.72, 1)) * Math.min(1, u * 2), 15 * Math.sin(Math.PI * smooth(u, 0, 0.85)) + Math.sin(u * 26) * 1.6 * (1 - u)]
-}
-const DEPARTURE = (u, up) => [1.1 * u * u * (u < 0.5 ? 0 : u - 0.5), up * u ** 2.1, 9 * smooth(u, 0.15, 0.6)]
 
 export const WAYS = {
   // Down from above; the tank is empty just before the ground.
@@ -308,7 +105,7 @@ export const WAYS = {
     )
     dust(stage, 260)
     dust(stage, 1420)
-    cloud(stage, change - FULL)
+    poof(stage, change - FULL)
     setTimeout(() => {
       dress?.(false)
       grave.remove()
@@ -338,7 +135,7 @@ export const WAYS = {
     )
   },
   poof(cat, stage) {
-    cloud(stage)
+    poof(stage)
     return cat.animate(
       [
         { transform: 'scale(0)', easing: OUT },
@@ -545,267 +342,113 @@ export const WAYS = {
   },
   // A parcel arrives. Something moves in there.
   box(cat, stage) {
-    const width = stage.offsetWidth
-    const falling = 330
-    const open = 1500
-    const gone = 2350
     const box = node(stage, 'cat-box')
-    box.animate([{ transform: `translateY(${-width * 1.7}px)`, opacity: 0, easing: IN }, { opacity: 1, offset: 0.2 }, { transform: 'none' }], { duration: falling, fill: 'backwards' })
-    box.animate([{ transform: 'scale(1.08, 0.88)', easing: OUT }, { transform: 'none' }], { duration: 260, delay: falling })
-    for (const delay of [680, 1120]) box.animate([0, -5, 5, -4, 4, 0].map((turn) => ({ transform: `rotate(${turn}deg) translateY(${turn ? -3 : 0}px)` })), { duration: 300, delay })
-    dust(stage, falling)
-    setTimeout(() => box.classList.add('is-open'), open)
-    cloud(stage, gone - FULL)
-    setTimeout(() => box.remove(), gone)
-    const at = (y, x = 1, tall = 1) => `translateY(${-width * y}px) scale(${x}, ${tall})`
-    const duration = gone + 260
-    land(cat, duration, 0.8)
+    // A present, this time of the year.
+    if (new Date().getMonth() === 11) art(box, 'Object Bow Emoji', stage.offsetWidth * 0.42, 'cat-box__bow')
+    return outOf(box, cat, stage)
+  },
+  // The same with a pumpkin, on Halloween.
+  pumpkin: (cat, stage) => outOf(art(stage, 'Object Jack O Lantern Emoji', stage.offsetWidth * 0.94, 'cat-pumpkin cat-extra'), cat, stage),
+  // Two paws on the edge, a slip, once more, and up.
+  climb(cat, stage) {
+    const width = stage.offsetWidth
+    const height = stage.offsetHeight
+    const duration = 2900
+    const hang = Number.parseFloat(getComputedStyle(stage).getPropertyValue('--lobby-cat-full')) - height || 0
+    const paws = [-1, 1].map((side) => {
+      const paw = node(stage, 'cat-paw cat-extra')
+      paw.style.left = `${width * (0.5 + side * 0.3)}px`
+      return paw
+    })
+    const off = { transform: `translateY(${width * 0.2}px)`, opacity: 0 }
+    const on = { transform: 'none', opacity: 1 }
+    // [time, state] per paw; the right one loses its hold at 0.4.
+    const holds = [[[0, off], [0.05, on], [0.84, on], [0.88, off], [1, off]], [[0, off], [0.1, off], [0.15, on], [0.38, on], [0.43, off], [0.52, off], [0.57, on], [0.84, on], [0.88, off], [1, off]]]
+    paws.forEach((paw, i) => {
+      paw.animate(holds[i].map(([offset, state]) => ({ ...state, offset, easing: OUT })), { duration, fill: 'both' }).onfinish = () => paw.remove()
+    })
+    // Cut off at the line it climbs over (as in `peek`): only the cat, the paws lie on it.
+    const at = (part, turn = 0, x = 0) => ({ transform: `translate(${width * x}px, ${height * part}px) rotate(${turn}deg)`, clipPath: `inset(-300px -80px ${Math.max(0, height * part)}px -80px)` })
+    land(cat, duration)
+    dust(stage, duration - 20)
     return cat.animate(
       [
-        { transform: at(0, 0.85, 0.6), opacity: 0 },
-        { transform: at(0, 0.85, 0.6), opacity: 0, offset: (open - 20) / duration },
-        { transform: at(0, 0.85, 0.6), opacity: 1, offset: open / duration, easing: OUT },
-        { transform: at(0.62, 0.95, 1.12), offset: (open + 220) / duration, easing: SWING },
-        { transform: at(0.46), offset: (open + 420) / duration },
-        { transform: at(0.46), offset: gone / duration, easing: IN },
-        { transform: 'none' },
+        { ...at(1.2), offset: 0 },
+        { ...at(1.2), offset: 0.16, easing: OUT },
+        { ...at(0.5, 2), offset: 0.3, easing: SWING },
+        { ...at(0.46, -2), offset: 0.38, easing: IN },
+        { ...at(0.86, -9, -0.05), offset: 0.45, easing: SWING },
+        { ...at(0.82, 7, -0.04), offset: 0.51, easing: SWING },
+        { ...at(0.84, -3, -0.02), offset: 0.57, easing: SWING },
+        { ...at(0.7), offset: 0.66, easing: OUT },
+        { ...at(0.4, 3), offset: 0.74, easing: SWING },
+        { ...at(0.44, -2), offset: 0.79, easing: OUT },
+        { transform: `translateY(${-hang - 14}px)`, clipPath: 'inset(-300px -80px 0 -80px)', offset: 0.91, easing: IN },
+        { transform: 'none', clipPath: 'inset(-300px -80px -300px -80px)' },
       ],
       duration,
     )
   },
-}
-
-/*
- * The way home: `from` is how far away it still is ([x, y] in px, `scale`).
- * The cat already stands in its place; it is only shown on its way there.
- */
-export const HOMEWARD = {
-  // One big leap with a somersault.
-  leap(cat, stage, { x, y, scale }) {
+  // Down a hill that isn't there, over a bump, and a stop in a spray of snow. The sled goes on without it.
+  sled(cat, stage) {
     const width = stage.offsetWidth
-    const crouch = 200
-    const duration = Math.min(1250, 620 + Math.hypot(x, y) * 0.55)
-    const high = Math.min(width * 2, width * 0.8 + Math.abs(x) * 0.18)
-    const start = `translate(${x}px, ${y}px)`
-    const flying = (t) => {
-      const u = Math.max(0, (t * (duration + crouch) - crouch) / duration)
-      const turn = u * u * (3 - 2 * u) * (x < 0 ? 360 : -360)
-      return u ? `translate(${mix(x, 0, u)}px, ${mix(y, 0, u) - 4 * high * u * (1 - u)}px) ${spin(stage, `rotate(${turn}deg)`)} scale(${mix(scale, 1, u)})` : `${start} scale(${scale * (1 + t * 0.9)}, ${scale * (1 - t * 1.8)})`
-    }
-    land(cat, duration + crouch, 1.2)
-    dust(stage, duration + crouch)
-    return cat.animate(frames(48, (t) => ({ transform: flying(t) })), duration + crouch)
-  },
-  // Skipping all the way.
-  skip: (cat, stage, { x, y, scale }) => hop(cat, stage, [x, y], Array(Math.min(6, Math.max(2, Math.round(Math.hypot(x, y) / stage.offsetWidth / 1.3)))).fill(0.38), { scale }),
-  // Gone here, there again.
-  poof(cat, stage, { x, y, scale }) {
-    const there = FULL + 420
-    cloud(stage, 0, [x, y])
-    cloud(stage, there)
-    const duration = there + 620
-    const away = `translate(${x}px, ${y}px) scale(${scale})`
+    const duration = 1700
+    const seat = width * 0.13
+    const sled = node(stage, 'cat-sled cat-extra')
+    stage.prepend(sled)
+    // [x, y (up), lean]
+    const way = [[-3.2, 1.25, 20], [-2.5, 0.92, 22], [-1.8, 0.52, 23], [-1.25, 0.2, 14], [-0.95, 0.24, -14], [-0.6, 0.42, -4], [-0.3, 0.16, 11], [-0.1, 0, 0], [0, 0, 0]]
+    const at = (t) => along(way, t < 0.8 ? t * 1.06 : 0.848 + 0.152 * (1 - (1 - (t - 0.8) / 0.2) ** 2))
+    const move = ([x, y, lean]) => `translate(${x * width}px, ${-y * width}px) rotate(${lean}deg)`
+    sled.animate([...frames(40, (t) => ({ transform: move(at(t)), opacity: Math.min(1, t * 8), offset: t * 0.62 })), { transform: `translate(${width * 0.5}px, 0)`, opacity: 1, offset: 0.8 }, { transform: `translate(${width * 1.5}px, 0)`, opacity: 0 }], { duration: duration / 0.62, fill: 'both' }).onfinish = () => sled.remove()
+    for (const [delay, x] of [[duration * 0.76, -0.25], [duration * 0.86, -0.05], [duration * 0.96, 0.1]]) dust(stage, delay, x)
+    land(cat, duration + 300, 0.8)
     return cat.animate(
       [
-        { transform: away },
-        { transform: away, offset: (FULL + 10) / duration, easing: 'step-end' },
-        { transform: 'scale(0)', offset: (FULL + 11) / duration },
-        { transform: 'scale(0)', offset: (there + 60) / duration, easing: OUT },
-        { transform: 'scale(1.1, 1.16)', offset: (there + 330) / duration, easing: SWING },
-        { transform: 'scale(1.04, 0.93)', offset: (there + 470) / duration, easing: SWING },
+        ...frames(40, (t) => ({ transform: `${move(at(t))} translateY(${-seat}px)`, opacity: Math.min(1, t * 8), offset: (t * duration) / (duration + 300) })),
+        { transform: `translateY(${-width * 0.42}px) rotate(-6deg)`, offset: (duration + 150) / (duration + 300), easing: IN },
         { transform: 'none' },
       ],
-      duration,
-    )
-  },
-  // By balloon, no hurry.
-  balloon(cat, stage, { x, y, scale }) {
-    const width = stage.offsetWidth
-    const duration = Math.min(3200, 1900 + Math.hypot(x, y))
-    const balloon = balloonOver(cat)
-    balloon.animate([{ transform: 'scale(0)', easing: OUT }, { transform: 'scale(1.1)', offset: 0.8 }, { transform: 'none' }], 320)
-    letGo(balloon, stage, duration + 80)
-    land(cat, duration, 0.7)
-    return cat.animate(
-      frames(48, (t) => {
-        const u = t * t * (3 - 2 * t)
-        return { transform: `translate(${mix(x, 0, u)}px, ${mix(y, 0, u) - Math.sin(Math.PI * t) * width * 0.6}px) rotate(${Math.sin(t * Math.PI * 4) * 7 * Math.sin(Math.PI * t)}deg) scale(${mix(scale, 1, u)})` }
-      }),
-      duration,
+      duration + 300,
     )
   },
 }
 
-HOMEWARD.jetpack = (cat, stage, { x, y, scale }) => {
+/* A box (or pumpkin) drops in, something moves in there, the cat pops up, and the box is gone. */
+function outOf(box, cat, stage) {
   const width = stage.offsetWidth
-  const duration = Math.min(2700, 1700 + Math.hypot(x, y) * 0.6)
-  const dry = 0.9
-  const at = (t) => {
-    if (t < 0.17) return [x + Math.sin(t * 260) * 2, y, 0]
-    // Up, across, down to a hover; then the tank is empty.
-    const height = 0.9 * smooth(t, 0.17, 0.42) * (1 - smooth(t, 0.6, 0.88)) + 0.24 * (t < dry ? smooth(t, 0.17, 0.35) : 1 - ((t - dry) / (1 - dry)) ** 2)
-    const across = smooth(t, 0.22, 0.84)
-    const lean = Math.sign(-x) * 22 * Math.sin(Math.PI * across) + Math.sin(t * 34) * 3 * (1 - smooth(t, 0.8, dry))
-    return [mix(x, 0, across), mix(y, 0, smooth(t, 0.3, 0.86)) - height * width, lean]
-  }
-  return touchDown(cat, stage, duration, dry, at, (t) => mix(scale, 1, smooth(t, 0.2, 0.84)))
-}
-
-// Picked up where it is and flown home; the helicopter turns around (`way`: 1 to the right) for one to the left.
-HOMEWARD.helicopter = (cat, stage, { x, y, scale }) => {
-  const width = stage.offsetWidth
-  const upThere = outOfSight(stage, y, scale)
-  const up = outOfSight(stage)
-  const heli = helicopter(cat, stage)
-  // All of them turn around the foot of the bongos, a bit under the line `y` is about.
-  const under = Number.parseFloat(getComputedStyle(stage).getPropertyValue('--lobby-cat-full')) - stage.offsetHeight || 0
-  const way = x > 0 ? -1 : 1
-  const hopping = 500
-  const landed = coming(upThere)
-  const start = landed + hopping + 100
-  const there = start + Math.min(2400, 1200 + Math.hypot(x, y) * 0.7)
-  const out = there + 150
-  const total = out + 330 + leaving(up)
-  const part = (time, from, to) => Math.min(1, Math.max(0, (time - from) / (to - from)))
-  // Where the helicopter is: [x, y, lean, size].
-  const flying = (time) => {
-    if (time < start) {
-      const [left, height, lean] = APPROACH(part(time, 0, landed), upThere)
-      return [x + way * left * width, y - height * width, way * lean, scale]
-    }
-    if (time > out + 330) {
-      const [left, height, lean] = DEPARTURE(part(time, out + 330, total), up)
-      return [way * left * width, -height * width, way * lean, 1]
-    }
-    const u = part(time, start, there)
-    const across = smooth(u, 0.08, 0.92)
-    const height = 0.8 * smooth(u, 0, 0.3) * (1 - smooth(u, 0.65, 1))
-    return [mix(x, 0, across), mix(y, 0, smooth(u, 0.1, 0.9)) - height * width, way * 12 * Math.sin(Math.PI * across) + Math.sin(u * 24) * 1.5 * Math.sin(Math.PI * u), mix(scale, 1, across)]
-  }
-  const move = ([left, top, lean, size]) => `translate(${left}px, ${top + under * (size - 1)}px) rotate(${lean}deg) scale(${size})`
-  const steps = Math.round(total / 40)
-  for (const piece of stage.querySelectorAll('.cat-heli')) {
-    piece.animate(
-      frames(steps, (t) => ({ transform: `${move(flying(t * total))} scaleX(${way})` })),
-      { duration: total, fill: 'forwards' },
-    ).onfinish = heli.remove
-  }
-  // In front of all of it until it's at the top of its hop, and again when it gets out.
-  heli.out(0, true)
-  heli.out(landed + hopping / 2, false)
-  heli.out(out + hopping / 2, true)
-  // Unless it was caught meanwhile.
-  const look = (delay, dx) => setTimeout(() => heli.isHere() && face(cat, dx), delay)
-  look(landed + hopping / 2, Math.abs(x) > width / 4 ? way : 0)
-  look(out + hopping / 2, 0)
-  dust(stage, there)
-  dust(stage, out + hopping)
-  land(cat, out + hopping)
+  const falling = 330
+  const open = 1500
+  const gone = 2350
+  box.animate([{ transform: `translateY(${-width * 1.7}px)`, opacity: 0, easing: IN }, { opacity: 1, offset: 0.2 }, { transform: 'none' }], { duration: falling, fill: 'backwards' })
+  box.animate([{ transform: 'scale(1.08, 0.88)', easing: OUT }, { transform: 'none' }], { duration: 260, delay: falling })
+  for (const delay of [680, 1120]) box.animate([0, -5, 5, -4, 4, 0].map((turn) => ({ transform: `rotate(${turn}deg) translateY(${turn ? -3 : 0}px)` })), { duration: 300, delay })
+  dust(stage, falling)
+  setTimeout(() => box.classList.add('is-open'), open)
+  poof(stage, gone - FULL)
+  setTimeout(() => box.remove(), gone)
+  const at = (y, x = 1, tall = 1) => `translateY(${-width * y}px) scale(${x}, ${tall})`
+  const duration = gone + 260
+  land(cat, duration, 0.8)
   return cat.animate(
-    frames(steps, (t) => {
-      const time = t * total
-      const inside = part(time, landed, landed + hopping) - part(time, out, out + hopping)
-      const hop = inside > 0 && inside < 1 ? 2.4 * inside * (1 - inside) : 0
-      const at = time < landed + hopping ? [x, y, 0, scale] : time < out ? flying(time) : [0, 0, 0, 1]
-      return { transform: `${move(at)} translateY(${-(inside * heli.seat + hop * width)}px)` }
-    }),
-    total,
+    [
+      { transform: at(0, 0.85, 0.6), opacity: 0 },
+      { transform: at(0, 0.85, 0.6), opacity: 0, offset: (open - 20) / duration },
+      { transform: at(0, 0.85, 0.6), opacity: 1, offset: open / duration, easing: OUT },
+      { transform: at(0.62, 0.95, 1.12), offset: (open + 220) / duration, easing: SWING },
+      { transform: at(0.46), offset: (open + 420) / duration },
+      { transform: at(0.46), offset: gone / duration, easing: IN },
+      { transform: 'none' },
+    ],
+    duration,
   )
 }
 
-/* Leaving for a home that can't be seen from here. The cat stays gone (`fill`) until its animations are cancelled. */
-export const LEAVING = {
-  poof(cat, stage) {
-    cloud(stage)
-    return cat.animate([{ transform: 'none' }, { transform: 'none', offset: 0.93, easing: 'step-end' }, { transform: 'scale(0)' }], { duration: FULL + 40, fill: 'forwards' })
-  },
-  launch(cat, stage) {
-    const crouch = 'scale(1.16, 0.66)'
-    dust(stage, 520)
-    return cat.animate(
-      [
-        { transform: 'none', easing: OUT },
-        { transform: crouch, offset: 0.24 },
-        { transform: `${crouch} translateX(-2px)`, offset: 0.32 },
-        { transform: `${crouch} translateX(2px)`, offset: 0.4 },
-        { transform: `${crouch} translateX(-2px)`, offset: 0.48 },
-        { transform: crouch, offset: 0.55, easing: 'cubic-bezier(0.4, 0, 1, 0.8)' },
-        { transform: `translateY(${-stage.getBoundingClientRect().bottom - stage.offsetWidth}px) scale(0.8, 1.35)` },
-      ],
-      { duration: 950, fill: 'forwards' },
-    )
-  },
-  jetpack(cat, stage) {
-    const duration = 1700
-    const up = stage.getBoundingClientRect().bottom + stage.offsetWidth
-    const at = (t) => {
-      const u = Math.max(0, (t - 0.24) / 0.76)
-      return u ? [Math.sin(u * 8) * stage.offsetWidth * 0.3 * u, -up * u ** 2.2, Math.cos(u * 8) * 16 * Math.min(1, u * 3)] : [Math.sin(t * 260) * 2, 0, 0]
-    }
-    strapOn(cat, stage, duration, duration, at)
-    return cat.animate(
-      frames(50, (t) => {
-        const [left, top, lean] = at(t)
-        return { transform: `translate(${left}px, ${top}px) ${spin(stage, `rotate(${lean}deg)`)}` }
-      }),
-      { duration, fill: 'forwards' },
-    )
-  },
-  // It's picked up: lands, the cat hops in, and off they go.
-  helicopter(cat, stage) {
-    const up = outOfSight(stage)
-    const heli = helicopter(cat, stage)
-    const landed = coming(up)
-    const inside = landed + 560
-    const start = inside + 200
-    const taking = leaving(up)
-    const duration = start + taking
-    const way = flight(stage, 32, (u) => APPROACH(u, up))
-    const away = flight(stage, 24, (u) => DEPARTURE(u, up))
-    for (const part of stage.querySelectorAll('.cat-heli')) {
-      part.animate([...way.map((transform, i) => ({ transform, offset: ((i / 32) * landed) / duration })), ...away.map((transform, i) => ({ transform, offset: (start + (i / 24) * taking) / duration }))], { duration, fill: 'forwards' })
-    }
-    // Behind the cat until that is at the top of its hop.
-    heli.out(0, true)
-    heli.out(landed + 330, false)
-    // It watches it come, and looks ahead once it's in (unless it was caught meanwhile).
-    setTimeout(() => heli.isHere() && face(cat, 1), landed + 330)
-    dust(stage, landed, 0.1)
-    const at = (time) => time / duration
-    const seat = `translateY(${-heli.seat}px)`
-    return cat.animate(
-      [
-        { transform: 'none' },
-        { transform: 'none', offset: at(landed), easing: OUT },
-        { transform: 'scale(1.12, 0.8)', offset: at(landed + 110), easing: OUT },
-        { transform: `translateY(${-stage.offsetWidth * 0.95}px) rotate(7deg)`, offset: at(landed + 340), easing: IN },
-        { transform: seat, offset: at(inside) },
-        ...away.map((move, i) => ({ transform: `${move} ${seat}`, offset: at(start + (i / 24) * taking) })),
-      ],
-      { duration, fill: 'forwards' },
-    )
-  },
-  balloon(cat, stage) {
-    const balloon = balloonOver(cat)
-    balloon.animate([{ transform: 'scale(0)', easing: OUT }, { transform: 'scale(1.1)', offset: 0.8 }, { transform: 'none' }], 320)
-    const up = Math.min(stage.getBoundingClientRect().bottom + stage.offsetWidth, stage.offsetWidth * 4)
-    return cat.animate(
-      frames(30, (u) => ({ transform: `translateY(${-up * u * u}px) rotate(${Math.sin(u * Math.PI * 3) * 8 * u}deg)`, opacity: u < 0.75 ? 1 : (1 - u) / 0.25 })),
-      { duration: 1700, fill: 'forwards' },
-    )
-  },
-}
-
+/* Jumping it keeps its bongos; to ride, fly or dig it needs its paws, and gets them back when it's there. */
+const WITH_BONGOS = [HOMEWARD.leap, HOMEWARD.skip, HOMEWARD.poof, LEAVING.poof, LEAVING.launch]
 const any = (ways) => Object.values(ways)[Math.floor(Math.random() * Object.keys(ways).length)]
-export const isCalm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.matches('.motion-reduce, .motion-none')
-
-/* It looks where it's going: `dx` > 0 is to the right; without a way to the side it stands as usual (LobbyCat.css). */
-function face(cat, dx) {
-  if (dx) cat.dataset.facing = dx > 0 ? 'right' : 'left'
-  else delete cat.dataset.facing
-}
 /* The ways in that come from the left. The vine turns with the cat itself. */
-const RIGHTWARDS = ['jetpack', 'helicopter', 'roll', 'hops', 'skid']
+const RIGHTWARDS = ['sled', 'jetpack', 'helicopter', 'roll', 'hops', 'skid']
 
 /* Without its bongos: it ends at the line it sits on. */
 function bare(cat, stage, on) {
@@ -867,7 +510,7 @@ export function stopCat(cat, stage) {
   cat.removeAttribute('data-moving')
   face(cat, 0)
   bare(cat, stage, false)
-  for (const extra of stage.querySelectorAll('.cat-cloud, .cat-balloon, .cat-jetpack, .cat-heli, .cat-grave, .cat-box, .cat-sky')) extra.remove()
+  for (const extra of stage.querySelectorAll('.cat-cloud, .cat-balloon, .cat-jetpack, .cat-heli, .cat-grave, .cat-box, .cat-sky, .cat-extra')) extra.remove()
   cat.style.transformOrigin = ''
 }
 
@@ -899,7 +542,9 @@ export function travel(cat, stage, from) {
   cat.toggleAttribute('data-moving', true)
   const go = any(from ? HOMEWARD : LEAVING)
   // Not when it's just gone and there again, nor nearly straight up or down. The helicopter picks it up first.
-  if (from && ![HOMEWARD.poof, HOMEWARD.helicopter].includes(go) && Math.abs(from.x) > stage.offsetWidth / 4) face(cat, -from.x)
+  if (from && ![HOMEWARD.poof, HOMEWARD.helicopter, HOMEWARD.tunnel].includes(go) && Math.abs(from.x) > stage.offsetWidth / 4) face(cat, -from.x)
+  const riding = !WITH_BONGOS.includes(go)
+  if (riding) bare(cat, stage, true)
   const way = go(cat, stage, from)
   // Its speech bubble goes along (cult/useBubbleFollow.js).
   stage.dispatchEvent(new Event('cat-moves'))
@@ -907,7 +552,10 @@ export function travel(cat, stage, from) {
     () => {
       cat.removeAttribute('data-moving')
       face(cat, 0)
-      if (from) cat.style.transformOrigin = ''
+      if (from) {
+        cat.style.transformOrigin = ''
+        if (riding) equip(cat, stage)
+      }
       return true
     },
     () => {
@@ -919,21 +567,22 @@ export function travel(cat, stage, from) {
 }
 
 const KEY = 'homesite:cat-entrance'
-let entered = false
+let entered = -1
 
 /**
  * Brings the cat in: `cat` is the moving part inside the `stage`. Waits until
  * its pictures are there and it is on screen. Returns how to stop waiting;
  * `onEntered(kind)` is called once it has arrived. `tap(side)` moves its paws;
+ * once per page load, and again each time it's called (`turn`);
  * `dress(true)` puts a zombie skin on the cat (a promise: when it's loaded) until `dress(false)`; null without such skins.
  */
-export function enterCat(cat, stage, { onEntered, tap, dress = null }) {
-  if (entered || isCalm()) return undefined
+export function enterCat(cat, stage, { onEntered, tap, dress = null, turn = 0 }) {
+  if (entered >= turn || isCalm()) return undefined
   cat.style.opacity = '0'
   let visible = false
   const start = () => {
-    if (entered || !visible || !cat.querySelector('img')) return
-    entered = true
+    if (entered >= turn || !visible || !cat.querySelector('img')) return
+    entered = turn
     stop()
     let last = null
     try {
@@ -941,7 +590,8 @@ export function enterCat(cat, stage, { onEntered, tap, dress = null }) {
     } catch {
       // storage blocked: any of them
     }
-    const kind = pickEntrance(last, Math.random, dress ? null : 'zombie')
+    const without = [...notNow(), !dress && 'zombie', !hasArt('Object Jack O Lantern Emoji') && 'pumpkin']
+    const kind = pickEntrance(last, Math.random, without)
     try {
       localStorage.setItem(KEY, kind)
     } catch {
@@ -953,6 +603,7 @@ export function enterCat(cat, stage, { onEntered, tap, dress = null }) {
       stage.dispatchEvent(new Event('cat-moves'))
     }
     if (kind === 'zombie') dress(true).then(play)
+    else if (['poof', 'pumpkin', 'box'].includes(kind)) Promise.all([loadArt('Object Jack O Lantern Emoji', 'Object Bow Emoji'), loadPoof()]).then(play)
     else play()
   }
   const pictures = new MutationObserver(start)

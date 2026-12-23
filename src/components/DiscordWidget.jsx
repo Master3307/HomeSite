@@ -193,7 +193,7 @@ export default function DiscordWidget() {
         </p>
       )}
 
-      <a className="dw-join" href={inviteUrl} target="_blank" rel="noopener noreferrer">
+      <a className="dw-join dw-button" href={inviteUrl} target="_blank" rel="noopener noreferrer">
         {t('widget.join', { defaultValue: 'Join the server' })}
         <span className="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
       </a>
