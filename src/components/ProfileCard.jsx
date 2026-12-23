@@ -7,6 +7,7 @@ import CloseButton from './CloseButton.jsx'
 import BrandIcon, { BRANDS } from './BrandIcon.jsx'
 import { LINKS, TOOLBELT } from '../data/links.js'
 import SetupShowcase from './setup/SetupShowcase.jsx'
+import Terminal from './Terminal.jsx'
 import '../styles/nerd-font.css'
 import '../styles/nunito.css'
 
@@ -33,130 +34,6 @@ const motion = () => {
   if (root.classList.contains('motion-none')) return 'none'
   if (root.classList.contains('motion-reduce') || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return 'reduce'
   return 'all'
-}
-
-/*
- * The prompt as in my terminal (fish with Tide): OS logo, folder, git
- * branch, Node and the time on the right, the command on the second line.
- * The frame joining both lines is drawn in CSS so it always lines up.
- */
-function Prompt({ time, children }) {
-  return (
-    <div className="me-shell__prompt">
-      <p className="me-shell__line">
-        <span className="me-shell__os">{'\uf303'}</span>
-        <span className="me-shell__sep">/</span>
-        <span className="me-shell__dir">
-          {'\uf07c'} ~/Projects/git-repos/<b>HomeSite</b>
-        </span>
-        <span className="me-shell__sep">/</span>
-        <span className="me-shell__git">{'\ue702'} dev</span>
-        <span className="me-shell__right">
-          <span className="me-shell__node">{'\u2b22'} 26.13.1</span>
-          <span className="me-shell__sep">/</span>
-          <span className="me-shell__time">{time}</span>
-        </span>
-      </p>
-      <p className="me-shell__line">
-        <span className="me-shell__arrow">❯</span>
-        {children}
-      </p>
-    </div>
-  )
-}
-
-/*
- * The intro as a short terminal session: `whoami`, `cat about.txt` (the
- * bio), `ls interests/`. Each command is typed at the prompt, then it
- * collapses to one line with its output under it, and the next follows. Until the Nerd Font is there only the cursor shows (no boxes
- * where the glyphs go); with fewer motions it is all there at once.
- */
-const COMMANDS = ['whoami', 'cat about.txt', 'ls interests/']
-
-function Terminal() {
-  const { t } = useTranslation('card')
-  const animate = motion() === 'all'
-  const interests = t('interests', { returnObjects: true })
-  const steps = [
-    { command: COMMANDS[0], output: <p className="me-shell__out">mrkoby07</p> },
-    { command: COMMANDS[1], output: <p className="me-shell__out me-shell__text">{t('bio')}</p> },
-    {
-      command: COMMANDS[2],
-      output: (
-        <p className="me-shell__out me-shell__ls">
-          {(Array.isArray(interests) ? interests : []).map((item) => (
-            <span key={item}>{item}/</span>
-          ))}
-        </p>
-      ),
-    },
-  ]
-  // Where the session is: step index and how much of its command is typed.
-  const [ready, setReady] = useState(false)
-  const [step, setStep] = useState(animate ? 0 : COMMANDS.length)
-  const [typed, setTyped] = useState(0)
-  const [clock, setClock] = useState(() => new Date())
-
-  useEffect(() => {
-    let alive = true
-    const loaded = document.fonts?.load?.('1em "JetBrainsMono Nerd Font Mono"') ?? Promise.resolve()
-    Promise.race([loaded, new Promise((resolve) => setTimeout(resolve, 2000))]).then(() => alive && setReady(true))
-    const timer = setInterval(() => setClock(new Date()), 1000)
-    return () => {
-      alive = false
-      clearInterval(timer)
-    }
-  }, [])
-
-  useEffect(() => {
-    if (!ready || step >= COMMANDS.length) return undefined
-    const command = COMMANDS[step]
-    const timer =
-      typed < command.length
-        ? setTimeout(() => setTyped((value) => value + 1), 55 + Math.random() * 65)
-        : setTimeout(() => {
-            setStep((value) => value + 1)
-            setTyped(0)
-          }, 420)
-    return () => clearTimeout(timer)
-  }, [ready, step, typed])
-
-  const time = clock.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
-  // The session at `at` (how many commands ran) and `typing` (the part of the next one already typed).
-  const session = (at, typing) => (
-    <>
-      {/* Commands that ran collapse to a short line (Tide's transient prompt); the current one has the full prompt. */}
-      {steps.slice(0, Math.min(at, steps.length)).map((entry) => (
-        <div key={entry.command} className="me-shell__block">
-          <p className="me-shell__line">
-            <span className="me-shell__frame">╰─</span>
-            <span className="me-shell__arrow">❯</span>
-            <span className="me-shell__cmd">{entry.command}</span>
-          </p>
-          {entry.output}
-        </div>
-      ))}
-      <Prompt time={time}>
-        {at < steps.length && <span className="me-shell__cmd">{steps[at].command.slice(0, typing)}</span>}
-        <span className="me-shell__cursor" />
-      </Prompt>
-    </>
-  )
-  return (
-    <div className="me-shell" aria-hidden="true">
-      {/* The finished session, unseen: the box has its final height from the start, so nothing below moves while it types. */}
-      <div className="me-shell__layer me-shell__layer--ghost">{session(steps.length, 0)}</div>
-      <div className="me-shell__layer">
-        {ready ? (
-          session(step, typed)
-        ) : (
-          <p className="me-shell__line">
-            <span className="me-shell__cursor" />
-          </p>
-        )}
-      </div>
-    </div>
-  )
 }
 
 /*
@@ -337,7 +214,7 @@ export default function Card() {
   }, [])
 
   return (
-    <div id="card" className="card me-card">
+    <div id="card" className="card me-card" data-panes="">
       <CloseButton />
 
       <div className="me-layout">
@@ -368,7 +245,7 @@ export default function Card() {
             <ul className="me-socials">
               {LINKS.map((link) => (
                 <li key={link.id} style={{ '--brand': brandColour(link.icon) }}>
-                  <a className="me-social" href={link.url} target="_blank" rel="noopener noreferrer me" aria-label={`${link.label}: ${t(`links.${link.id}`)}`}>
+                  <a className="me-social" data-link={link.id} href={link.url} target="_blank" rel="noopener noreferrer me" aria-label={`${link.label}: ${t(`links.${link.id}`)}`}>
                     <BrandIcon name={link.icon} size={22} />
                     <span className="me-social__label" aria-hidden="true">
                       <strong>{link.label}</strong>
@@ -383,13 +260,13 @@ export default function Card() {
 
         <div className="me-main">
           <section className="me-intro" aria-label={t('aboutMe')}>
-            {/* The terminal is the visible intro; the plain text is there for screen readers and search. */}
+            {/* The terminal shows the intro (and can be used); the plain text is there for screen readers and search. */}
             <Terminal />
             <p className="sr-only">{t('bio')}</p>
             <p className="sr-only">{t('into')}</p>
           </section>
 
-          <section className="me-block me-block--tools" aria-labelledby="me-tools">
+          <section className="me-block me-block--tools" data-pane="" aria-labelledby="me-tools">
             <h3 id="me-tools">
               <span className="me-glyph" aria-hidden="true">
                 {GLYPH.tools}
@@ -398,7 +275,7 @@ export default function Card() {
             </h3>
             <ul className="me-tools">
               {TOOLBELT.map((tool, index) => (
-                <li key={tool.icon} style={{ '--brand': brandColour(tool.icon), '--i': index }}>
+                <li key={tool.icon} style={{ '--brand': brandColour(tool.icon), '--logo': BRANDS[tool.icon]?.color, '--i': index }}>
                   <button
                     ref={(element) => (chips.current[index] = element)}
                     type="button"

@@ -120,7 +120,8 @@
   gap: 4px;
   padding: 4px;
   border-radius: 14px;
-  background: var(--setup-glass);
+  /* Solid enough to read on the white case as well. */
+  background: color-mix(in oklab, rgb(255 255 255 / 0.82), rgb(20 18 28 / 0.78) var(--setup-dark));
   backdrop-filter: blur(8px);
 }
 .setup__zoom button {
@@ -371,7 +372,8 @@
 .setup-about__tooltip {
   position: absolute;
   bottom: calc(100% + 8px);
-  left: 50%;
+  /* To the left of the button: past the edge it would make the window scroll sideways. */
+  right: 0;
   z-index: 3;
   width: max-content;
   max-width: min(300px, 70vw);
@@ -387,14 +389,14 @@
   box-shadow: 0 6px 18px rgb(0 0 0 / 0.3);
   opacity: 0;
   pointer-events: none;
-  transform: translate(-50%, 4px);
+  transform: translateY(4px);
   transition:
     opacity 0.12s ease,
     transform 0.12s ease;
 }
 .setup-about__help:is(:hover, :focus-visible) .setup-about__tooltip {
   opacity: 1;
-  transform: translate(-50%, 0);
+  transform: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .setup-about__tooltip {

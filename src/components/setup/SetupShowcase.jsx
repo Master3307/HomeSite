@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { SETUP, SOFTWARE } from '../../data/links.js'
 import { ACCOUNT_API_URL } from '../../lib/account'
 import cachyLogoUrl from './cachyos.svg'
+import { formatZoned } from '../../lib/fdcTime'
 import '../../styles/setup.css'
 
 /*
@@ -211,7 +212,7 @@ function NetworkPage() {
   const place = [info?.city, info?.region, country].filter(Boolean).filter((value, index, list) => list.indexOf(value) === index).join(', ')
   let time = ''
   try {
-    time = new Date(now).toLocaleTimeString(i18n.language, { timeZone: zone, hour: '2-digit', minute: '2-digit', second: '2-digit' })
+    time = formatZoned(new Date(now), i18n.language, { hour: '2-digit', minute: '2-digit', second: '2-digit' }, zone)
   } catch {
     time = new Date(now).toLocaleTimeString(i18n.language)
   }
@@ -399,10 +400,15 @@ export default function SetupShowcase() {
   // WebGL missing or broken: the plain list.
   if (state === 'failed') {
     return (
-      <section className="me-block" aria-labelledby="me-setup">
-        <h3 id="me-setup">{t('setup.title')}</h3>
+      <section className="me-block setup" data-pane="" aria-labelledby="me-setup">
+        <h3 id="me-setup">
+          <span className="me-glyph" aria-hidden="true">
+            {''}
+          </span>
+          {t('setup.title')}
+        </h3>
         <dl className="me-specs">
-          {SETUP.filter((entry) => entry.id !== 'setup').map((entry) => (
+          {SETUP.filter((entry) => entry.id !== 'setup' && entry.id !== 'pc').map((entry) => (
             <div key={entry.id}>
               <dt>{t(`setup.${entry.id}`)}</dt>
               <dd>{name(entry)}</dd>
@@ -420,7 +426,7 @@ export default function SetupShowcase() {
   const canStandAlone = part.model && part.id !== 'setup' && !alone
 
   return (
-    <section ref={sectionRef} className="me-block setup" aria-labelledby="me-setup">
+    <section ref={sectionRef} className="me-block setup" data-pane="" aria-labelledby="me-setup">
       <h3 id="me-setup">
         <span className="me-glyph" aria-hidden="true">
           {''}
@@ -440,10 +446,13 @@ export default function SetupShowcase() {
           {!software && state !== 'ready' && <p className="setup__status">{t('setup.loading')}</p>}
           {!software && state === 'ready' && (
             <>
-              <p className="setup__hint" aria-hidden="true">
-                <span className="setup__hint-mouse">{t('setup.drag')}</span>
-                <span className="setup__hint-touch">{t('setup.dragTouch')}</span>
-              </p>
+              {/* Not over a part filling the stage: it can't be read there. */}
+              {!zoomed && (selected === 'setup' || alone) && (
+                <p className="setup__hint" aria-hidden="true">
+                  <span className="setup__hint-mouse">{t('setup.drag')}</span>
+                  <span className="setup__hint-touch">{t('setup.dragTouch')}</span>
+                </p>
+              )}
               <div className="setup__zoom">
                 {(view === 'setup' || view === 'pc') && (
                   <button type="button" className={cables ? 'is-on' : ''} onClick={() => setCables((value) => !value)} title={t('setup.cablesOn')} aria-label={t('setup.cablesOn')} aria-pressed={cables}>

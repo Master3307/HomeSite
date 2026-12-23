@@ -1,5 +1,9 @@
 {
   "header": "Personal User Card",
+  "terminal": {
+    "label": "Terminal. Type help and press Enter",
+    "cat": "Wait. Wait! I LIVE here!"
+  },
   "bio": "I'm Korbinian from Bavaria. I build things, break them, and take them apart until I understand how they work. This whole site is one of those things.",
   "facts": {
     "title": "Quick facts",
@@ -195,7 +199,7 @@
         "Keyboard": "HyperX Alloy Elite RGB",
         "Mouse": "Redragon M908 Impact",
         "Microphone": "HyperX QuadCast",
-        "PC": "Ryzen 5 5600X, RTX 4060, 32 GB, 2 TB"
+        "PC": "Ryzen 5 5600X, RTX 4060, 32 GB, 2 TB"
       },
       "pc": {
         "Case": "White dual chamber, glass front and side",

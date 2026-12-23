@@ -1,0 +1,331 @@
+/* The browsers' own crash pages (lib/tabCrash.js), measured on real ones. Only used in that page's shadow root. */
+/* (The site's own rules reach the host, so the page is drawn in an element inside.) */
+:host {
+  all: initial !important;
+}
+.page {
+  --page: #fff;
+  --ink: #1f1f1f;
+  --quiet: #474747;
+  --press: #0d50bb;
+  --press-ink: #fff;
+  --link: #0b57d0;
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+  overflow: auto;
+  background: var(--page);
+  color: var(--quiet);
+  font: 13px/20px system-ui, sans-serif;
+  cursor: default;
+}
+* {
+  box-sizing: border-box;
+}
+h1,
+h2,
+p,
+ul {
+  margin: 0;
+  font-weight: 400;
+}
+h1,
+h2 {
+  color: var(--ink);
+}
+.cat {
+  display: block;
+  flex: none;
+}
+a {
+  color: var(--link);
+}
+button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: default;
+  -webkit-tap-highlight-color: transparent;
+}
+button:focus {
+  outline: none;
+}
+.primary {
+  background: var(--press);
+  color: var(--press-ink);
+}
+.primary:hover {
+  filter: brightness(1.08);
+}
+
+/* Chrome, Chromium, Brave, Opera, Vivaldi */
+:is(.chrome, .edge) {
+  padding: 20px;
+}
+/* A third of the free height above, two thirds below. */
+:is(.chrome, .edge)::before {
+  content: "";
+  flex: 1;
+}
+:is(.chrome, .edge)::after {
+  content: "";
+  flex: 2;
+}
+:is(.chrome, .edge) main {
+  width: 100%;
+  max-width: 600px;
+}
+:is(.chrome, .edge) .cat {
+  margin: 4px 0 18px;
+}
+:is(.chrome, .edge) h1 {
+  margin-bottom: 12px;
+  font-size: 22px;
+  line-height: 32px;
+}
+:is(.chrome, .edge) small {
+  display: block;
+  margin: 15px 0 20px;
+  font-size: 11px;
+  line-height: 16px;
+}
+:is(.chrome, .edge) footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+:is(.chrome, .edge) .primary {
+  height: 40px;
+  margin-left: auto;
+  padding: 0 16px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 500;
+}
+/* It has the focus as soon as the page is there. */
+.chrome .primary {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+.edge {
+  --press: #0067c0;
+  font-size: 14px;
+}
+.edge h1 {
+  font-size: 24px;
+  font-weight: 600;
+}
+.edge ul {
+  padding-left: 24px;
+}
+.edge .primary {
+  height: 32px;
+  border-radius: 4px;
+}
+
+/* Chrome on phones: the same light grey in both themes */
+.chrome-phone {
+  --page: #e3e3e3;
+  --press: #0b57d0;
+  overflow: auto;
+  font-size: 14px;
+}
+.chrome-phone main {
+  max-width: 100%;
+  padding: 24px;
+}
+.chrome-phone h1 {
+  padding: 26px 0 16px;
+  font-size: 24px;
+  line-height: 32px;
+}
+.chrome-phone p + p {
+  padding: 20px 0 22px;
+}
+.chrome-phone .primary {
+  display: block;
+  width: 100%;
+  min-width: 222px;
+  height: 48px;
+  margin-left: auto;
+  border-radius: 24px;
+  font-weight: 500;
+}
+@media (orientation: landscape), (min-width: 600px) {
+  .chrome-phone .primary {
+    width: auto;
+  }
+}
+
+/* Firefox */
+.firefox {
+  --page: #f7f6fb;
+  --ink: #180e30;
+  --quiet: #180e30;
+  --press: #764edd;
+  align-items: center;
+  justify-content: safe center;
+  padding: 56px 48px 40px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.firefox h1 {
+  margin-bottom: 32px;
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.firefox h2 {
+  margin-bottom: 16px;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.firefox footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 11px;
+  margin-top: 16px;
+}
+.firefox button {
+  min-height: 32px;
+  padding: 0 24px;
+  border: 1px solid var(--press);
+  border-radius: 16px;
+  font-weight: 600;
+}
+
+/* Firefox on phones: the picture above, the buttons at the bottom */
+.firefox-phone {
+  --page: #fff;
+  --ink: #15141a;
+  --quiet: #15141a;
+  --press: #312a65;
+  font-size: 14px;
+}
+.firefox-phone main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding-top: 40px;
+}
+.firefox-phone .cat {
+  width: 148px;
+  height: 120px;
+  color: #8f8f9d;
+}
+.firefox-phone h1 {
+  width: 300px;
+  margin-top: 6px;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 36px;
+  text-align: center;
+}
+.firefox-phone footer {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: auto;
+  padding: 24px 16px;
+}
+.firefox-phone button {
+  width: 43%;
+  min-height: 48px;
+  border-radius: 24px;
+  background: #e0e0e6;
+  font-weight: 600;
+}
+.firefox-phone .primary {
+  background: var(--press);
+}
+
+/* Safari */
+.safari {
+  --quiet: #6e6e73;
+  --ink: #6e6e73;
+  --press: #007aff;
+  justify-content: center;
+  padding: 24px;
+  font-family: -apple-system, system-ui, sans-serif;
+}
+.safari main {
+  max-width: 480px;
+  text-align: center;
+}
+.safari h1 {
+  margin-bottom: 20px;
+  font-size: 17px;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+}
+.safari .primary {
+  background: none;
+  color: var(--press);
+  font-size: 15px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :is(.chrome, .edge) {
+    --page: #1f1f1f;
+    --ink: #e3e3e3;
+    --quiet: #c7c7c7;
+    --press: #afcaf7;
+    --press-ink: #062e6f;
+    --link: #a8c7fa;
+  }
+  .firefox {
+    --page: #131215;
+    --ink: #f2f0f8;
+    --quiet: #f2f0f8;
+    --press: #b89cff;
+    --press-ink: #252428;
+  }
+  .firefox-phone {
+    --page: #1c1b22;
+    --ink: #fbfbfe;
+    --quiet: #fbfbfe;
+    --press: #7542e5;
+  }
+  .firefox-phone button {
+    background: #42414d;
+  }
+  .firefox-phone .primary {
+    background: var(--press);
+  }
+  .safari {
+    --page: #1e1e1e;
+    --quiet: #98989d;
+    --ink: #98989d;
+    --press: #0a84ff;
+  }
+}
+
+/* The kernel's panic screen */
+.panic {
+  --page: #000;
+  --quiet: #fff;
+  justify-content: center;
+  padding: 24px;
+  font: 16px/1.25 "JetBrainsMono Nerd Font Mono", ui-monospace, monospace;
+}
+.panic pre {
+  position: absolute;
+  top: 24px;
+  left: 24px;
+  margin: 0;
+  font: inherit;
+}
+.panic main {
+  text-align: center;
+}
+.panic p {
+  margin: 0 0 1.25em;
+}
