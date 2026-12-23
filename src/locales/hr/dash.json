@@ -1945,7 +1945,7 @@
             "online": "online",
             "idle": "idle",
             "dnd": "do not disturb",
-            "voice": "in voice",
+            "voice": "In voice",
             "playing": "playing",
             "listening": "listening",
             "bots": "bots",
@@ -2439,7 +2439,7 @@
         "groups": {
             "person": "You",
             "now": "Right now",
-            "server": "On the server"
+            "server": "Join the server"
         }
     },
     "menu": {
@@ -2852,8 +2852,8 @@
             "taps": "Lobby cat taps",
             "lobbyPets": "Lobby cat pets",
             "about": "About me",
-            "server": "On the server",
-            "joined": "Joined the server",
+            "server": "Join the server",
+            "joined": "Join the server",
             "boosting": "Boosting since",
             "discordSince": "On Discord since",
             "siteSince": "On this site since",

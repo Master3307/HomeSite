@@ -192,7 +192,11 @@
         "rate": {
             "MB_per_s": "megabytes per second",
             "kB_per_s": "kilobytes per second",
-            "GB_per_s": "gigabytes per second"
+            "GB_per_s": "gigabytes per second",
+            "bit_per_s": "",
+            "kbit_per_s": "",
+            "Mbit_per_s": "",
+            "Gbit_per_s": ""
         },
         "angle": {
             "deg": "degree, degrees, grad",
@@ -208,7 +212,8 @@
             "kpa": "kilopascal",
             "bar": "bars",
             "atm": "atmosphere, atmospheres",
-            "mmhg": "torr"
+            "mmhg": "torr",
+            "psi": ""
         },
         "energy": {
             "j": "joule, joules",
@@ -217,7 +222,8 @@
             "kcal": "kilocalorie, kilocalories",
             "wh": "watt hour, watt hours",
             "kwh": "kilowatt hour, kilowatt hours",
-            "ev": "electronvolt, electronvolts"
+            "ev": "electronvolt, electronvolts",
+            "btu": ""
         },
         "power": {
             "w": "watt, watts",

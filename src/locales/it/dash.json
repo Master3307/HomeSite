@@ -1945,11 +1945,11 @@
             "online": "online",
             "idle": "idle",
             "dnd": "do not disturb",
-            "voice": "in voice",
+            "voice": "In vocale",
             "playing": "playing",
             "listening": "listening",
-            "bots": "bots",
-            "people": "people",
+            "bots": "boosts",
+            "people": "People",
             "servers": "servers",
             "of": "{{online}} of {{total}} online"
         },
@@ -1961,7 +1961,7 @@
             "active": "here this week",
             "sessions": "logged in",
             "recent": "What happened last",
-            "someone": "Someone"
+            "someone": "Qualcuno"
         }
     },
     "fields": {
@@ -2302,7 +2302,7 @@
             "listening": "Music being heard",
             "voice": "Voice channels",
             "servers": "Servers",
-            "servername": "From the server",
+            "servername": "Entra nel server",
             "discordname": "From Discord",
             "role": "Like your role",
             "banner": "Banner",
@@ -2418,9 +2418,9 @@
         "ownLabel": "Own period: name",
         "ownFrom": "Own period: first day",
         "ownTo": "Own period: last day",
-        "picture": "Picture",
+        "picture": "Immagine",
         "decoration": "Avatar decoration",
-        "username": "@name",
+        "username": "nome",
         "tag": "Server tag",
         "badges": "Discord badges",
         "statusLine": "Custom status",
@@ -2928,18 +2928,18 @@
         "discord": {
             "profile": "My profile",
             "edit": "Edit profile",
-            "open": "Open on Discord",
+            "open": "Unisciti al server Discord",
             "copyId": "Copy Discord ID",
-            "activity": "Activity",
+            "activity": "Registro delle attività",
             "points": "Points",
             "petsGiven": "Pets given",
             "petsReceived": "Pets received",
             "bestCombo": "Best combo",
             "taps": "Lobby cat taps",
             "lobbyPets": "Lobby cat pets",
-            "about": "About me",
+            "about": "Chi sono",
             "server": "On the server",
-            "joined": "Joined the server",
+            "joined": "Entra nel server",
             "boosting": "Boosting since",
             "discordSince": "On Discord since",
             "siteSince": "On this site since",
@@ -2948,7 +2948,7 @@
             "visible_everyone": "Everyone",
             "visible_members": "Members only",
             "visible_private": "Only you",
-            "roles": "Roles"
+            "roles": "Ruolo"
         }
     }
 }

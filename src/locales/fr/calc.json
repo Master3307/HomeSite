@@ -23,7 +23,8 @@
             "atm": "atmosphere, atmospheres",
             "mmhg": "torr",
             "pa": "pascal, pascals",
-            "bar": "bars"
+            "bar": "bars",
+            "psi": ""
         },
         "length": {
             "dm": "decimeter, decimetre",
@@ -142,7 +143,8 @@
             "kcal": "kilocalorie, kilocalories",
             "wh": "watt hour, watt hours",
             "j": "joule, joules",
-            "kj": "kilojoule, kilojoules"
+            "kj": "kilojoule, kilojoules",
+            "btu": ""
         },
         "voltage": {
             "mV": "millivolt, millivolts",
@@ -156,7 +158,11 @@
         "rate": {
             "GB_per_s": "gigabytes per second",
             "MB_per_s": "megabytes per second",
-            "kB_per_s": "kilobytes per second"
+            "kB_per_s": "kilobytes per second",
+            "bit_per_s": "",
+            "kbit_per_s": "",
+            "Mbit_per_s": "",
+            "Gbit_per_s": ""
         },
         "amount": {
             "mol": "mole, moles",

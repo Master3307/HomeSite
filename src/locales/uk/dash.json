@@ -1945,18 +1945,18 @@
             "online": "online",
             "idle": "idle",
             "dnd": "do not disturb",
-            "voice": "in voice",
+            "voice": "In voice",
             "playing": "playing",
             "listening": "listening",
             "bots": "bots",
-            "people": "people",
+            "people": "People",
             "servers": "servers",
             "of": "{{online}} of {{total}} online"
         },
         "hubsite": {
             "name": "Website numbers",
             "text": "Accounts, who was here this week and what happened last. For the site owner, with the hub unlocked.",
-            "accounts": "accounts",
+            "accounts": "Облікові записи",
             "new": "new this week",
             "active": "here this week",
             "sessions": "logged in",
@@ -2301,7 +2301,7 @@
             "playing": "Games being played",
             "listening": "Music being heard",
             "voice": "Voice channels",
-            "servers": "Servers",
+            "servers": "Сервер",
             "servername": "From the server",
             "discordname": "From Discord",
             "role": "Like your role",
@@ -2418,7 +2418,7 @@
         "ownLabel": "Own period: name",
         "ownFrom": "Own period: first day",
         "ownTo": "Own period: last day",
-        "picture": "Picture",
+        "picture": "Зображення",
         "decoration": "Avatar decoration",
         "username": "@name",
         "tag": "Server tag",
@@ -2939,7 +2939,7 @@
             "lobbyPets": "Lobby cat pets",
             "about": "About me",
             "server": "On the server",
-            "joined": "Joined the server",
+            "joined": "Join the server",
             "boosting": "Boosting since",
             "discordSince": "On Discord since",
             "siteSince": "On this site since",
@@ -2948,7 +2948,7 @@
             "visible_everyone": "Everyone",
             "visible_members": "Members only",
             "visible_private": "Only you",
-            "roles": "Roles"
+            "roles": "Роль"
         }
     }
 }
