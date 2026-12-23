@@ -39,6 +39,8 @@
         "dash_text": "A fast start page with search, bookmarks and widgets.",
         "card_text": "Who I am, what I build and where to find me.",
         "translate": "Translate the site",
-        "source": "Source code"
+        "source": "Source code",
+        "terms": "Terms of use",
+        "credits": "All credits"
     }
 }

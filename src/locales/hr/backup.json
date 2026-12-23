@@ -74,7 +74,8 @@
         "verified": "All checksums match",
         "notSet": "(not set)",
         "keepCurrent": "Keep current",
-        "modeNewest": "Newest file wins"
+        "modeNewest": "Newest file wins",
+        "chooseHint": "homesite-backup-….tar.gz.enc, or drop it here"
     },
     "title": "Backup & restore",
     "compare": "Compare",
@@ -110,8 +111,7 @@
         "button": "Download backup",
         "keyHint": "Needed again for safety. It is also the password of the file (user name \"admin\").",
         "intro": "One encrypted file with everything that isn't in git: accounts, FDC polls, the recycling bin, avatars, logs, bot data and .env.",
-        "title": "Export everything",
-        "differences": "{{count}} file(s) have a different creation time than recorded (copied or restored). Their recorded time is used."
+        "title": "Export everything"
     },
     "intro": "Everything the site and the bots store, in one safe file. Only the admin account can use this page.",
     "adminOnly": "Only the admin account (log in with the admin code) can use backups.",
@@ -129,5 +129,6 @@
     "hideKey": "Hide",
     "loading": "Loading…",
     "showKey": "Show",
-    "adminKey": "Admin key"
+    "adminKey": "Admin key",
+    "total": "Everything: {{files}}, {{size}}"
 }

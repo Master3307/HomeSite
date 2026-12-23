@@ -19,10 +19,10 @@
             "differs": "different",
             "local-only": "only here",
             "backup-only": "only in backup",
-            "same": "same"
+            "same": "Кунжут"
         },
         "applyMerge": "Merge backup",
-        "new": "{{count}} голос",
+        "new": "{{count}} word",
         "report": {
             "users": "{{added}} user(s) added, {{merged}} merged",
             "activity": "Activity log: {{status}}",
@@ -41,7 +41,7 @@
         "otherKey": "The backup was made with a different admin key",
         "times": "Backup: {{backup}} · Here: {{local}}",
         "envNote": "Comments are ignored. Values that only exist here are always kept.",
-        "status": "Статистика",
+        "status": "Status",
         "checking": "Checking…",
         "choose": "Choose a backup file",
         "merged": "Backup merged",
@@ -51,7 +51,7 @@
         "restart": "Restart the bot and the account API so they load the imported data.",
         "mergeTitle": "Merge",
         "check": "Check backup",
-        "current": "Current",
+        "current": "Currency",
         "intro": "Checking a backup changes nothing. You see exactly what would happen first, and before anything is applied a safety backup of everything is saved.",
         "identical": "{{count}} identical (nothing to do)",
         "safeNote": "Nothing is lost: everything that would be replaced goes into a safety backup on the server first (the last 5 are kept).",
@@ -67,14 +67,15 @@
         "applyRestore": "Restore backup",
         "mergeBoth": "Merge both",
         "from": "Backup from {{time}}",
-        "all": "Усе",
+        "all": "All",
         "filesTitle": "Files that differ ({{count}})",
         "localOnly": "Only here (stay as they are): {{names}}",
         "since": "Since",
         "verified": "All checksums match",
         "notSet": "не вказано",
         "keepCurrent": "Keep current",
-        "modeNewest": "Newest file wins"
+        "modeNewest": "Newest file wins",
+        "chooseHint": "homesite-backup-….tar.gz.enc, or drop it here"
     },
     "title": "Backup & restore",
     "compare": "Compare",
@@ -99,7 +100,7 @@
         "accounts": "Облікові записи",
         "fdc": "FDC polls",
         "env": ".env",
-        "logs": "Внести",
+        "logs": "Log",
         "avatars": "Avatars",
         "data": "Bot data"
     },
@@ -110,13 +111,12 @@
         "button": "Download backup",
         "keyHint": "Needed again for safety. It is also the password of the file (user name \"admin\").",
         "intro": "One encrypted file with everything that isn't in git: accounts, FDC polls, the recycling bin, avatars, logs, bot data and .env.",
-        "title": "Export everything",
-        "differences": "{{count}} file(s) have a different creation time than recorded (copied or restored). Their recorded time is used."
+        "title": "Export everything"
     },
     "intro": "Everything the site and the bots store, in one safe file. Only the admin account can use this page.",
     "adminOnly": "Only the admin account (log in with the admin code) can use backups.",
     "importance": {
-        "unknown": "Свій",
+        "unknown": "Custom",
         "optional": "необов’язково",
         "recommended": "Рекомендовано",
         "important": "important",
@@ -129,5 +129,6 @@
     "hideKey": "Hide",
     "loading": "Loading…",
     "showKey": "Show",
-    "adminKey": "Admin key"
+    "adminKey": "Admin key",
+    "total": "Everything: {{files}}, {{size}}"
 }

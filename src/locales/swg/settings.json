@@ -73,12 +73,8 @@
             "light": "Everything still moves, but is easier to draw: no blurred glass, fewer flying letters and less snow, simpler 3D. Good for slower devices."
         },
         "light": "Lights",
-        "defaultColour": "The site's own colour",
         "motionNone": "None",
-        "title": "Look",
         "motion": "Animations",
-        "colour": "Your colour",
-        "text": "How the site looks for you.",
         "loudSoundsText": "Sudden loud sounds, like the explosion when you divide by zero in the dash's calculator. Off: they play silently.",
         "anyColour": "Any colour",
         "motionAll": "All",
@@ -89,7 +85,14 @@
         "motionAutoFull": "Measured on this device: it can take everything. If it stutters, it switches to \"Lighter\" by itself.",
         "motionAutoLight": "Measured on this device: \"Lighter\" suits it best.",
         "motionDevice": "Only for this device; not synced.",
-        "motionLighter": "Lighter"
+        "motionLighter": "Lighter",
+        "uiSounds": "Button sounds",
+        "uiSoundsText": "A tiny, very quiet tap when you press something.",
+        "catSounds": "Cat sounds",
+        "catSoundsText": "The lobby cat sometimes purrs very quietly when you pet it.",
+        "volume": "Volume",
+        "motionLevel": "How much moves",
+        "sound": "Sound"
     },
     "title": "Settings",
     "delete": {
@@ -140,7 +143,9 @@
         "search": "Search",
         "searchText": "Engines, tools, icons",
         "about": "About",
-        "aboutText": "Who made this, help, legal"
+        "aboutText": "Who made this, help, legal",
+        "look": "Look",
+        "lookText": "Theme, colours, animations, snow and your own CSS."
     },
     "chrome": {
         "title": "Site buttons",
@@ -170,14 +175,10 @@
         "failed": "Couldn't wipe the dash."
     },
     "dashTab": {
-        "text": "How your dash looks and works. Changes show on the dash right away and on your other devices a moment later.",
         "preview": "Preview",
         "previewLabel": "Preview of your dash",
         "exitPreview": "Exit preview",
         "open": "Open the dash"
-    },
-    "searchTab": {
-        "text": "The search bar on your dash: engines, !keywords, the tools that answer as you type, and where website icons come from."
     },
     "about": {
         "title": "Über HomeSite",
@@ -190,7 +191,9 @@
         "legal": "Legal",
         "privacy": "Privacy policy",
         "license": "License",
-        "site": "Über die Website"
+        "site": "Über die Website",
+        "terms": "Terms of use",
+        "credits": "Credits"
     },
     "avatar": {
         "title": "Avatar",
@@ -227,5 +230,22 @@
         "calm": "It doesn't snow while animations are set to \"Fewer\" or \"None\".",
         "christmas": "Christmas decorations",
         "christmasText": "In December: the tree and the Advent candles, the cat's Christmas clothes and the Santa logo."
+    },
+    "future": {
+        "title": "Futuristic look",
+        "unlocked": "Unlocked",
+        "text": "You found it in the terminal. It goes with every theme and colour.",
+        "keep": "Keep it on",
+        "visit": "It's on until you reload the page. Switch this on to keep it."
+    },
+    "colours": {
+        "title": "Theme & colours",
+        "text": "HomeSite and the cult each have their own. Settings always look like the part you opened them from.",
+        "site": "HomeSite",
+        "siteText": "The start page, dash, search and everything else.",
+        "cult": "The cult",
+        "cultText": "Everything under Cult of Black Cats.",
+        "auto": "Automatic",
+        "autoText": "Its own colours, which can change with the season."
     }
 }

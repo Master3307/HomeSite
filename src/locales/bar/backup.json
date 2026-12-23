@@ -5,7 +5,6 @@
         "title": "Export everything",
         "intro": "One encrypted file with everything that isn't in git: accounts, FDC polls, the recycling bin, avatars, logs, bot data and .env.",
         "last": "Last export: {{time}}",
-        "differences": "{{count}} file(s) have a different creation time than recorded (copied or restored). Their recorded time is used.",
         "keyHint": "Needed again for safety. It is also the password of the file (user name \"admin\").",
         "working": "Packing everything…",
         "button": "Download backup",
@@ -46,15 +45,15 @@
         "modeNewest": "Newest file wins",
         "modeSinceExport": "Backup wins, but keep my changes made after the backup",
         "identical": "{{count}} identical (nothing to do)",
-        "new": "{{count}} new",
+        "new": "{{count}} word",
         "differs": "{{count}} different",
         "users": "Accounts ({{selected}} of {{count}} selected)",
         "usersNote": "Same Discord user on both sides: one account, the oldest ID is kept. Logins (sessions) are not imported; people just log in again.",
         "all": "All",
-        "user": "User",
+        "user": "Use",
         "role": "Role",
         "since": "Since",
-        "status": "Stats",
+        "status": "Status",
         "localOnly": "Only here (stay as they are): {{names}}",
         "filesTitle": "Files that differ ({{count}})",
         "onlyInBackup": "Only in the backup",
@@ -64,8 +63,8 @@
         "mergeBoth": "Merge both",
         "envTitle": ".env ({{count}} different)",
         "envNote": "Comments are ignored. Values that only exist here are always kept.",
-        "current": "Current",
-        "backup": "Backup",
+        "current": "Currency",
+        "backup": "Back",
         "notSet": "(not set)",
         "safeNote": "Nothing is lost: everything that would be replaced goes into a safety backup on the server first (the last 5 are kept).",
         "cancel": "Cancel",
@@ -89,7 +88,8 @@
             "backup-longer": "Activity log: the backup has newer entries; they are added",
             "local-longer": "Activity log: this one is newer; kept",
             "different": "Activity log: different histories; the current one is kept and the backup's is saved next to it"
-        }
+        },
+        "chooseHint": "homesite-backup-….tar.gz.enc, or drop it here"
     },
     "compare": "Compare",
     "importance": {
@@ -97,7 +97,7 @@
         "important": "important",
         "recommended": "recommended",
         "optional": "optional",
-        "unknown": "custom"
+        "unknown": "Custom"
     },
     "title": "Backup & restore",
     "back": "Back to the cult",
@@ -105,11 +105,11 @@
     "loading": "Lädt…",
     "adminOnly": "Only the admin account (log in with the admin code) can use backups.",
     "categories": {
-        "accounts": "Accounts",
+        "accounts": "Accents",
         "fdc": "FDC polls",
         "recycling": "Recycling bin",
         "avatars": "Avatars",
-        "logs": "Logs",
+        "logs": "Log",
         "bongo": "Bongo Cat assets",
         "data": "Bot data",
         "env": ".env",
@@ -128,5 +128,6 @@
         "text": "Enter the admin key. Tip: turn on 2FA (pnpm 2fa:setup on the server, ADMIN_2FA=on) for extra safety.",
         "checking": "Checking…",
         "button": "Unlock"
-    }
+    },
+    "total": "Everything: {{files}}, {{size}}"
 }

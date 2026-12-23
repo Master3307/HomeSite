@@ -1,6 +1,6 @@
 {
     "import": {
-        "backup": "Backup",
+        "backup": "Back",
         "userStatus": {
             "new": "new",
             "merge": "merges",
@@ -18,7 +18,7 @@
         "envStatus": {
             "differs": "different",
             "local-only": "only here",
-            "backup-only": "only in backup",
+            "backup-only": "Solo nel backup",
             "same": "same"
         },
         "applyMerge": "Merge backup",
@@ -51,7 +51,7 @@
         "restart": "Riavvia il bot e l'API dell'account in modo che carichino i dati importati.",
         "mergeTitle": "Unisci",
         "check": "Verifica il backup",
-        "current": "Current",
+        "current": "Currency",
         "intro": "Verificare un backup non cambia nulla. Si vede esattamente cosa succederebbe per primo e, prima che venga applicata qualsiasi modifica, viene salvato un backup di sicurezza di tutto il sistema.",
         "identical": "{{count}} identici (niente da fare)",
         "safeNote": "Nothing is lost: everything that would be replaced goes into a safety backup on the server first (the last 5 are kept).",
@@ -74,7 +74,8 @@
         "verified": "Tutti i checksum corrispondono",
         "notSet": "(not set)",
         "keepCurrent": "Rimani aggiornato",
-        "modeNewest": "Vittorie più recenti per file"
+        "modeNewest": "Vittorie più recenti per file",
+        "chooseHint": "homesite-backup-….tar.gz.enc, or drop it here"
     },
     "title": "Backup ripristinato",
     "compare": "Compare",
@@ -96,10 +97,10 @@
         "recycling": "Recycling bin",
         "bongo": "Bongo Cat assets",
         "other": "Other files",
-        "accounts": "Accounts",
+        "accounts": "Accents",
         "fdc": "FDC polls",
         "env": ".env",
-        "logs": "Logs",
+        "logs": "Log",
         "avatars": "Avatars",
         "data": "Bot data"
     },
@@ -110,13 +111,12 @@
         "button": "Scarica il backup",
         "keyHint": "È necessaria anche in questo caso per motivi di sicurezza. È anche la password del file (nome utente \"admin\").",
         "intro": "Un file crittografato contenente tutto ciò che non è presente in Git: account, sondaggi FDC, cestino, avatar, log, dati dei bot e file .env.",
-        "title": "Esporta tutto",
-        "differences": "{{count}} file hanno una data di creazione diversa da quella registrata (copia o ripristino). Viene utilizzata la data registrata."
+        "title": "Esporta tutto"
     },
     "intro": "Everything the site and the bots store, in one safe file. Only the admin account can use this page.",
     "adminOnly": "Only the admin account (log in with the admin code) can use backups.",
     "importance": {
-        "unknown": "custom",
+        "unknown": "Custom",
         "optional": "optional",
         "recommended": "recommended",
         "important": "important",
@@ -129,5 +129,6 @@
     "hideKey": "Nascondi",
     "loading": "Caricamento…",
     "showKey": "Mostra",
-    "adminKey": "Chiave di amministrazione"
+    "adminKey": "Chiave di amministrazione",
+    "total": "Everything: {{files}}, {{size}}"
 }

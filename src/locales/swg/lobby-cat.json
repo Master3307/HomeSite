@@ -1425,7 +1425,8 @@
                 "Welcome to the cult. We have cats. That's the whole pitch."
             ],
             "activity": [
-                "Wondering what everyone's up to? I never need a page for that. I just stare."
+                "Wondering what everyone's up to? I never need a page for that. I just stare.",
+                "So that's what everyone does when they're not petting me."
             ],
             "hub": [
                 "The basement! Lots of blinking lights. I nap on the server. It's warm.",
@@ -1444,7 +1445,8 @@
                 "Any of these from Cultbot? It never writes back."
             ],
             "moderation": [
-                "Serious business in here. *puts on serious face*"
+                "Serious business in here. *puts on serious face*",
+                "I once moderated a mouse. It never came back."
             ],
             "privacy": [
                 "I remember everything you tell me. Only in here, though. And a cat never talks.",
@@ -1466,6 +1468,33 @@
             "music": [
                 "Ooh, music! I play the bongos, you know. Professionally.",
                 "Good song. It needs more bongo."
+            ],
+            "lost": [
+                "This room doesn't exist. I checked. I even looked behind it.",
+                "Four-oh-four. That's cat for \"I pushed it off the table\".",
+                "You found the spot where I hide things. There's nothing here. Officially.",
+                "Are we lost? I'm not lost. I live here. You're lost."
+            ],
+            "error": [
+                "Something fell over. It wasn't me. This time.",
+                "Uh oh. I only touched it with one paw.",
+                "Give it a minute. When I break things, I also nap first."
+            ],
+            "device": [
+                "That's what the website knows about your computer. I only know that it's warm.",
+                "So many details. None of them say \"cat person\". Suspicious."
+            ],
+            "license": [
+                "You may take the code. The cat stays.",
+                "Lots of small letters. I'd sleep on this page. I have."
+            ],
+            "terms": [
+                "Rule one: pet the cat. It must be in here somewhere.",
+                "You're actually reading them? I've never seen anyone do that."
+            ],
+            "credits": [
+                "All the kind people whose things live here with me.",
+                "Thank you, everyone! I'm the one who purrs."
             ]
         },
         "favoriteRoom": [
@@ -1654,6 +1683,50 @@
                 "You hit the whole server at once. Efficient.",
                 "Everybody duck!",
                 "They're all online, and now they all know."
+            ],
+            "tool": [
+                "You painted the whole site! With a SNOWBALL!",
+                "Can we keep this color? No? Fine.",
+                "Hit another one. I want to see them all."
+            ],
+            "social": [
+                "The logo went for a little flight.",
+                "It landed the right way up. Like me."
+            ],
+            "music": [
+                "DJ Snowball in the house!",
+                "That's not how you change the song.",
+                "Wicka wicka!"
+            ],
+            "name": [
+                "You knocked the name right over.",
+                "Around and around. Now I'm dizzy too."
+            ],
+            "fact": [
+                "That one was full of stuffing!",
+                "Who's going to clean that up? Not me."
+            ],
+            "terminal": [
+                "Careful, the terminal is live!",
+                "Snow is not a command. I checked."
+            ],
+            "part": [
+                "You picked that from HERE?",
+                "Good aim. That's an expensive part."
+            ],
+            "stage": [
+                "Watch the desk! There's coffee on it! Probably.",
+                "Ooh, disco lights!"
+            ],
+            "service": [
+                "You froze the server! …It's fine. It likes the cold.",
+                "That's one way to cool a computer.",
+                "Have you tried turning it off and snow again?"
+            ],
+            "chart": [
+                "Numbers are down! Quick, blame the weather.",
+                "You knocked a bar over. That's usually my job.",
+                "Statistically, that was a direct hit."
             ]
         },
         "woken": [
@@ -1698,7 +1771,16 @@
                 "I'm telling everyone about this.",
                 "…I'm putting snow in your keyboard."
             ]
-        }
+        },
+        "snowcatLost": [
+            "Wait, my friend! They couldn't hold on without me…",
+            "Oh no. They fell apart. We only wanted to go for a walk.",
+            "I know you didn't mean to. I still liked them.",
+            "Can we go back? …There's nothing to go back to.",
+            "They were cold and quiet and always listened. Bye, friend.",
+            "It's nobody's fault. Snow is just like that. *sniff*",
+            "Next time, let me say goodbye first, okay?"
+        ]
     },
     "entrance": {
         "vine": [
@@ -1754,7 +1836,13 @@
         "pinHint": "Click an emoji to add it to the top or take it away.",
         "pinsFull": "The top is full. Take one away to add another.",
         "pinEmote": "Add {{emoji}}",
-        "unpinEmote": "Take {{emoji}} away"
+        "unpinEmote": "Take {{emoji}} away",
+        "dress": "Change {{name}}'s clothes",
+        "clothes": "{{name}}'s clothes",
+        "clothesHint": "Your own look, on every page except the cult's. There it's at work and wears the same for everyone.",
+        "wear": "Wear it",
+        "wearShared": "Wear the same as on /cult",
+        "close": "Close"
     },
     "birthday": {
         "own": [

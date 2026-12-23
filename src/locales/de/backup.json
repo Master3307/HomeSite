@@ -1,11 +1,10 @@
 {
-    "hideKey": "Verstecken",
-    "showKey": "Zeigen",
+    "hideKey": "Hide",
+    "showKey": "Show",
     "export": {
         "title": "Export everything",
         "intro": "One encrypted file with everything that isn't in git: accounts, FDC polls, the recycling bin, avatars, logs, bot data and .env.",
         "last": "Last export: {{time}}",
-        "differences": "{{count}} file(s) have a different creation time than recorded (copied or restored). Their recorded time is used.",
         "keyHint": "Needed again for safety. It is also the password of the file (user name \"admin\").",
         "working": "Packing everything…",
         "button": "Download backup",
@@ -28,7 +27,7 @@
             "activity": "Activity log: {{status}}"
         },
         "restart": "Restart the bot and the account API so they load the imported data.",
-        "another": "Fertig",
+        "another": "Done",
         "title": "Import a backup",
         "intro": "Checking a backup changes nothing. You see exactly what would happen first, and before anything is applied a safety backup of everything is saved.",
         "choose": "Choose a backup file",
@@ -50,7 +49,7 @@
         "differs": "{{count}} different",
         "users": "Accounts ({{selected}} of {{count}} selected)",
         "usersNote": "Same Discord user on both sides: one account, the oldest ID is kept. Logins (sessions) are not imported; people just log in again.",
-        "all": "Alles",
+        "all": "All",
         "user": "Nutzer",
         "role": "Rolle",
         "since": "Since",
@@ -64,7 +63,7 @@
         "mergeBoth": "Merge both",
         "envTitle": ".env ({{count}} different)",
         "envNote": "Comments are ignored. Values that only exist here are always kept.",
-        "current": "Current",
+        "current": "Currency",
         "backup": "Backup",
         "notSet": "nicht gesetzt",
         "safeNote": "Nothing is lost: everything that would be replaced goes into a safety backup on the server first (the last 5 are kept).",
@@ -78,7 +77,7 @@
             "same": "identical"
         },
         "envStatus": {
-            "same": "same",
+            "same": "Sesam",
             "differs": "different",
             "backup-only": "only in backup",
             "local-only": "only here"
@@ -89,7 +88,8 @@
             "backup-longer": "Activity log: the backup has newer entries; they are added",
             "local-longer": "Activity log: this one is newer; kept",
             "different": "Activity log: different histories; the current one is kept and the backup's is saved next to it"
-        }
+        },
+        "chooseHint": "homesite-backup-….tar.gz.enc, or drop it here"
     },
     "compare": "Compare",
     "importance": {
@@ -97,7 +97,7 @@
         "important": "important",
         "recommended": "Empfohlen",
         "optional": "optional",
-        "unknown": "Eigene"
+        "unknown": "Custom"
     },
     "title": "Backup & restore",
     "back": "Back to the cult",
@@ -109,7 +109,7 @@
         "fdc": "FDC polls",
         "recycling": "Recycling bin",
         "avatars": "Avatars",
-        "logs": "Eintragen",
+        "logs": "Log",
         "bongo": "Bongo Cat assets",
         "data": "Bot data",
         "env": ".env",
@@ -128,5 +128,6 @@
         "text": "Enter the admin key. Tip: turn on 2FA (pnpm 2fa:setup on the server, ADMIN_2FA=on) for extra safety.",
         "checking": "Checking…",
         "button": "Entsperren"
-    }
+    },
+    "total": "Everything: {{files}}, {{size}}"
 }

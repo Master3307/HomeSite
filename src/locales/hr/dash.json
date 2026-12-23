@@ -1149,11 +1149,11 @@
         "discord": {
             "name": "Discord status",
             "text": "The site owner's live Discord card: status, games and music.",
-            "off": "No Discord profile is set up on this site.",
             "login": "Log in with Discord to show your own status here.",
             "join": "Join the Discord server to show your status and what you’re doing: the bot only sees people on the server.",
             "joinButton": "Join the server",
-            "unavailable": "Your Discord profile can’t be loaded right now."
+            "unavailable": "Your Discord profile can’t be loaded right now.",
+            "level": "Level {{level}}"
         },
         "birthdays": {
             "name": "Birthdays",
@@ -1938,6 +1938,30 @@
         "top": {
             "name": "Top",
             "text": "The greeting, clock, weather and search as a widget: put them anywhere on the board, at any size."
+        },
+        "hubdiscord": {
+            "name": "Discord right now",
+            "text": "How many people are online, in voice and playing on your servers. For the site owner, with the hub unlocked.",
+            "online": "online",
+            "idle": "idle",
+            "dnd": "do not disturb",
+            "voice": "in voice",
+            "playing": "playing",
+            "listening": "listening",
+            "bots": "bots",
+            "people": "people",
+            "servers": "servers",
+            "of": "{{online}} of {{total}} online"
+        },
+        "hubsite": {
+            "name": "Website numbers",
+            "text": "Accounts, who was here this week and what happened last. For the site owner, with the hub unlocked.",
+            "accounts": "accounts",
+            "new": "new this week",
+            "active": "here this week",
+            "sessions": "logged in",
+            "recent": "What happened last",
+            "someone": "Someone"
         }
     },
     "fields": {
@@ -2208,7 +2232,6 @@
             "queue": "Queue",
             "playlists": "Playlists",
             "add": "Add music",
-            "siteOwner": "The site owner",
             "everywhere": "On the dash and the cult pages",
             "together": "Together",
             "mixed": "Mixed together",
@@ -2270,7 +2293,20 @@
             "steps": "Steps",
             "week": "This week",
             "today": "Today",
-            "due": "By date and importance"
+            "due": "By date and importance",
+            "discordpic": "From Discord",
+            "bongoavatar": "My bongo avatar",
+            "one": "One at a time",
+            "games": "Games",
+            "playing": "Games being played",
+            "listening": "Music being heard",
+            "voice": "Voice channels",
+            "servers": "Servers",
+            "servername": "From the server",
+            "discordname": "From Discord",
+            "role": "Like your role",
+            "banner": "Banner",
+            "nameplate": "Nameplate"
         },
         "emojiPick": "Use an emoji",
         "placement": "Where it sits",
@@ -2324,7 +2360,6 @@
             "failed": "CoinGecko didn’t answer. Try again in a moment.",
             "rank": "#{{rank}}"
         },
-        "who": "Whose status",
         "emulatorLook": "Calculator look",
         "whenPlaceholder": "christmas, friday 5pm, in 3 weeks, 24.12. 18:00 …",
         "whenPick": "Pick from a calendar",
@@ -2382,7 +2417,30 @@
         "look": "Shown as",
         "ownLabel": "Own period: name",
         "ownFrom": "Own period: first day",
-        "ownTo": "Own period: last day"
+        "ownTo": "Own period: last day",
+        "picture": "Picture",
+        "decoration": "Avatar decoration",
+        "username": "@name",
+        "tag": "Server tag",
+        "badges": "Discord badges",
+        "statusLine": "Custom status",
+        "devices": "Where you're online",
+        "activities": "What you're doing",
+        "prefer": "If there's more, show first",
+        "level": "Level and progress",
+        "hobbies": "Hobbies",
+        "roles": "Server roles",
+        "activity": "What happened last",
+        "pictureSound": "Sound when the picture is pressed",
+        "nameFrom": "Name",
+        "nameColor": "Color of the name",
+        "serverIcons": "Owner crown and booster gem",
+        "memberSince": "Since when you're here",
+        "groups": {
+            "person": "You",
+            "now": "Right now",
+            "server": "On the server"
+        }
     },
     "menu": {
         "widget": "Widget",
@@ -2780,6 +2838,31 @@
         },
         "api": {
             "raw": "The whole answer"
+        },
+        "discord": {
+            "profile": "My profile",
+            "edit": "Edit profile",
+            "open": "Open on Discord",
+            "copyId": "Copy Discord ID",
+            "activity": "Activity",
+            "points": "Points",
+            "petsGiven": "Pets given",
+            "petsReceived": "Pets received",
+            "bestCombo": "Best combo",
+            "taps": "Lobby cat taps",
+            "lobbyPets": "Lobby cat pets",
+            "about": "About me",
+            "server": "On the server",
+            "joined": "Joined the server",
+            "boosting": "Boosting since",
+            "discordSince": "On Discord since",
+            "siteSince": "On this site since",
+            "birthday": "Birthday",
+            "visibility": "Who sees your profile",
+            "visible_everyone": "Everyone",
+            "visible_members": "Members only",
+            "visible_private": "Only you",
+            "roles": "Roles"
         }
     },
     "sync": {
