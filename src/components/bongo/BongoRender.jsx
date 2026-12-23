@@ -10,10 +10,12 @@ import { CANVAS, itemById, layerKey, layoutDesign, outfitLayers, RARITY_COLORS, 
  * server renders FDC images with the same code).
  */
 
-const POSES = {
+export const CAT_POSES = {
   up: { left: 'up', right: 'up' },
   left: { left: 'down', right: 'up' },
   right: { left: 'up', right: 'down' },
+  // Asleep.
+  down: { left: 'down', right: 'down' },
 }
 
 export function Spinner({ className = '' }) {
@@ -26,11 +28,12 @@ export function Spinner({ className = '' }) {
  * layer of every pose is loaded first (a spinner until then), so taps
  * switch without flicker and parts never pop in one by one.
  * `box`: a fixed box (body coordinates) instead of the outfit's own.
+ * `maxHeight`: tall outfits get smaller than `width` to fit into it.
  */
-export function BongoCat({ catalog, outfit, pose = 'up', width = 160, flip = false, className = '', box: boxOverride = null }) {
+export function BongoCat({ catalog, outfit, pose = 'up', width = 160, maxHeight = Infinity, flip = false, className = '', box: boxOverride = null }) {
   const sets = useMemo(() => {
     if (!catalog) return null
-    return Object.fromEntries(Object.entries(POSES).map(([name, value]) => [name, outfitLayers(catalog, outfit, value)]))
+    return Object.fromEntries(Object.entries(CAT_POSES).map(([name, value]) => [name, outfitLayers(catalog, outfit, value)]))
   }, [catalog, outfit])
   const all = useMemo(() => {
     const map = new Map()
@@ -41,7 +44,7 @@ export function BongoCat({ catalog, outfit, pose = 'up', width = 160, flip = fal
   if (!catalog || !sets) return null
 
   const box = boxOverride ?? unionBounds(catalog, all)
-  const scale = width / box.w
+  const scale = Math.min(width / box.w, maxHeight / box.h)
   const current = sets[pose] ?? sets.up
   // Its bongos, to be moved on their own (lib/catEntrance.js), each around its lower edge.
   const drums = itemById(catalog, outfit?.bongos)?.layers
@@ -53,7 +56,7 @@ export function BongoCat({ catalog, outfit, pose = 'up', width = 160, flip = fal
   const order = new Map(current.map((entry, index) => [layerKey(entry), index + 1]))
 
   return (
-    <span className={`bongo-cat ${className}`} style={{ width, height: box.h * scale, transform: flip ? 'scaleX(-1)' : undefined }} aria-hidden="true">
+    <span className={`bongo-cat ${className}`} style={{ width: box.w * scale, height: box.h * scale, transform: flip ? 'scaleX(-1)' : undefined }} aria-hidden="true">
       {ready
         ? all.map((entry) => {
             const key = layerKey(entry)

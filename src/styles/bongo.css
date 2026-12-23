@@ -970,29 +970,7 @@ label.bp-tool:hover {
   --b-radius: 50%;
   --b-bg: var(--swatch);
   --b-bg-hover: var(--swatch);
-  --b-border: 2px solid color-mix(in srgb, var(--b-ink) 25%, transparent);
-  position: relative;
-  display: block;
-  width: 26px;
-  height: 26px;
-  flex: none;
-  border: 2px solid color-mix(in srgb, var(--b-ink) 25%, transparent);
-  border-radius: 50%;
-  background: var(--swatch);
-  cursor: pointer;
-}
-.bd-swatch.is-active {
-  box-shadow: 0 0 0 2px var(--b-surface), 0 0 0 4px var(--b-accent);
-}
-.bd-swatch--any {
-  background: conic-gradient(#f44, #fd3, #4e4, #3ce, #44f, #e3e, #f44);
-  overflow: hidden;
-}
-.bd-swatch--any input {
-  position: absolute;
-  inset: -4px;
-  opacity: 0;
-  cursor: pointer;
+  --b-border: 0;
 }
 .bd-hex {
   width: 84px;
@@ -1095,7 +1073,6 @@ label.bp-tool:hover {
 .bd-size input {
   flex: 1;
   min-width: 0;
-  accent-color: var(--b-accent);
 }
 
 .bd-slots {
@@ -1484,6 +1461,10 @@ label.bp-tool:hover {
   .bpr-card__tools {
     opacity: 1;
   }
+  /* Always there, so above the cat instead of on it. */
+  .bpr-card:has(.bpr-card__tools) .bpr-card__art {
+    height: 86px;
+  }
 }
 .bpr-card__tools .bpr-tool {
   width: 22px;
@@ -1869,7 +1850,6 @@ label.bp-tool:hover {
 .av-slider input[type="range"] {
   flex: 1;
   min-width: 0;
-  accent-color: var(--b-accent);
 }
 .av-number {
   width: 64px;
@@ -1985,7 +1965,6 @@ label.bp-tool:hover {
 .bd-slider input[type="range"] {
   flex: 1;
   min-width: 120px;
-  accent-color: var(--b-accent);
 }
 .bd-slider output {
   min-width: 82px;
@@ -2005,33 +1984,6 @@ label.bp-tool:hover {
   font-size: 0.85rem;
   cursor: pointer;
 }
-.bd-switch__knob {
-  position: relative;
-  width: 34px;
-  height: 20px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--b-ink) 18%, transparent);
-  transition: background-color 0.15s ease;
-}
-.bd-switch__knob::after {
-  content: "";
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: var(--b-ink);
-  transition: transform 0.15s ease;
-}
-.bd-switch.is-on .bd-switch__knob {
-  background: var(--b-accent);
-}
-.bd-switch.is-on .bd-switch__knob::after {
-  transform: translateX(14px);
-  background: var(--b-accent-ink, #fff);
-}
-
 /* ---------- designer: an old picture to design after (migration) ---------- */
 .bd-reference {
   position: relative;

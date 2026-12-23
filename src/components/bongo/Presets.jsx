@@ -122,7 +122,7 @@ export default function PresetGrid({ catalog, lists, onPick, pickHint, manage = 
                   <li key={preset.id} className="bpr-card">
                     <button type="button" className="bpr-card__pick" onClick={() => onPick(preset.outfit)} title={describeOutfit(catalog, preset.outfit)}>
                       <span className="bpr-card__art">
-                        <BongoCat catalog={catalog} outfit={preset.outfit} width={78} />
+                        <BongoCat catalog={catalog} outfit={preset.outfit} width={78} maxHeight={64} />
                       </span>
                       {renaming === preset.id ? null : <span className="bpr-card__name">{preset.name}</span>}
                     </button>
