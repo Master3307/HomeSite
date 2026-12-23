@@ -203,8 +203,8 @@ body::before {
   position: fixed;
   inset: 0;
   z-index: -1;
-  width: 100%;
-  height: 100%;
+  overflow: hidden;
+  contain: strict;
   color: color-mix(in oklab, #7f9cc4, #fff calc(var(--theme-progress, 1) * 100%));
   pointer-events: none;
 }
@@ -345,8 +345,6 @@ button:where(:hover) {
   border-radius: 13px;
   transform: perspective(1000px) rotateX(0deg) rotateY(0deg);
   transition: transform 0.5s ease-out;
-  -webkit-backdrop-filter: blur(13px);
-  backdrop-filter: blur(13px);
   box-shadow:
     0 10px 30px rgba(0, 0, 0, 0.14),
     inset 0 1px 0 rgba(255, 255, 255, 0.047);
@@ -500,8 +498,6 @@ button:where(:hover) {
   border: 0px solid var(--accent);
   border-radius: 13px;
   background-color: color-mix(in srgb, var(--bg-secondary) 40%, transparent);
-  -webkit-backdrop-filter: blur(13px); /* Safari */
-  backdrop-filter: blur(13px);
   box-shadow:
     0 10px 30px rgba(0, 0, 0, 0.14),
     inset 0 1px 0 rgba(255, 255, 255, 0.047);
@@ -980,10 +976,8 @@ button.loginButton {
 
   color: var(--text-primary);
   text-align: left;
-  background-color: color-mix(in srgb, var(--bg-secondary) 72%, transparent);
+  background-color: color-mix(in srgb, var(--bg-secondary) 97%, transparent);
   border-radius: 13px;
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
   box-shadow:
     0 14px 36px rgba(0, 0, 0, 0.28),
     inset 0 1px 0 rgba(255, 255, 255, 0.06);
@@ -1216,8 +1210,6 @@ button.loginButton {
   );
   border-radius: 13px;
 
-  -webkit-backdrop-filter: blur(13px);
-  backdrop-filter: blur(13px);
 
   box-shadow:
     0 10px 30px rgba(0, 0, 0, 0.14),
@@ -1503,8 +1495,6 @@ img.discord-emoji {
   border-radius: 13px;
   transform: perspective(1000px) rotateX(0deg) rotateY(0deg);
   transition: transform 0.5s ease-out;
-  -webkit-backdrop-filter: blur(13px);
-  backdrop-filter: blur(13px);
 }
 
 /*
@@ -1983,8 +1973,6 @@ legend,
   padding-block: 0;
   border-radius: 13px;
   background-color: color-mix(in srgb, var(--bg-secondary) 40%, transparent);
-  -webkit-backdrop-filter: blur(13px);
-  backdrop-filter: blur(13px);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 .login-below-head .loginButton:hover {
@@ -2235,15 +2223,12 @@ legend,
 @media (max-width: 750px) {
   :root :is(.login-below-head .loginButton, .picker .theme-toggle, .picker select, .accountMenu) {
     background-color: var(--bg-secondary);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
   }
   .picker.picker.picker {
     --lang-surface: var(--bg-secondary);
   }
-  .picker .picker-trigger {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
+  :root .picker :is(.picker-trigger:hover, .picker-dropdown[open] > .picker-trigger) {
+    background-color: var(--bg-secondary);
   }
   .head {
     background-color: color-mix(in srgb, var(--bg-secondary) 72%, transparent);

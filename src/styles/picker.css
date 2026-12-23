@@ -87,8 +87,6 @@
     -webkit-user-select: none;
     user-select: none;
 
-    -webkit-backdrop-filter: blur(13px);
-    backdrop-filter: blur(13px);
 
     box-shadow:
       0 10px 30px rgba(0, 0, 0, 0.14),
@@ -175,7 +173,7 @@
   .picker.language-picker,
   .picker.zone-picker {
     --lang-surface: color-mix(in srgb, var(--bg-secondary) 40%, transparent);
-    --lang-menu: color-mix(in srgb, var(--bg-secondary) 94%, transparent);
+    --lang-menu: var(--bg-secondary);
     --lang-ink: var(--text-primary);
     --lang-muted: color-mix(in srgb, var(--text-primary) calc(60% + var(--quiet-lift, 0%)), transparent);
     --lang-hover: color-mix(in srgb, var(--text-primary) 9%, transparent);
@@ -211,8 +209,6 @@
     -webkit-user-select: none;
     user-select: none;
 
-    -webkit-backdrop-filter: blur(13px);
-    backdrop-filter: blur(13px);
 
     box-shadow:
       0 10px 30px rgba(0, 0, 0, 0.14),
@@ -287,8 +283,6 @@
     border: 0;
     border-radius: 13px;
 
-    -webkit-backdrop-filter: blur(18px);
-    backdrop-filter: blur(18px);
 
     box-shadow:
       0 18px 40px rgba(0, 0, 0, 0.25),

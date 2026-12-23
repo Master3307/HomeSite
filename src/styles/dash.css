@@ -649,6 +649,11 @@
   -webkit-backdrop-filter: blur(var(--dash-blur));
   backdrop-filter: blur(var(--dash-blur));
 }
+/* Without a picture behind them there's nothing to see through the glass, only work. */
+.dash:not(.dash--backdrop) :is(.dash-widget, .dash-button--quiet) {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
 .dash--style-solid .dash-widget,
 .dash .dash-widget.dash-widget--style-solid,
 .dash-editor__preview .dash-widget--style-solid {
@@ -1171,8 +1176,6 @@
   color: var(--text-primary);
   font-size: 0.78rem;
   font-variant-numeric: tabular-nums;
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
 }
 .dash-lobbycat__counters > span {
   display: inline-flex;

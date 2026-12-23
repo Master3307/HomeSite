@@ -55,8 +55,6 @@
   border-radius: 13px;
   background: #ffffff04;
   box-shadow: var(--ms-card-shadow);
-  -webkit-backdrop-filter: blur(13px);
-  backdrop-filter: blur(13px);
 }
 .ms-page:not(.has-query) {
   margin-top: max(96px, 16vh);
@@ -416,8 +414,6 @@
   margin-top: 4px;
   box-shadow: var(--ms-card-shadow);
   background: #ffffff04;
-  -webkit-backdrop-filter: blur(13px);
-  backdrop-filter: blur(13px);
 }
 .ms-prefs fieldset {
   display: grid;
@@ -1032,8 +1028,6 @@
   border-radius: 13px;
   background: #ffffff04;
   box-shadow: var(--ms-card-shadow);
-  -webkit-backdrop-filter: blur(13px);
-  backdrop-filter: blur(13px);
 }
 .ms-infobox img {
   width: 100%;

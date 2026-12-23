@@ -359,8 +359,6 @@
   border-radius: 999px;
   background: rgba(10, 6, 12, 0.62);
   color: #fff;
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
 }
 
 .fdc .fdc-option__tag {
@@ -2302,7 +2300,6 @@
   font: inherit;
   font-size: 0.75rem;
   font-weight: 600;
-  backdrop-filter: blur(8px);
   cursor: pointer;
 }
 
@@ -3148,7 +3145,6 @@
   border-radius: 50%;
   background: rgba(10, 6, 12, 0.7);
   color: #fff;
-  backdrop-filter: blur(6px);
   cursor: pointer;
   transition: background 0.15s ease, transform 0.15s ease;
 }
