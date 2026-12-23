@@ -85,8 +85,8 @@ function landSome(elements, falling, flakes, height) {
       melting.cancel()
       lying.delete(element)
       element.style.marginTop = ''
-      element.style.left = `${Math.random() * 100}%`
-      // From the top again (of its second round: before its time 0 it isn't shown), in the same pictures as all the others.
+      // In its own column again: in a new one, they'd all gather in time where nothing can land.
+      // From the top (of its second round: before its time 0 it isn't shown), in the same pictures as all the others.
       const top = document.timeline.currentTime - timing.delay - timing.duration
       animation.startTime = begin[index] + Math.floor((top - begin[index]) / grid) * grid
     }, MELT_MS)
