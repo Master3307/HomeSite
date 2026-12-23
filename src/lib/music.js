@@ -86,7 +86,7 @@ const streamOf = (track) => (track.source === 'link' ? track.url : `${ACCOUNT_AP
 
 const saved = read(STATE_KEY, {})
 let state = {
-  library: { status: 'idle', tracks: [], playlists: [], quota: null, builtin: false, error: null },
+  library: { status: 'idle', tracks: [], playlists: [], likes: [], quota: null, builtin: false, error: null },
   queue: Array.isArray(saved.queue) ? saved.queue.slice(0, 3000) : [],
   index: Number.isInteger(saved.index) ? saved.index : 0,
   position: Number(saved.position) || 0,
@@ -126,7 +126,7 @@ export function loadLibrary(force = false) {
   set({ library: { ...state.library, status: state.library.status === 'ready' ? 'ready' : 'loading' } })
   loading = call('/music/library')
     .then((data) => {
-      set({ library: { status: 'ready', tracks: data.tracks ?? [], playlists: data.playlists ?? [], quota: data.quota ?? null, builtin: Boolean(data.builtin), error: null } })
+      set({ library: { status: 'ready', tracks: data.tracks ?? [], playlists: data.playlists ?? [], likes: data.likes ?? [], quota: data.quota ?? null, builtin: Boolean(data.builtin), error: null } })
       // Tracks that are gone leave the queue.
       const known = new Set((data.tracks ?? []).map((track) => track.id))
       const queue = state.queue.filter((id) => known.has(id))
@@ -178,7 +178,7 @@ export async function removeTrack(id) {
   const playingIt = state.queue[state.index] === id
   const queue = state.queue.filter((entry) => entry !== id)
   set({
-    library: { ...state.library, tracks: state.library.tracks.filter((track) => track.id !== id), playlists: state.library.playlists.map((playlist) => ({ ...playlist, tracks: playlist.tracks.filter((entry) => entry !== id) })) },
+    library: { ...state.library, tracks: state.library.tracks.filter((track) => track.id !== id), likes: state.library.likes.filter((entry) => entry !== id), playlists: state.library.playlists.map((playlist) => ({ ...playlist, tracks: playlist.tracks.filter((entry) => entry !== id) })) },
     queue,
     index: Math.min(state.index, Math.max(0, queue.length - 1)),
   })
@@ -192,6 +192,16 @@ export async function savePlaylist(id, patch) {
   const others = state.library.playlists.filter((entry) => entry.id !== playlist.id)
   set({ library: { ...state.library, playlists: id ? state.library.playlists.map((entry) => (entry.id === id ? playlist : entry)) : [...others, playlist] } })
   return playlist
+}
+/** Shown at once; taken back if it can't be saved. */
+export async function setLiked(id, liked) {
+  const show = (on) => set({ library: { ...state.library, likes: [...(on ? [id] : []), ...state.library.likes.filter((entry) => entry !== id)] } })
+  show(liked)
+  try {
+    await call(`/music/likes/${encodeURIComponent(id)}`, { method: liked ? 'PUT' : 'DELETE' })
+  } catch {
+    show(!liked)
+  }
 }
 export async function removePlaylist(id) {
   await call(`/music/playlists/${encodeURIComponent(id)}`, { method: 'DELETE' })

@@ -127,7 +127,7 @@ function registerDashWeb(app, deps) {
       const now = Date.now();
       settings.dash = { updatedAt: now, wipedAt: now };
       db.prepare("UPDATE users SET settings_json = ?, updated_at = ? WHERE id = ?").run(JSON.stringify(settings), new Date().toISOString(), session.user_id);
-      for (const table of ["dash_integrations", "music_tracks", "music_playlists", "user_files", "dash_events", "dash_calendars", "dash_contacts"]) {
+      for (const table of ["dash_integrations", "music_tracks", "music_playlists", "music_likes", "user_files", "dash_events", "dash_calendars", "dash_contacts"]) {
         try {
           db.prepare(`DELETE FROM ${table} WHERE user_id = ?`).run(session.user_id);
         } catch {

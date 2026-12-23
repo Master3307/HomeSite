@@ -6,7 +6,7 @@ import { openMusicSettings } from '../widgetsMusic.jsx'
 import MusicLibrary from './MusicLibrary.jsx'
 import MusicPlaylists from './MusicPlaylists.jsx'
 import MusicQueue from './MusicQueue.jsx'
-import { Controls, Cover, Elsewhere, SeekBar, SourceBadge, Volume } from './parts.jsx'
+import { Controls, Cover, Elsewhere, LikeButton, SeekBar, SourceBadge, Volume } from './parts.jsx'
 
 /* The music widget opened: the player on one side, queue, library and playlists on the other. */
 const TABS = ['queue', 'library', 'playlists']
@@ -31,6 +31,7 @@ export default function MusicDetail() {
           <strong>{track?.title ?? t('music.nothing')}</strong>
           <span>{track ? [track.artist, track.album].filter(Boolean).join(' · ') : t('music.chooseText')}</span>
           {track && <SourceBadge track={track} />}
+          <LikeButton track={track} />
         </div>
         <SeekBar />
         <Controls />

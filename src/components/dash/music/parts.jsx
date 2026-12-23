@@ -44,6 +44,26 @@ export function SourceBadge({ track, short = false }) {
   )
 }
 
+export function LikeButton({ track }) {
+  const { t } = useTranslation('dash')
+  const state = music.useMusic()
+  if (!track) return null
+  const liked = state.library.likes.includes(track.id)
+  const label = t(liked ? 'music.unlike' : 'music.like')
+  return (
+    <button type="button" className={`dash-tool music-like${liked ? ' is-liked' : ''}`} aria-pressed={liked} onClick={() => music.setLiked(track.id, !liked)} title={label} aria-label={`${label}: ${track.title}`}>
+      {liked ? (
+        // The icon font has outlines only.
+        <svg viewBox="0 -960 960 960" width="1em" height="1em" fill="currentColor" aria-hidden="true">
+          <path d="m480-120-58-52q-101-91-167-157T150-447.5Q111-500 95.5-544T80-634q0-94 63-157t157-63q52 0 99 22t81 62q34-40 81-62t99-22q94 0 157 63t63 157q0 46-15.5 90T810-447.5Q771-395 705-329T538-172l-58 52Z" />
+        </svg>
+      ) : (
+        <span className="material-symbols-outlined">favorite</span>
+      )}
+    </button>
+  )
+}
+
 /* The ⋯ / right-click menu of a track (or of several: `ids`). */
 export function useTrackMenu({ onEdit }) {
   const { t } = useTranslation('dash')
@@ -56,6 +76,7 @@ export function useTrackMenu({ onEdit }) {
     const x = event.clientX || box?.right || 0
     const y = event.clientY || box?.bottom || 0
     const playlists = state.library.playlists
+    const liked = ids.every((id) => state.library.likes.includes(id))
     setMenu({
       x,
       y,
@@ -64,6 +85,7 @@ export function useTrackMenu({ onEdit }) {
         { label: t('music.play'), icon: 'play_arrow', onSelect: () => music.playTracks(ids) },
         { label: t('music.playNext'), icon: 'queue_play_next', onSelect: () => music.enqueue(ids, { next: true }) },
         { label: t('music.enqueue'), icon: 'add_to_queue', onSelect: () => music.enqueue(ids) },
+        { label: t(liked ? 'music.unlike' : 'music.like'), icon: 'favorite', onSelect: () => ids.forEach((id) => music.setLiked(id, !liked)) },
         ...(playlists.length ? ['-', ...playlists.slice(0, 12).map((playlist) => ({ label: t('music.addTo', { name: playlist.name }), icon: 'playlist_add', onSelect: () => music.savePlaylist(playlist.id, { tracks: [...new Set([...playlist.tracks, ...ids])] }) }))] : []),
         { label: t('music.newPlaylistFrom'), icon: 'playlist_add_check', onSelect: () => music.savePlaylist(null, { name: track ? track.title : t('music.newPlaylistName'), tracks: ids }) },
         '-',

@@ -356,6 +356,12 @@ function registerMusic(app, { getRequestSession, getDatabase, requireStorage, in
           updated_at TEXT NOT NULL
         );
         CREATE INDEX IF NOT EXISTS music_playlists_user ON music_playlists (user_id);
+        CREATE TABLE IF NOT EXISTS music_likes (
+          user_id TEXT NOT NULL,
+          track_id TEXT NOT NULL,
+          liked_at TEXT NOT NULL,
+          PRIMARY KEY (user_id, track_id)
+        );
       `);
       ready = true;
     }
@@ -508,6 +514,7 @@ function registerMusic(app, { getRequestSession, getDatabase, requireStorage, in
       return {
         tracks: [...own, ...shared],
         playlists,
+        likes: db().prepare("SELECT track_id FROM music_likes WHERE user_id = ? ORDER BY liked_at DESC").pluck().all(session.user_id),
         quota: {
           used: used(session),
           limit: quotaOf(session),
@@ -918,6 +925,7 @@ function registerMusic(app, { getRequestSession, getDatabase, requireStorage, in
     route(async (req, _res, session) => {
       const row = ownTrack(session, req.params.id);
       db().prepare("DELETE FROM music_tracks WHERE id = ?").run(row.id);
+      db().prepare("DELETE FROM music_likes WHERE user_id = ? AND track_id = ?").run(session.user_id, row.id);
       if (row.source === "upload") {
         const folder = folderOf(session);
         for (const file of [row.ref, row.cover].filter(Boolean)) {
@@ -1037,6 +1045,29 @@ function registerMusic(app, { getRequestSession, getDatabase, requireStorage, in
         return res.type(answer.type).end(answer.buffer);
       }
       throw httpError(404, "No cover.");
+    }),
+  );
+
+  /* ---------- liked songs (own ones and the built-in ones) ---------- */
+
+  app.put(
+    "/music/likes/:id",
+    writeLimiter,
+    requireStorage,
+    route(async (req, _res, session) => {
+      const id = String(req.params.id);
+      if (!(id.startsWith("b-") && (await scanBuiltin()).tracks.some((track) => track.id === id))) ownTrack(session, id);
+      db().prepare("INSERT OR IGNORE INTO music_likes (user_id, track_id, liked_at) VALUES (?, ?, ?)").run(session.user_id, id, nowIso());
+      return { ok: true };
+    }),
+  );
+  app.delete(
+    "/music/likes/:id",
+    writeLimiter,
+    requireStorage,
+    route(async (req, _res, session) => {
+      db().prepare("DELETE FROM music_likes WHERE user_id = ? AND track_id = ?").run(session.user_id, String(req.params.id));
+      return { ok: true };
     }),
   );
 

@@ -185,7 +185,7 @@ export default function CultPrivacy() {
             <li>
               <strong>Your music library</strong> (the music widget on /dash), only if you use it: songs you upload (stored on our server, up to your space,
               until you remove them or delete your account), links and YouTube videos you add, songs from your own Navidrome or file integrations (their files pass
-              through our server while they play and are kept a few minutes in memory for seeking), titles you edit, your playlists, and which of your devices is
+              through our server while they play and are kept a few minutes in memory for seeking), titles you edit, your playlists, the songs you like, and which of your devices is
               playing right now (in memory only, so only one plays at a time). What plays, the queue and the volume stay in your browser.
             </li>
             <li>

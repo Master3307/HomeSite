@@ -330,6 +330,34 @@
   justify-self: center;
 }
 
+/* ---------- the heart ---------- */
+.music-like.is-liked {
+  color: #ff5470;
+}
+.music-like svg {
+  display: block;
+}
+/* In a list only the liked ones show theirs; the others on hover or focus (on touch it's in the ⋯ menu). */
+.music-songs > li:not(:hover, :focus-within) .music-like:not(.is-liked) {
+  opacity: 0;
+}
+.music-widget__now > .music-like {
+  flex: none;
+}
+.music-widget--large .music-widget__now {
+  position: relative;
+}
+.music-widget--large .music-widget__now > .music-like {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+}
+@media (hover: none) {
+  .music-songs .music-like:not(.is-liked) {
+    display: none;
+  }
+}
+
 /* ---------- the widget ---------- */
 /* The blur fills the whole card (it's placed in .dash-widget, not in the body, whose edges would show). */
 .dash-widget--music .dash-widget__title {

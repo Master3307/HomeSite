@@ -2495,6 +2495,10 @@
         "translated": "Translation"
     },
     "music": {
+        "like": "Like",
+        "unlike": "Unlike",
+        "likedSongs": "Liked songs",
+        "noLikes": "No liked songs yet. The heart next to a song puts it here.",
         "nothing": "Nothing playing",
         "seek": "Position",
         "play": "Play",
@@ -2595,6 +2599,7 @@
         },
         "views": {
             "songs": "Songs",
+            "liked": "Liked",
             "albums": "Albums",
             "artists": "Artists",
             "sources": "Sources"

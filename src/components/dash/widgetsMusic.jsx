@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 
 import * as music from '../../lib/music.js'
 import MusicQueue from './music/MusicQueue.jsx'
-import { Controls, Cover, Elsewhere, SeekBar, SourceBadge, Volume } from './music/parts.jsx'
+import { Controls, Cover, Elsewhere, LikeButton, SeekBar, SourceBadge, Volume } from './music/parts.jsx'
 
 /*
  * The music widget: only the player. Cover (on a blur of itself), title,
@@ -21,6 +21,7 @@ function Picker({ onClose }) {
   const [query, setQuery] = useState('')
   const input = useRef(null)
   useEffect(() => input.current?.focus({ preventScroll: true }), [])
+  const liked = state.library.likes.filter((id) => music.trackById(id))
   const words = query.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean)
   const songs = words.length ? state.library.tracks.filter((track) => words.every((word) => `${track.title} ${track.artist ?? ''} ${track.album ?? ''}`.toLocaleLowerCase().includes(word))).slice(0, 8) : []
   return (
@@ -84,6 +85,25 @@ function Picker({ onClose }) {
               </span>
             </button>
           </li>
+          {liked.length > 0 && (
+            <li>
+              <button
+                type="button"
+                onClick={() => {
+                  music.playTracks(liked)
+                  onClose()
+                }}
+              >
+                <span className="music-picker__icon material-symbols-outlined" aria-hidden="true">
+                  favorite
+                </span>
+                <span className="music-songs__text">
+                  <strong>{t('music.likedSongs')}</strong>
+                  <small>{t('music.tracks', { count: liked.length })}</small>
+                </span>
+              </button>
+            </li>
+          )}
           {state.library.playlists.map((playlist) => (
             <li key={playlist.id}>
               <button
@@ -160,6 +180,7 @@ function MusicView({ widget }) {
           <span>{track ? [track.artist, track.album].filter(Boolean).join(' · ') || ' ' : nothing ? t('music.emptyText') : t('music.chooseText')}</span>
           {track && size !== 'mini' && <SourceBadge track={track} />}
         </div>
+        <LikeButton track={track} />
       </div>
       {size !== 'mini' && <SeekBar />}
       <div className="music-widget__bar">

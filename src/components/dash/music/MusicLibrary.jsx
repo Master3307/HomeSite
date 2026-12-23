@@ -3,16 +3,16 @@ import { useTranslation } from 'react-i18next'
 
 import * as music from '../../../lib/music.js'
 import { Empty } from '../kit.jsx'
-import { Cover, SourceBadge, TrackEditor, time, useTrackMenu } from './parts.jsx'
+import { Cover, LikeButton, SourceBadge, TrackEditor, time, useTrackMenu } from './parts.jsx'
 
 /*
- * The library in Customize → Music: songs, albums (cover tiles), artists and
+ * The library in Customize → Music: songs, liked songs, albums (cover tiles), artists and
  * sources; search and sort; select several (click, Shift + click for a
  * range) to play, shuffle, queue, put in a playlist or remove; a menu per
  * track (⋯ or right click) with editing.
  */
 
-const VIEWS = ['songs', 'albums', 'artists', 'sources']
+const VIEWS = ['songs', 'liked', 'albums', 'artists', 'sources']
 const PAGE = 300 // rows drawn at a time; more come as you scroll (a big library stays quick)
 const text = (value) => String(value ?? '').toLocaleLowerCase()
 
@@ -63,6 +63,7 @@ function SongList({ tracks, onEdit, selectable = true, selected, setSelected }) 
                   <small>{[track.artist, track.album].filter(Boolean).join(' · ') || t('music.unknownArtist')}</small>
                 </span>
               </button>
+              <LikeButton track={track} />
               <SourceBadge track={track} short />
               <span className="music-songs__time">{track.duration ? time(track.duration) : ''}</span>
               <button type="button" className="dash-tool" onClick={(event) => menu.open(event, ids, ids.length === 1 ? track : null)} aria-label={t('music.more', { title: track.title })} title={t('music.moreShort')}>
@@ -120,20 +121,23 @@ export default function MusicLibrary() {
   const [selected, setSelected] = useState(() => new Set())
   const [editing, setEditing] = useState(null)
   const tracks = state.library.tracks
+  const isList = view === 'songs' || view === 'liked'
+  const listed = useMemo(() => (view === 'liked' ? state.library.likes.map((id) => tracks.find((track) => track.id === id)).filter(Boolean) : tracks), [view, state.library.likes, tracks])
   const words = text(query).trim().split(/\s+/).filter(Boolean)
-  const found = useMemo(() => tracks.filter((track) => words.every((word) => text(`${track.title} ${track.artist} ${track.album} ${track.genre}`).includes(word))), [tracks, words.join(' ')]) // eslint-disable-line react-hooks/exhaustive-deps
+  const found = useMemo(() => listed.filter((track) => words.every((word) => text(`${track.title} ${track.artist} ${track.album} ${track.genre}`).includes(word))), [listed, words.join(' ')]) // eslint-disable-line react-hooks/exhaustive-deps
   const sorted = useMemo(() => {
     const by = {
-      added: (a, b) => String(b.addedAt ?? '').localeCompare(String(a.addedAt ?? '')),
+      // Liked songs come newest like first.
+      added: view === 'liked' ? () => 0 : (a, b) => String(b.addedAt ?? '').localeCompare(String(a.addedAt ?? '')),
       title: (a, b) => text(a.title).localeCompare(text(b.title), i18n.language),
       artist: (a, b) => text(a.artist).localeCompare(text(b.artist), i18n.language) || text(a.album).localeCompare(text(b.album)) || (a.track ?? 0) - (b.track ?? 0),
       album: (a, b) => text(a.album).localeCompare(text(b.album), i18n.language) || (a.track ?? 0) - (b.track ?? 0),
       duration: (a, b) => (b.duration ?? 0) - (a.duration ?? 0),
     }[sort]
     return [...found].sort(by)
-  }, [found, sort, i18n.language])
+  }, [found, sort, view, i18n.language])
   const grouped = useMemo(() => {
-    if (view === 'songs') return []
+    if (isList) return []
     const map = new Map()
     for (const track of sorted) {
       const key = view === 'albums' ? `${text(track.album)}|${text(track.artist)}` : view === 'artists' ? text(track.artist) : track.source
@@ -143,7 +147,7 @@ export default function MusicLibrary() {
     const list = [...map.values()]
     for (const group of list) if (view === 'albums') group.tracks.sort((a, b) => (a.track ?? 0) - (b.track ?? 0))
     return list.sort((a, b) => text(a.name).localeCompare(text(b.name), i18n.language))
-  }, [sorted, view, t, i18n.language])
+  }, [sorted, view, isList, t, i18n.language])
   const openGroup = open ? grouped.find((group) => group.key === open.key) : null
   const shown = openGroup ? openGroup.tracks : sorted
   const ids = [...selected].filter((id) => tracks.some((track) => track.id === id))
@@ -178,7 +182,7 @@ export default function MusicLibrary() {
           </span>
           <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t('music.searchLibrary')} aria-label={t('music.searchLibrary')} />
         </label>
-        {(view === 'songs' || openGroup) && (
+        {(isList || openGroup) && (
           <select value={sort} onChange={(event) => setSort(event.target.value)} aria-label={t('music.sort')}>
             {['added', 'title', 'artist', 'album', 'duration'].map((name) => (
               <option key={name} value={name}>
@@ -216,7 +220,7 @@ export default function MusicLibrary() {
         </div>
       )}
 
-      {view !== 'songs' && !openGroup ? (
+      {!isList && !openGroup ? (
         grouped.length ? <Tiles groups={grouped} kind={view} onOpen={(group) => setOpen({ key: group.key })} /> : <p className="dash-hint">{t('music.noMatch')}</p>
       ) : (
         <>
@@ -254,7 +258,7 @@ export default function MusicLibrary() {
               <span className="dash-hint">{t('music.selectHint', { count: shown.length, length: time(shown.reduce((sum, track) => sum + (track.duration ?? 0), 0)) })}</span>
             )}
           </div>
-          {shown.length ? <SongList tracks={shown} onEdit={setEditing} selected={selected} setSelected={setSelected} /> : <p className="dash-hint">{t('music.noMatch')}</p>}
+          {shown.length ? <SongList tracks={shown} onEdit={setEditing} selected={selected} setSelected={setSelected} /> : <p className="dash-hint">{t(view === 'liked' && !words.length ? 'music.noLikes' : 'music.noMatch')}</p>}
         </>
       )}
       {editing && <TrackEditor track={editing} onClose={() => setEditing(null)} />}
