@@ -9,7 +9,8 @@ export function getErrorMessage(code) {
     case '503':
     case '504':
       return {
-        titleKey: 'templateTitle',
+        code: normalizedCode,
+        titleKey: `title${normalizedCode}`,
         messageKey: normalizedCode,
       }
     default:

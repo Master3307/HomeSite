@@ -1,41 +1,33 @@
 import { useTranslation } from 'react-i18next'
-import { useEffect } from 'react'
 import { useLocation } from 'react-router'
 
 import About from '../components/AboutCard.jsx'
 import ErrorCard from '../components/ErrorCard.jsx'
-
+import Search from '../components/Search.jsx'
+import { PageTitle } from '../components/SiteLogo.jsx'
 import { getErrorMessage } from '../lib/error.js'
 
-import '../styles/error.css'
-import { PageTitle } from '../components/SiteLogo.jsx'
-
+/* Laid out like home: the search, what happened, the about line at the bottom of the screen. */
 export default function Error({ forcedCode }) {
-  const location = useLocation()
-  const params = new URLSearchParams(location.search)
-
-  const code = String(forcedCode ?? params.get('code') ?? 'template').trim()
+  const { search } = useLocation()
+  const code = String(forcedCode ?? new URLSearchParams(search).get('code') ?? 'template').trim()
   const errorInfo = getErrorMessage(code)
-
   const { t } = useTranslation(['error', 'title'])
 
-  useEffect(() => {
-    document.title = `${t(errorInfo.titleKey)} – MrKoby07`
-  }, [errorInfo.titleKey, t])
-
   return (
-    <div className="errorPage">
+    <>
+      <title>{`${t(errorInfo.titleKey)} – MrKoby07`}</title>
       <header className="head">
-        <PageTitle text={t('error', { ns: 'title', defaultValue: 'Error of HomeSite' })} />
+        <PageTitle text={t('error', { ns: 'title' })} />
       </header>
 
-      {/* Like home: the error up top, the about line at the bottom of the screen. */}
       <div className="home-page">
         <div className="home-page__main">
+          <Search />
           <ErrorCard errorInfo={errorInfo} />
         </div>
         <About />
       </div>
-    </div>
+    </>
   )
 }
