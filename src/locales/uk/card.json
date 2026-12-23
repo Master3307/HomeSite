@@ -50,7 +50,7 @@
             "hardware": "Hardware",
             "platform": "Graphics Platform",
             "processors": "Processors",
-            "memory": "Memory",
+            "memory": "Пам'ять",
             "graphics": {
                 "title": "Graphics",
                 "opengl": "OpenGL (EGL)",
