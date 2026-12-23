@@ -267,7 +267,7 @@
             }
         },
         "square": {
-            "name": "Squared",
+            "name": "Square",
             "note": "Area a²; perimeter 4a; diagonal a·√2.",
             "vars": {
                 "A": "area",
@@ -332,7 +332,7 @@
             "name": "Cube (Würfel)",
             "note": "Volume a³; surface O = 6a².",
             "vars": {
-                "V": "Volume",
+                "V": "volume",
                 "a": "edge"
             }
         },
@@ -340,7 +340,7 @@
             "name": "Cuboid (Quader)",
             "note": "Volume a·b·c; surface O = 2(ab + ac + bc).",
             "vars": {
-                "V": "Volume",
+                "V": "volume",
                 "a": "length",
                 "b": "width",
                 "c": "height"
@@ -350,7 +350,7 @@
             "name": "Prism (Prisma)",
             "note": "Base area times height, for every prism.",
             "vars": {
-                "V": "Volume",
+                "V": "volume",
                 "G": "base area (Grundfläche)",
                 "h": "height"
             }
@@ -359,7 +359,7 @@
             "name": "Cylinder (Zylinder)",
             "note": "Volume πr²h; lateral surface (Mantel) M = 2πrh; surface O = 2πr² + 2πrh.",
             "vars": {
-                "V": "Volume",
+                "V": "volume",
                 "r": "radius",
                 "h": "height"
             }
@@ -368,7 +368,7 @@
             "name": "Pyramid (Pyramide)",
             "note": "A third of base area times height.",
             "vars": {
-                "V": "Volume",
+                "V": "volume",
                 "G": "base area",
                 "h": "height"
             }
@@ -377,7 +377,7 @@
             "name": "Cone (Kegel)",
             "note": "A third of a cylinder; s is the slant height (Mantellinie), M = πrs.",
             "vars": {
-                "V": "Volume",
+                "V": "volume",
                 "r": "radius",
                 "h": "height"
             }
@@ -386,7 +386,7 @@
             "name": "Sphere (Kugel)",
             "note": "Volume 4/3·πr³; surface O = 4πr².",
             "vars": {
-                "V": "Volume",
+                "V": "volume",
                 "r": "radius"
             }
         },
@@ -464,7 +464,7 @@
             "name": "Acceleration (Beschleunigung)",
             "note": "Change of speed per time.",
             "vars": {
-                "a": "Acceleration",
+                "a": "acceleration",
                 "Δv": "change of speed",
                 "Δt": "time it takes"
             }
@@ -474,7 +474,7 @@
             "note": "Starting from rest: s = ½at², v = a·t, and v = √(2as).",
             "vars": {
                 "s": "distance",
-                "a": "Acceleration",
+                "a": "acceleration",
                 "t": "time"
             }
         },
@@ -511,7 +511,7 @@
             "vars": {
                 "F": "force",
                 "m": "mass",
-                "a": "Acceleration"
+                "a": "acceleration"
             }
         },
         "weight": {
@@ -567,14 +567,14 @@
             "vars": {
                 "rho": "density",
                 "m": "mass",
-                "V": "Volume"
+                "V": "volume"
             }
         },
         "pressure": {
             "name": "Pressure (Druck)",
             "note": "Force per area; 1 Pa = 1 N/m², 1 bar = 100 000 Pa.",
             "vars": {
-                "p": "Pressure",
+                "p": "pressure",
                 "F": "force",
                 "A": "area"
             }
@@ -583,7 +583,7 @@
             "name": "Pressure in liquids (Schweredruck)",
             "note": "Grows with the depth h; does not depend on the shape of the container.",
             "vars": {
-                "p": "Pressure",
+                "p": "pressure",
                 "rho": "density of the liquid",
                 "g": "Ortsfaktor",
                 "h": "depth"
@@ -650,7 +650,7 @@
             "name": "Power (Leistung)",
             "note": "Work per time; also P = F·v. 1 W = 1 J/s.",
             "vars": {
-                "P": "Power",
+                "P": "power",
                 "W": "work",
                 "t": "time"
             }
@@ -697,7 +697,7 @@
             "note": "Voltage = resistance × current, for a resistor at constant temperature.",
             "vars": {
                 "U": "voltage",
-                "R": "Resistance",
+                "R": "resistance",
                 "I": "current"
             }
         },
@@ -705,7 +705,7 @@
             "name": "Electric power",
             "note": "Voltage times current.",
             "vars": {
-                "P": "Power",
+                "P": "power",
                 "U": "voltage",
                 "I": "current"
             }
@@ -723,7 +723,7 @@
             "name": "Resistance of a wire",
             "note": "ρ is the resistivity (copper ≈ 0.0178 Ω·mm²/m).",
             "vars": {
-                "R": "Resistance",
+                "R": "resistance",
                 "rho": "resistivity",
                 "l": "length",
                 "A": "cross-section"
@@ -762,7 +762,7 @@
             "note": "The reciprocal of the period T.",
             "vars": {
                 "f": "frequency",
-                "T": "My period"
+                "T": "period"
             }
         },
         "wave": {
@@ -873,7 +873,7 @@
             "name": "Strain (Dehnung)",
             "note": "Change in length by the starting length, in %.",
             "vars": {
-                "epsilon": "rain",
+                "epsilon": "strain",
                 "Δl": "change in length",
                 "l_0": "starting length"
             }
@@ -910,7 +910,7 @@
             "note": "Steel ≈ 7.85 g/cm³, aluminium ≈ 2.7 g/cm³.",
             "vars": {
                 "m": "mass",
-                "V": "Volume",
+                "V": "volume",
                 "rho": "density"
             }
         },
@@ -956,7 +956,7 @@
             "name": "Power from torque",
             "note": "With P in kW, M in N·m and n in 1/min. In SI units: P = 2π·n·M (n in 1/s).",
             "vars": {
-                "P": "Power",
+                "P": "power",
                 "M": "torque",
                 "n": "speed"
             }
@@ -1045,7 +1045,7 @@
             "name": "Taper (Kegelverjüngung)",
             "note": "C = 1 : x means the diameter changes by 1 mm over x mm length.",
             "vars": {
-                "C": "Paper",
+                "C": "taper",
                 "D": "large diameter",
                 "d": "small diameter",
                 "L": "taper length"
@@ -1095,7 +1095,7 @@
                 "Q": "air consumption",
                 "A": "piston area",
                 "s": "stroke",
-                "n": "Litres per minute",
+                "n": "strokes per minute",
                 "p_e": "overpressure",
                 "p_amb": "ambient pressure"
             }
@@ -1143,8 +1143,8 @@
             "name": "Hydraulic power",
             "note": "Pressure times flow rate.",
             "vars": {
-                "P": "Power",
-                "p": "Pressure",
+                "P": "power",
+                "p": "pressure",
                 "Q": "flow rate"
             }
         },
@@ -1170,7 +1170,7 @@
             "name": "Molar volume of gases",
             "note": "At 0 °C and 1013 hPa (standard conditions) the molar volume is 22.4 l/mol; at 20 °C about 24.0 l/mol.",
             "vars": {
-                "V": "Volume",
+                "V": "volume",
                 "n": "amount of substance",
                 "V_m": "molar volume"
             }
@@ -1179,11 +1179,11 @@
             "name": "Ideal gas law",
             "note": "Pressure in Pa, volume in m³, temperature in K.",
             "vars": {
-                "p": "Pressure",
-                "V": "Volume",
+                "p": "pressure",
+                "V": "volume",
                 "n": "amount of substance",
                 "R": "gas constant",
-                "T": "Temperatures"
+                "T": "temperature"
             }
         },
         "concentration": {
@@ -1215,7 +1215,7 @@
     },
     "title": "Formulas",
     "search": "Search formulas: Pythagoras, Ohm, cutting speed…",
-    "all": "All",
+    "all": "Tutto",
     "areas": {
         "math": "Maths",
         "physics": "Physics",
@@ -1279,7 +1279,7 @@
         "rhoWater": "Density of water (about 4 °C)",
         "pAmb": "Standard air pressure",
         "zero": "Absolute zero",
-        "bar": "Bars",
+        "bar": "A nudo",
         "kwh": "Kilowatt hour",
         "ps": "Metric horsepower (PS)"
     }

@@ -2,12 +2,12 @@
     "title": "Activity log",
     "field": {
         "image": "image",
-        "description": "Перейменувати",
+        "description": "name",
         "emoji": "emoji"
     },
     "levels": {
         "detail": "detail",
-        "normal": "Normal",
+        "normal": "normal",
         "risky": "risky"
     },
     "views": {
@@ -34,7 +34,7 @@
     "search": "Search people, actions, dates…",
     "editorsOnly": "Only editors can see the activity log.",
     "someone": "Someone",
-    "empty": "Ще нічого не внесено",
+    "empty": "Ще нічого не додано",
     "loading": "Loading…",
     "intact": "Log intact ({{count}} entries, unchanged since they were written)"
 }

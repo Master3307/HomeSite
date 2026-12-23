@@ -1,8 +1,8 @@
 {
     "calc": {
         "copied": "Copied",
-        "title": "Calculator look",
-        "graph": "Grape",
+        "title": "Calculator",
+        "graph": "Graph",
         "copyGraph": "Copy the graph as a picture",
         "drawGraph": "Draw the graph of {{what}}"
     },
@@ -27,8 +27,8 @@
     "recent": "Recent searches",
     "latex": "LaTeX",
     "label": "Search this site",
-    "results_one": "{{count}} reply",
-    "results_other": "{{count}} reply",
+    "results_one": "{{count}} result",
+    "results_other": "{{count}} results",
     "web": "Web",
     "removeRecent": "Remove “{{text}}” from your recent searches",
     "pages": "Pages",
@@ -42,7 +42,7 @@
             "general": "All",
             "images": "Images",
             "videos": "Videos",
-            "news": "New",
+            "news": "News",
             "maps": "Maps",
             "music": "Music",
             "science": "Science",

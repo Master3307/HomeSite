@@ -2,12 +2,12 @@
     "title": "Activity log",
     "field": {
         "image": "image",
-        "description": "Umbenennen",
+        "description": "name",
         "emoji": "emoji"
     },
     "levels": {
         "detail": "detail",
-        "normal": "Normal",
+        "normal": "normal",
         "risky": "risky"
     },
     "views": {

@@ -13,7 +13,7 @@
     },
     "toolbar": {
         "label": "Map tools",
-        "directions": "Direction",
+        "directions": "Directions",
         "saved": "Saved places",
         "locate": "Show my location",
         "login": "Log in"
@@ -39,7 +39,7 @@
     "place": {
         "droppedPin": "Dropped pin",
         "loading": "Loading details…",
-        "directions": "Direction",
+        "directions": "Directions",
         "favorite": "Favourite",
         "favorited": "Favourite",
         "save": "Save",
@@ -57,11 +57,11 @@
         "nearby": "Also here"
     },
     "lists": {
-        "title": "List",
+        "title": "Lists",
         "saveTo": "Save to list",
         "empty": "No lists yet. Create one below.",
         "listEmpty": "This list is empty. Open a place and use Save to add it.",
-        "new": "Create it",
+        "new": "Create list",
         "newPlaceholder": "New list, e.g. Want to go",
         "name": "Name",
         "color": "Colour",
@@ -71,13 +71,13 @@
         "delete": "Delete list",
         "deleteConfirm": "Delete the list “{{name}}”? The places themselves stay on the map.",
         "remove": "Remove from list",
-        "showAll": "Show on the map"
+        "showAll": "Show all on the map"
     },
     "saved": {
         "title": "Saved",
         "favorites": "Favourites",
         "noFavorites": "Tap the heart on a place to keep it here.",
-        "unfavorite": "Remove from favourites",
+        "unfavorite": "Remove favourite",
         "recent": "Recent",
         "clearRecent": "Clear recent places",
         "showOnMap": "Show saved places on the map",
@@ -94,7 +94,7 @@
             "hybrid": "Hybrid",
             "voyager": "Voyager",
             "dark": "Dark",
-            "light": "Lights",
+            "light": "Light",
             "topo": "Topographic",
             "cyclosm": "Cycling",
             "humanitarian": "Humanitarian",
@@ -106,7 +106,7 @@
         }
     },
     "route": {
-        "title": "Direction",
+        "title": "Directions",
         "mode": "Travel mode",
         "profiles": {
             "car": "Car",
@@ -117,7 +117,7 @@
         "to": "Choose a destination",
         "clickMap": "Click on the map…",
         "yourLocation": "Your location",
-        "pickOnMap": "Show on the map",
+        "pickOnMap": "Choose on the map",
         "pickStart": "Click on the map to set the start.",
         "pickEnd": "Click on the map to set the destination.",
         "swap": "Swap start and destination",
@@ -131,7 +131,7 @@
         "directions": {
             "uturn": "make a U-turn",
             "sharp_right": "sharp right",
-            "right": "Night",
+            "right": "right",
             "slight_right": "slight right",
             "straight": "straight",
             "slight_left": "slight left",
@@ -173,13 +173,13 @@
         "source": "Source & licence",
         "connect": "Connect Panoramax",
         "connectHint": "Panoramax is optional: it's for street-level photos. Connect a free account (you log in with OpenStreetMap).",
-        "choose": "Choose a photo",
+        "choose": "Choose a JPEG photo",
         "upload": "Upload",
         "untitled": "Place photo",
         "uploadHint": "Uploaded to Panoramax as {{user}} under CC-BY-SA 4.0. Faces and number plates are blurred automatically; it can take a few minutes to appear.",
         "status": {
             "creating": "Preparing…",
-            "uploading": "Uploading",
+            "uploading": "Uploading…",
             "completing": "Finishing…",
             "done": "Uploaded! Panoramax is processing your photo.",
             "preparing": "Preparing…",
@@ -199,7 +199,7 @@
         "mapillaryMissing": "Mapillary street-level photos need VITE_MAPILLARY_CLIENT_TOKEN on this site.",
         "streetView": "Street view",
         "photoView": "Photo",
-        "uploadTo": "Upload",
+        "uploadTo": "Upload to",
         "commons": {
             "login": "Log in with Wikimedia",
             "loginHint": "Share your photo of this place on Wikimedia Commons, the free media library behind Wikipedia. You need a free Wikimedia account.",
@@ -256,7 +256,7 @@
         "defaultComment": "Update {{name}}",
         "defaultCommentNew": "Add a new place",
         "save": "Upload to OSM",
-        "saving": "Uploading",
+        "saving": "Uploading…",
         "saved": "Saved to OpenStreetMap (changeset {{id}}).",
         "geometryHint": "To move points or draw shapes, use the full editor:",
         "openId": "Open in iD",
@@ -272,12 +272,12 @@
         "submit": "Send note",
         "saving": "Sending…",
         "done": "Thanks! Your note was created.",
-        "view": "New note",
+        "view": "View note",
         "error": "The note couldn't be sent."
     },
     "osm": {
         "login": "Log in with OpenStreetMap",
-        "logout": "Logged out",
+        "logout": "Log out",
         "loginDone": "Logged in with OpenStreetMap.",
         "loginFailed": "OpenStreetMap login failed ({{error}}).",
         "devServer": "test server",
@@ -288,7 +288,7 @@
         "tabs": {
             "appearance": "Appearance",
             "map": "Map & routes",
-            "accounts": "Accents",
+            "accounts": "Accounts",
             "css": "Custom CSS",
             "data": "Data"
         },
@@ -332,7 +332,7 @@
             }
         },
         "accounts": {
-            "connected": "Connect",
+            "connected": "Connected",
             "disconnect": "Disconnect",
             "soon": "Soon",
             "homesite": "HomeSite account",
@@ -366,7 +366,7 @@
             "inactive": "Not set up",
             "mapillaryUpload": "Mapillary only accepts uploads through its own apps:",
             "mapillaryApps": "Mapillary apps",
-            "optional": "Options"
+            "optional": "Optional"
         },
         "data": {
             "summary": "{{favorites}} favourites and {{lists}} lists are saved in this browser.",

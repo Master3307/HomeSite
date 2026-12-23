@@ -47,17 +47,17 @@
             "linking": "Linking to OpenStreetMap…",
             "preparing": "Preparing…",
             "done": "Uploaded! Panoramax is processing your photo.",
-            "uploading": "Uploading",
+            "uploading": "Uploading…",
             "panoramaxDone": "Uploaded! Panoramax is processing your photo.",
             "completing": "Finishing…"
         },
-        "uploadTo": "Upload",
+        "uploadTo": "Upload to",
         "previous": "Previous photo",
         "next": "Next photo",
         "empty": "No photos of this place yet. Add the first one below!",
         "upload": "Upload",
         "streetView": "Street view",
-        "choose": "Choose a photo",
+        "choose": "Choose a JPEG photo",
         "mapillaryMissing": "Mapillary street-level photos need VITE_MAPILLARY_CLIENT_TOKEN on this site.",
         "error": "Photos couldn't be loaded.",
         "source": "Source & licence",
@@ -102,14 +102,14 @@
             "panoramaxHelp": "Open street-level photos. Log in with your OpenStreetMap account to upload.",
             "osmSignedIn": "{{name}} · {{count}} changesets",
             "mapillaryApps": "Mapillary apps",
-            "homesiteLogin": "Log in",
+            "homesiteLogin": "Accedi",
             "panoramaxClaim": "Approve on Panoramax",
             "panoramaxVerify": "Check connection",
             "osmServerHelp": "Use the test server to try editing without changing the real map.",
             "homesiteOffline": "The account server isn't available yet. Everything is saved in this browser until then.",
-            "connected": "Connect",
+            "connected": "Connected",
             "inactive": "Not set up",
-            "optional": "Options",
+            "optional": "Optional",
             "soon": "Soon",
             "mapillaryUpload": "Mapillary only accepts uploads through its own apps:",
             "panoramaxInstance": "Panoramax server",
@@ -127,7 +127,7 @@
             "css": "Custom CSS",
             "map": "Map & routes",
             "data": "Data",
-            "accounts": "Accents",
+            "accounts": "Accounts",
             "appearance": "Appearance"
         },
         "data": {
@@ -143,7 +143,7 @@
         },
         "appearance": {
             "themes": {
-                "site": "Sito",
+                "site": "Site",
                 "midnight": "Midnight",
                 "paper": "Paper",
                 "sunset": "Sunset",
@@ -154,7 +154,7 @@
             "tileFilters": {
                 "auto": "Auto",
                 "none": "Original",
-                "dark": "Dark",
+                "dark": "⚫ Nero",
                 "dim": "Dimmed"
             },
             "tiles": "Map colours",
@@ -166,7 +166,7 @@
     "saved": {
         "favorites": "Favourites",
         "title": "Saved",
-        "unfavorite": "Remove from favourites",
+        "unfavorite": "Remove favourite",
         "local": "Saved in this browser. Account sync is coming soon.",
         "noFavorites": "Tap the heart on a place to keep it here.",
         "showOnMap": "Show saved places on the map",
@@ -179,7 +179,7 @@
         "names": {
             "railways": "Railways",
             "hiking": "Hiking routes",
-            "light": "Lights",
+            "light": "⚪ Bianco",
             "topo": "Topographic",
             "labels": "Place labels",
             "cycling": "Cycling routes",
@@ -187,7 +187,7 @@
             "roads": "Roads",
             "cyclosm": "Cycling",
             "voyager": "Voyager",
-            "dark": "Dark",
+            "dark": "⚫ Nero",
             "hybrid": "Hybrid",
             "satellite": "Satellite",
             "osm": "OpenStreetMap"
@@ -234,7 +234,7 @@
             "sharp_left": "sharp left",
             "slight_left": "slight left",
             "uturn": "make a U-turn",
-            "right": "Night",
+            "right": "right",
             "left": "left",
             "sharp_right": "sharp right",
             "straight": "straight"
@@ -242,7 +242,7 @@
         "pickEnd": "Click on the map to set the destination.",
         "openOsm": "Open on openstreetmap.org",
         "loading": "Finding the best route…",
-        "title": "Direction",
+        "title": "Directions",
         "hint": "Pick a start and a destination. Right-click (or long-press) the map for more options.",
         "to": "Choose a destination",
         "noRoute": "No route found between these points.",
@@ -252,7 +252,7 @@
         "error": "The routing service is unavailable right now.",
         "from": "Choose a starting point",
         "swap": "Swap start and destination",
-        "pickOnMap": "Show on the map",
+        "pickOnMap": "Choose on the map",
         "mode": "Travel mode"
     },
     "search": {
@@ -265,7 +265,7 @@
     "edit": {
         "allTags": "All tags ({{count}})",
         "fields": {
-            "name": "Name",
+            "name": "Nome",
             "phone": "Phone",
             "addr_postcode": "Postcode",
             "opening_hours": "Opening hours",
@@ -293,7 +293,7 @@
         "openId": "Open in iD",
         "geometryHint": "To move points or draw shapes, use the full editor:",
         "type": "What is it?",
-        "saving": "Uploading",
+        "saving": "Uploading…",
         "loginRequired": "Log in with your OpenStreetMap account to edit. Changes are public and help everyone who uses OSM.",
         "defaultComment": "Update {{name}}",
         "save": "Upload to OSM"
@@ -301,7 +301,7 @@
     "note": {
         "title": "Leave a note for mappers",
         "submit": "Send note",
-        "view": "New note",
+        "view": "View note",
         "placeholder": "What's wrong or missing here?",
         "help": "Notes are public. Local mappers will check them and fix the map. No account needed.",
         "saving": "Sending…",
@@ -309,26 +309,26 @@
         "error": "The note couldn't be sent."
     },
     "lists": {
-        "title": "List",
-        "name": "Name",
+        "title": "Lists",
+        "name": "Nome",
         "color": "Colour",
         "deleteConfirm": "Delete the list “{{name}}”? The places themselves stay on the map.",
         "remove": "Remove from list",
-        "showAll": "Show on the map",
+        "showAll": "Show all on the map",
         "listEmpty": "This list is empty. Open a place and use Save to add it.",
         "delete": "Delete list",
         "saveTo": "Save to list",
-        "new": "Create it",
-        "count_one": "{{count}} file",
-        "count_many": "",
-        "count_other": "{{count}} file",
+        "new": "Create list",
+        "count_one": "{{count}} place",
+        "count_many": "{{count}} places",
+        "count_other": "{{count}} places",
         "newPlaceholder": "New list, e.g. Want to go",
         "empty": "No lists yet. Create one below."
     },
     "common": {
         "edit": "Edit",
         "save": "Save",
-        "cancel": "Cancella",
+        "cancel": "Cancel",
         "back": "Back",
         "open": "Open",
         "loading": "Caricamento…",
@@ -351,7 +351,7 @@
         "linkCopied": "Link copied to the clipboard.",
         "viewOnOsm": "View on OpenStreetMap",
         "edit": "Edit",
-        "directions": "Direction",
+        "directions": "Directions",
         "myNote": "My note",
         "myNotePlaceholder": "Only you can see this note.",
         "loading": "Loading details…",
@@ -360,7 +360,7 @@
         "nearby": "Also here"
     },
     "osm": {
-        "logout": "Logged out",
+        "logout": "Esci ➜",
         "devServer": "test server",
         "notConfigured": "OpenStreetMap login isn't set up on this site yet (missing VITE_OSM_CLIENT_ID).",
         "loginFailed": "OpenStreetMap login failed ({{error}}).",
@@ -368,11 +368,11 @@
         "login": "Log in with OpenStreetMap"
     },
     "toolbar": {
-        "directions": "Direction",
+        "directions": "Directions",
         "label": "Map tools",
         "saved": "Saved places",
         "locate": "Show my location",
-        "login": "Log in"
+        "login": "Accedi"
     },
     "context": {
         "from": "Directions from here",

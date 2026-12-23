@@ -29,7 +29,7 @@
     },
     "levels": {
         "risky": "risky",
-        "normal": "Normal",
+        "normal": "normal",
         "detail": "detail"
     },
     "field": {
