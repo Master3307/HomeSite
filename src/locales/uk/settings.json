@@ -233,7 +233,7 @@
     },
     "future": {
         "title": "Futuristic look",
-        "unlocked": "Unlocked",
+        "unlocked": "Розблокувати",
         "text": "You found it in the terminal. It goes with every theme and colour.",
         "keep": "Keep it on",
         "visit": "It's on until you reload the page. Switch this on to keep it."
