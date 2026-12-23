@@ -90,8 +90,8 @@ export function differsFromLocal(date) {
   return ["year", "month", "day", "hour", "minute"].some((key) => berlin[key] !== local[key]);
 }
 
-/* The viewer's 12 / 24 hour choice (Settings, lib/prefs.js) for times with hours. */
-const clockOf = (options) => {
+/** The viewer's 12 / 24 hour choice (Settings, lib/prefs.js) for times with hours. */
+export const clockOf = (options) => {
   if (!options?.hour && !options?.timeStyle) return {};
   const { hour12, hourCycle } = timeOptions();
   return hour12 !== undefined ? { hour12 } : hourCycle ? { hourCycle } : {};
@@ -101,10 +101,16 @@ export function formatZoned(date, language, options, timeZone = FDC_TIME_ZONE) {
   return new Intl.DateTimeFormat(language || undefined, { ...options, ...clockOf(options), timeZone }).format(date);
 }
 
-/** In the viewer's time zone: the one chosen in Settings, else the device's. */
-export function formatLocal(date, language, options) {
+/* The site's language (lib/i18n.js), where a caller has none at hand. */
+const pageLanguage = () => globalThis.document?.documentElement.lang || undefined;
+
+/**
+ * Every moment the site shows goes through this: in the time zone and with the
+ * 12 / 24 hours chosen in Settings, else the device's. `date`: a Date or what `new Date()` takes.
+ */
+export function formatLocal(date, language = "", options = { dateStyle: "medium", timeStyle: "short" }) {
   const { timeZone } = timeOptions();
-  return new Intl.DateTimeFormat(language || undefined, { ...options, ...clockOf(options), ...(timeZone ? { timeZone } : {}) }).format(date);
+  return new Intl.DateTimeFormat(language || pageLanguage(), { ...options, ...clockOf(options), ...(timeZone ? { timeZone } : {}) }).format(new Date(date));
 }
 
 /*
@@ -139,3 +145,6 @@ export function localHint(date, language) {
     sameDay ? { hour: "2-digit", minute: "2-digit" } : { weekday: "short", hour: "2-digit", minute: "2-digit" },
   );
 }
+
+/** Text of the server's log with its raw times (2026-12-22T23:00:00.000Z) as people write them. */
+export const readable = (text) => String(text ?? "").replace(/\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d(\.\d+)?)?Z/g, (time) => formatLocal(time));

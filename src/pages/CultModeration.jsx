@@ -6,6 +6,7 @@ import ModerationPanel from '/src/components/cult/ModerationPanel'
 import { apiUrl, keyPath } from '/src/lib/members'
 import { loadModLog, loadReports, loadStaff, reviewReport, searchUsers } from '/src/lib/moderation'
 import { useUrlParam } from '/src/lib/urlState'
+import { formatLocal } from '/src/lib/fdcTime'
 
 /*
  * /cult/moderation (owners and moderators): reports waiting for review,
@@ -14,7 +15,7 @@ import { useUrlParam } from '/src/lib/urlState'
  */
 
 const FIELD_LABELS = { name: 'Name', avatar: 'Profile picture', profile: 'Bongo avatar / picture', status: 'Status', behaviour: 'Behaviour', spam: 'Spam / scam', other: 'Other' }
-const when = (iso) => (iso ? new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '')
+const when = (iso) => (iso ? formatLocal(iso) : '')
 
 function Reports({ owner }) {
   const [status, setStatus] = useUrlParam('status')

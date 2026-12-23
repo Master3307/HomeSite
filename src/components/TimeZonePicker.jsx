@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { timeOptions } from '/src/lib/prefs'
 
 /*
  * Time zone choice in the style of the language picker: a button with the
@@ -35,7 +36,8 @@ function describe(zone, now, language) {
   let time = ''
   try {
     offset = formatter(`o:${zone}`, () => new Intl.DateTimeFormat('en', { timeZone: zone, timeZoneName: 'shortOffset' })).formatToParts(now).find((part) => part.type === 'timeZoneName')?.value ?? ''
-    time = formatter(`t:${language}:${zone}`, () => new Intl.DateTimeFormat(language, { timeZone: zone, hour: 'numeric', minute: '2-digit' })).format(now)
+    const { hour12, hourCycle } = timeOptions()
+    time = formatter(`t:${language}:${zone}:${hour12}:${hourCycle}`, () => new Intl.DateTimeFormat(language, { timeZone: zone, hour: 'numeric', minute: '2-digit', hour12, hourCycle })).format(now)
   } catch {
     // unknown zone in this browser
   }

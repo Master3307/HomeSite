@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 
 import { keyPath } from '/src/lib/members'
 import { loadModUser, moderate } from '/src/lib/moderation'
+import { formatLocal } from '/src/lib/fdcTime'
 
 /*
  * Moderating one account (staff): its standing (limited, banned), what was
@@ -20,7 +21,7 @@ const ACTIONS = [
   { id: 'delete', icon: 'delete_forever', label: 'Delete account', reason: true, danger: true, owner: true, text: 'Deletes the account and all its data right away (the ban/warning history stays).' },
 ]
 
-const when = (iso) => (iso ? new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '')
+const when = (iso) => (iso ? formatLocal(iso) : '')
 
 export default function ModerationPanel({ userKey, owner = false, reportId = null, onDone = () => {} }) {
   const [data, setData] = useState(null)

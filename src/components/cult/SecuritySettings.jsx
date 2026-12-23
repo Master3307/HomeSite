@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 
 import { saveEmail } from '/src/lib/members'
 import { addPasskey, confirmTotp, loadSecurity, removePasskey, removePassword, removeTotp, setEmailCodes, setPassword, startPassword, startTotp, verifyEmail } from '/src/lib/security'
+import { formatLocal } from '/src/lib/fdcTime'
 
 /*
  * Settings → Email & login: an email (verified with a code when the site
@@ -303,7 +304,7 @@ export default function SecuritySettings() {
                 </span>
                 <span>
                   <strong>{key.name}</strong>
-                  <small>Added {new Date(key.addedAt).toLocaleDateString()}</small>
+                  <small>Added {formatLocal(key.addedAt, '', { dateStyle: 'medium' })}</small>
                 </span>
                 <button type="button" className="members-button members-button--quiet members-button--danger" onClick={() => runFactor(async () => (await removePasskey(key.id), await reload()), 'Passkey removed.')}>
                   Remove

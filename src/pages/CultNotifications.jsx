@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import CultShell from '/src/components/cult/CultShell'
 import { loadNotifications, markRead, NOTIFICATIONS_EVENT, removeNotifications } from '/src/lib/moderation'
 import { whenLoggedIn } from '/src/lib/account'
+import { formatLocal } from '/src/lib/fdcTime'
 
 /*
  * /cult/notifications: everything the site told you (newest first). New ones
@@ -11,7 +12,7 @@ import { whenLoggedIn } from '/src/lib/account'
  */
 
 const ICONS = { moderation: 'shield', reports: 'flag', account: 'lock' }
-const when = (iso) => new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+const when = (iso) => formatLocal(iso)
 
 const announce = (unread) => window.dispatchEvent(new CustomEvent(NOTIFICATIONS_EVENT, { detail: { unread } }))
 

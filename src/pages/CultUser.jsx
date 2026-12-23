@@ -16,6 +16,7 @@ import { DISCORD_LOGIN_URL } from '/src/lib/account'
 import { apiUrl, keyPath, loadProfile, saveNickname, updateProfile, uploadPicture } from '/src/lib/members'
 import { useCatalog } from '/src/lib/bongo'
 import { useUrlParam } from '/src/lib/urlState'
+import { formatLocal } from '/src/lib/fdcTime'
 
 const AvatarEditor = lazy(() => import('/src/components/bongo/AvatarEditor'))
 const ReportDialog = lazy(() => import('/src/components/cult/ReportDialog'))
@@ -29,7 +30,7 @@ const ReportDialog = lazy(() => import('/src/components/cult/ReportDialog'))
 
 const STATUS_TEXT = { online: 'Online', idle: 'Away', dnd: 'Do not disturb', offline: 'Offline' }
 
-const date = (iso) => (iso ? new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }) : null)
+const date = (iso) => (iso ? formatLocal(iso, '', { year: 'numeric', month: 'long', day: 'numeric' }) : null)
 const n = (value) => Number(value ?? 0).toLocaleString()
 
 function Avatar({ src, decoration, status, size = 124 }) {

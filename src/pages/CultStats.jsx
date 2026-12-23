@@ -7,6 +7,7 @@ import { apiUrl, profilePath } from '/src/lib/members'
 import { loadLobbyStats, loadMigrationStats } from '/src/lib/stats'
 import { whenLoggedIn } from '/src/lib/account'
 import { useUrlParam } from '/src/lib/urlState'
+import { formatLocal } from '/src/lib/fdcTime'
 import '/src/styles/stats.css'
 
 /*
@@ -250,7 +251,7 @@ function MigrationTab({ range }) {
   const [logFilter, setLogFilter] = useUrlParam('log')
   const [personFilter, setPersonFilter] = useUrlParam('who')
   const number = (value) => (value ?? 0).toLocaleString(i18n.language)
-  const when = (at) => (at ? new Date(at).toLocaleString(i18n.language, { dateStyle: 'medium', timeStyle: 'short' }) : t('noDate'))
+  const when = (at) => (at ? formatLocal(at, i18n.language) : t('noDate'))
 
   useEffect(() => {
     let alive = true

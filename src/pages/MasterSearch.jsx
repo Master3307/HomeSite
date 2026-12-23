@@ -11,6 +11,7 @@ import { getDashSettings } from '../lib/dashSettings.js'
 import { SEARCH_DEFAULTS } from '../lib/prefs.js'
 import { loadSearchIndex, normalize, searchPages } from '../lib/search.js'
 import { siteConfig } from '../lib/siteConfig.js'
+import { formatLocal } from '../lib/fdcTime.js'
 import '../styles/master-search.css'
 
 /*
@@ -99,7 +100,7 @@ const target = (newTab) => (newTab ? { target: '_blank', rel: 'noopener noreferr
 const favicon = (host) => `https://icons.duckduckgo.com/ip3/${encodeURIComponent(host)}.ico`
 function dateText(value, language) {
   const date = new Date(value)
-  return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString(language, { day: 'numeric', month: 'short', year: 'numeric' })
+  return Number.isNaN(date.getTime()) ? '' : formatLocal(date, language, { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
 function ResultList({ results, prefs, language, t }) {

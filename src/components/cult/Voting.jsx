@@ -17,7 +17,7 @@ import FdcCreate from './FdcCreate'
 import FdcDrafts from './FdcDrafts'
 import FdcManualEntry from './FdcManualEntry'
 import { Link } from 'react-router'
-import { siteConfig } from '/src/lib/siteConfig'
+import { isOwner } from '/src/lib/siteConfig'
 import { useScrollToParam, useUrlParam } from '/src/lib/urlState'
 
 import '../../styles/fdc.css'
@@ -267,8 +267,7 @@ export default function Voting() {
               </button>
             )}
 
-            {/* The admin account, or the site owner logged in with Discord. */}
-            {(account.user?.isAdminSession || (siteConfig.ownerDiscordId && account.user?.discordUserId === siteConfig.ownerDiscordId)) && (
+            {isOwner(account.user) && (
               <Link className="fdc-button fdc-button--ghost fdc-button--small" to="/hub/settings">
                 <span className="material-symbols-outlined" aria-hidden="true">
                   admin_panel_settings

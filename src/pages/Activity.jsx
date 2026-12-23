@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 
 import { loadActivity } from '/src/lib/fdc'
 import { whenLoggedIn } from '/src/lib/account'
+import { formatLocal, readable } from '/src/lib/fdcTime'
 import '/src/styles/activity.css'
 
 /*
@@ -20,11 +21,11 @@ import '/src/styles/activity.css'
 const VIEWS = ['risky', 'normal', 'verbose']
 
 function dayLabel(iso, language) {
-  return new Intl.DateTimeFormat(language || undefined, { dateStyle: 'full' }).format(new Date(iso))
+  return formatLocal(iso, language, { dateStyle: 'full' })
 }
 
 function timeLabel(iso, language) {
-  return new Intl.DateTimeFormat(language || undefined, { timeStyle: 'short' }).format(new Date(iso))
+  return formatLocal(iso, language, { timeStyle: 'short' })
 }
 
 /* Human readable details: option changes as "from → to", the rest as a small table. */
@@ -213,7 +214,7 @@ export default function Activity() {
                   {t(`levels.${entry.level}`, { defaultValue: entry.level })}
                 </span>
                 <p>
-                  <strong>{entry.actor?.name ?? t('someone', { defaultValue: 'Someone' })}</strong> {entry.summary}
+                  <strong>{entry.actor?.name ?? t('someone', { defaultValue: 'Someone' })}</strong> {readable(entry.summary)}
                 </p>
               </div>
               {view === 'verbose' && <Details details={entry.details} />}

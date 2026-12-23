@@ -9,6 +9,7 @@ import JoinServer from '../components/cult/JoinServer.jsx'
 import { birthdayLabel, daysUntil, loadBirthdays, loadMyBirthday, removeDressCode, saveDressCode, saveMyBirthday, setReminder } from '/src/lib/birthdays'
 import { apiUrl, keyPath } from '/src/lib/members'
 import { DISCORD_LOGIN_URL } from '/src/lib/account'
+import { formatLocal } from '/src/lib/fdcTime'
 
 const DesignEditor = lazy(() => import('/src/components/bongo/DesignEditor'))
 
@@ -269,7 +270,7 @@ function MyBirthday({ onSaved }) {
             <Trans
               t={t}
               i18nKey="mine.locked"
-              values={{ date: new Date(data.changeAllowedAt).toLocaleDateString(i18n.language, { dateStyle: 'long' }) }}
+              values={{ date: formatLocal(data.changeAllowedAt, i18n.language, { dateStyle: 'long' }) }}
               components={{ contact: data.contact ? <Link to={keyPath(data.contact)} /> : <span /> }}
             />
           </span>

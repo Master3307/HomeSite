@@ -5,6 +5,7 @@ import LobbySubmit, { LobbySubmitToggle } from "./LobbySubmit";
 import { catNotice } from "/src/lib/lobbyCat";
 import { fetchLobby, getUpdatedDate } from "/src/lib/lobby";
 import { useScrollToParam, useUrlParam } from "/src/lib/urlState";
+import { formatLocal } from "/src/lib/fdcTime";
 import "/src/styles/LobbyCode.css";
 
 const REFRESH_INTERVAL = 30_000;
@@ -291,10 +292,7 @@ export default function LobbyCode() {
               <time
                 className="lobby-meta__time"
                 dateTime={updatedDate.toISOString()}
-                title={updatedDate.toLocaleString(language, {
-                  dateStyle: "medium",
-                  timeStyle: "short",
-                })}
+                title={formatLocal(updatedDate, language)}
               >
                 {formatRelative(updatedDate, language)}
               </time>

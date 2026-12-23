@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { disablePush, enablePush, loadPushDevices, pushStatus, PUSH_EVENT, removePushDevice, sendTestPush, thisPushDevice } from '/src/lib/push'
+import { formatLocal } from '/src/lib/fdcTime'
 
 /*
  * Settings → Notifications: push on this device (browser or app) and the
@@ -12,7 +13,7 @@ import { disablePush, enablePush, loadPushDevices, pushStatus, PUSH_EVENT, remov
 const formatDate = (value, language) => {
   if (!value) return ''
   try {
-    return new Date(value).toLocaleDateString(language, { day: 'numeric', month: 'short', year: 'numeric' })
+    return formatLocal(value, language, { day: 'numeric', month: 'short', year: 'numeric' })
   } catch {
     return ''
   }
