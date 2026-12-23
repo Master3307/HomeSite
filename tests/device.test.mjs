@@ -22,8 +22,10 @@ test('weak devices and stutters are told from good ones', () => {
   assert.ok(isWeak({ sum: 5, software: true }))
   assert.ok(isWeak({ sum: 10, software: false, cores: 2 }))
   assert.ok(!stutters(Array(180).fill(16.7)))
-  assert.ok(!stutters(Array(90).fill(33)))
-  assert.ok(stutters(Array(40).fill(80)))
+  assert.ok(!stutters(Array(100).fill(20)))
+  assert.ok(stutters(Array(40).fill(37)))
+  // LibreWolf's clock only knows whole 16.7 ms.
+  assert.ok(!stutters(Array.from({ length: 90 }, (_, i) => (i % 12 ? 16.7 : 33.4))))
   // One hiccup, or a window that wasn't drawn meanwhile.
   assert.ok(!stutters([...Array(100).fill(17), 400]))
   assert.ok(!stutters([...Array(40).fill(80), 5000]))

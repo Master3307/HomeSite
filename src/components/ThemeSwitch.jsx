@@ -73,7 +73,7 @@ export default function ThemeSwitch() {
 
     const startedAt = performance.now()
     // Shorter for small distances (a drag released near the end), never sluggish; quick with fewer animations.
-    const duration = (200 + 140 * distance) * (fewer ? 0.5 : 1)
+    const duration = (110 + 90 * distance) * (fewer ? 0.5 : 1)
 
     function frame(now) {
       const elapsed = clamp((now - startedAt) / duration)

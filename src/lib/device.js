@@ -2,7 +2,7 @@
  * How much this device can take (Settings → Look → Animations & performance).
  * Kept in this browser only, never synced: a phone and a desktop differ.
  *
- *   homesite:device  { motion: auto | full | light | reduce | none, level: full | light, at, slow }
+ *   homesite:device  { motion: auto | full | light | reduce | none, level: full | light, at }
  *
  * `motion` is what was chosen; with "auto" `level` counts, measured by itself:
  * a short sum and the graphics card when a browser is new (or after a month),
@@ -18,7 +18,7 @@ const SLOW_SUM_MS = 28
 /** What's stored, made whole. `old`: the setting from when it was synced ("full" was the default, so nobody chose it). */
 export function cleanDevice(raw, old) {
   const value = raw && typeof raw === 'object' ? raw : { motion: ['light', 'reduce', 'none'].includes(old) ? old : 'auto' }
-  return { motion: MOTIONS.includes(value.motion) ? value.motion : 'auto', level: value.level === 'light' ? 'light' : 'full', at: Number(value.at) || 0, slow: Number(value.slow) || 0 }
+  return { motion: MOTIONS.includes(value.motion) ? value.motion : 'auto', level: value.level === 'light' ? 'light' : 'full', at: Number(value.at) || 0 }
 }
 
 /** What to do about it: the choice, or what was measured. */
@@ -27,8 +27,8 @@ export const levelOf = ({ motion, level }) => (motion === 'auto' ? level : motio
 /** Whether a device should take it easy: `sum` = ms the test took, `software` = no graphics card draws the page. */
 export const isWeak = ({ sum, software, memory = 8, cores = 8 }) => software || sum > SLOW_SUM_MS || memory <= 2 || cores <= 2
 
-/** Pictures (gaps between them in ms) that stutter: one in five came more than two late. A window in the background isn't drawn at all and says nothing. */
-export const stutters = (gaps) => gaps.length >= 30 && gaps.every((gap) => gap < 1000) && gaps.filter((gap) => gap > 50).length > gaps.length / 5
+/** Pictures (gaps between them in ms) that stutter: one in eight came late (at 60 a second every 17 ms; clocks can be coarse). A window in the background isn't drawn at all and says nothing. */
+export const stutters = (gaps) => gaps.length >= 30 && gaps.every((gap) => gap < 1000) && gaps.filter((gap) => gap > 28).length > gaps.length / 8
 
 export function readDevice() {
   try {
@@ -91,21 +91,18 @@ const watch = (time) =>
 
 const resting = () => new Promise((done) => (window.requestIdleCallback ?? ((run) => setTimeout(run, 1000)))(done, { timeout: 5000 }))
 
-/** Measures this device, once the page has settled. Stutters on two visits in a row also make it take it easy. */
+/** Measures this device, once the page has settled. Stuttering twice in a row also makes it take it easy, until it's measured anew. */
 export async function checkDevice() {
   await new Promise((done) => setTimeout(done, 4000))
   await resting()
-  let device = readDevice()
+  const device = readDevice()
   if (device.motion !== 'auto' || document.visibilityState !== 'visible') return
   if (Date.now() - device.at > MONTH) {
     const weak = isWeak({ sum: sumTime(), software: drawsInSoftware(), memory: navigator.deviceMemory, cores: navigator.hardwareConcurrency })
-    writeDevice({ level: weak ? 'light' : 'full', at: Date.now(), slow: 0 })
-    device = readDevice()
+    writeDevice({ level: weak ? 'light' : 'full', at: Date.now() })
   }
-  if (device.level === 'light') return
-  const slow = stutters(await watch(3000)) ? device.slow + 1 : 0
-  if (document.visibilityState !== 'visible' || readDevice().motion !== 'auto' || slow === device.slow) return
-  writeDevice(slow >= 2 ? { level: 'light', slow: 0 } : { slow })
+  if (readDevice().level === 'light' || !stutters(await watch(1500)) || !stutters(await watch(1500))) return
+  if (document.visibilityState === 'visible' && readDevice().motion === 'auto') writeDevice({ level: 'light' })
 }
 
 /** Little or expensive data: only what's asked for is loaded. */
