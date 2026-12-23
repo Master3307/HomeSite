@@ -20,22 +20,8 @@
  * rows[0] is the most exact answer.
  */
 
-import { analyzeColor } from './dashColor.js'
+import { analyzeColor, namedColor } from './dashColor.js'
 import { analyzeTime } from './dashTime.js'
-
-/* CSS colour names (red, rebeccapurple), resolved by the browser. */
-let colorCanvas = null
-export function namedColor(name) {
-  if (typeof document === 'undefined' || !globalThis.CSS?.supports?.('color', name)) return null
-  colorCanvas ??= document.createElement('canvas').getContext('2d')
-  colorCanvas.fillStyle = '#000'
-  colorCanvas.fillStyle = name
-  const value = colorCanvas.fillStyle
-  const hex = /^#([0-9a-f]{6})$/i.exec(value)
-  if (hex) return { r: parseInt(hex[1].slice(0, 2), 16), g: parseInt(hex[1].slice(2, 4), 16), b: parseInt(hex[1].slice(4, 6), 16), a: 1 }
-  const rgba = /rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)/.exec(value)
-  return rgba ? { r: Number(rgba[1]), g: Number(rgba[2]), b: Number(rgba[3]), a: rgba[4] === undefined ? 1 : Number(rgba[4]) } : null
-}
 
 /* ---------- numbers ---------- */
 

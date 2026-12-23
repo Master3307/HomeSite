@@ -19,10 +19,11 @@ import DashIntro, { openLogin } from '../components/dash/DashIntro.jsx'
 import { loadWallpapers, randomBackground } from '../lib/dashBackgrounds.js'
 import { useCustomFont } from '../components/dash/useCustomFont.js'
 import { catNotice } from '../lib/lobbyCat.js'
-import { siteConfig } from '../lib/siteConfig.js'
+import { isOwner, siteConfig } from '../lib/siteConfig.js'
 import * as music from '../lib/music.js'
 import { useTimerWatch } from '../lib/timerAlarm.js'
 import { Cover } from '../components/dash/music/parts.jsx'
+import { formatLocal } from '../lib/fdcTime.js'
 import '../styles/dash.css'
 import '../styles/nunito.css'
 import '../styles/nerd-font.css'
@@ -426,8 +427,8 @@ function useTabTitle(top, { page, weather, timerLeft }) {
   const values = {
     time: now.toLocaleTimeString(i18n.language, { hour: options.hour, minute: '2-digit', ...(options.hour12 ? { hour12: true } : {}), ...(options.hourCycle ? { hourCycle: options.hourCycle } : {}), ...(options.timeZone ? { timeZone: options.timeZone } : {}) }),
     seconds: now.toLocaleTimeString(i18n.language, { hour: options.hour, minute: '2-digit', second: '2-digit', ...(options.hour12 ? { hour12: true } : {}), ...(options.hourCycle ? { hourCycle: options.hourCycle } : {}), ...(options.timeZone ? { timeZone: options.timeZone } : {}) }),
-    date: now.toLocaleDateString(i18n.language, { day: 'numeric', month: 'short' }),
-    weekday: now.toLocaleDateString(i18n.language, { weekday: 'long' }),
+    date: formatLocal(now, i18n.language, { day: 'numeric', month: 'short' }),
+    weekday: formatLocal(now, i18n.language, { weekday: 'long' }),
     page: page ?? '',
     music: track ? `${track.title}${track.artist ? ` – ${track.artist}` : ''}` : '',
     weather: current ? `${Math.round(current.temperature_2m)}°` : '',
@@ -483,7 +484,7 @@ function DashSyncState() {
         <p>{t(`sync.why.${why}.text`, { size: Math.ceil(status.size / 1000) })}</p>
         <p>{t(state === 'tooBig' || state === 'loggedOut' ? 'sync.keptHere' : 'sync.kept')}</p>
         <small>
-          {saved > 0 && t('sync.last', { time: new Date(saved).toLocaleString(i18n.language, { dateStyle: 'medium', timeStyle: 'short' }) })}
+          {saved > 0 && t('sync.last', { time: formatLocal(saved, i18n.language) })}
           {status.message && <span>{t('sync.message', { message: code ? `${status.message} (${code})` : status.message })}</span>}
         </small>
         <button type="button" className="dash-button dash-button--small" onClick={state === 'loggedOut' ? openLogin : retryDashSync}>
@@ -533,7 +534,7 @@ export default function Dash({ preview = false }) {
   const loggedIn = Boolean(account && !account.local && !account.isAdminSession)
   // Known to be logged out: the plain default dash (search and its tools), the intro instead of a board.
   const guest = !isAccountLoading && !loggedIn
-  const owner = loggedIn && Boolean(siteConfig.ownerDiscordId && account.discordUserId === siteConfig.ownerDiscordId)
+  const owner = isOwner(account)
   const activePage = pages.some((page) => page.id === settings.activePage) ? settings.activePage : pages[0].id
   useTabIcon(preview ? '' : top.tabIcon)
   const topWeather = useTopWeather(top)

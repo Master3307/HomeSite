@@ -7,6 +7,7 @@ import DashWidgetEditor from './DashWidgetEditor.jsx'
 import { Glyph, Loading, RefreshContext, RollingContext, WidgetSetupContext, isMaterialIcon, useFitScroll, useSeen, useWidth } from './kit.jsx'
 import { DashMenu, mergeHandlers, useMenuTrigger } from './menus.jsx'
 import { place } from '../../lib/dashGrid.js'
+import { useAccountSettings } from '../../lib/accountSettings.jsx'
 
 // Room a drag or resize may use below the lowest widget (the next drag gets more), and the board's limit.
 const DRAG_ROOM = 6
@@ -173,7 +174,7 @@ function WidgetDetail({ widget, onClose, onEdit }) {
   const Detail = spec.Detail
   const setUp = useMemo(() => () => onEdit(widget.id), [onEdit, widget.id])
   return (
-    <dialog ref={ref} className={`dash-dialog dash-detail dash-detail--${widget.type}${TALL.has(widget.type) ? ' dash-detail--tall' : ''}`} onClose={onClose} aria-labelledby={`dash-detail-${widget.id}`} onClick={(event) => event.target === ref.current && ref.current.close()}>
+    <dialog ref={ref} className={`dash-dialog dash-detail dash-detail--${widget.type}${TALL.has(widget.type) ? ' dash-detail--tall' : ''}`} onClose={(event) => event.target === ref.current && onClose()} aria-labelledby={`dash-detail-${widget.id}`} onClick={(event) => event.target === ref.current && ref.current.close()}>
       <header className="dash-dialog__head">
         <Glyph icon={widget.look?.icon} fallback={spec.icon} />
         <h2 id={`dash-detail-${widget.id}`}>{title}</h2>
@@ -287,6 +288,7 @@ const NEEDS_SETUP = new Set(['rows', 'url', 'integration', 'place', 'datetime', 
 /* `browse`: only a look at what there is (the dash's intro for guests): nothing can be picked. */
 export function AddWidget({ onPick, onClose, browse = false }) {
   const { t } = useTranslation('dash')
+  const { account } = useAccountSettings()
   const ref = useRef(null)
   const [category, setCategory] = useState('all')
   const [query, setQuery] = useState('')
@@ -294,7 +296,7 @@ export function AddWidget({ onPick, onClose, browse = false }) {
     ref.current?.showModal()
   }, [])
   const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean)
-  const types = availableTypes().filter((type) => (category === 'all' || WIDGETS[type].category === category) && words.every((word) => `${type} ${t(`widgets.${type}.name`)} ${t(`widgets.${type}.text`)}`.toLowerCase().includes(word)))
+  const types = availableTypes(account).filter((type) => (category === 'all' || WIDGETS[type].category === category) && words.every((word) => `${type} ${t(`widgets.${type}.name`)} ${t(`widgets.${type}.text`)}`.toLowerCase().includes(word)))
   return (
     <dialog ref={ref} className="dash-dialog dash-dialog--picker" onClose={onClose} aria-labelledby="dash-add-title" onClick={(event) => event.target === ref.current && ref.current.close()}>
       <header className="dash-dialog__head">

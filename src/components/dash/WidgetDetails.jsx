@@ -1,5 +1,6 @@
 import { lazy, useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 
 import { useAccountSettings } from '../../lib/accountSettings.jsx'
 import { birthdayLabel, daysUntil, loadBirthdays } from '../../lib/birthdays.js'
@@ -9,13 +10,14 @@ import { buildSearchUrl, isHttpUrl, updateWidgetOptions, useDashSettings, visibl
 import { hubGet } from '../../lib/hub.js'
 import { keyPath } from '../../lib/members.js'
 import { readWhen } from '../../lib/quick/dates.js'
-import { siteConfig } from '../../lib/siteConfig.js'
+import { isOwner, siteConfig } from '../../lib/siteConfig.js'
 import { AllState, Bar, CopyButton, Facts, Filter, Hero, History, Icon, OpenLink, Rows, SafeHtml, Section, Split, Tabs, matches, useAll } from './detailParts.jsx'
 import { Empty, Favicon, LinkIcon, LoadError, Loading, Num, Sparkline, clockOptions, compactNumber, fetchJson, hostOf, isTimeZone, loadFeed, timeAgo, useNow, useRemote, weekNumber } from './kit.jsx'
 import { AnalogClock, BASIC_VIEWS as B, Time, nextYearly, offsetHours, zoneName } from './widgetsBasic.jsx'
 import { share, spans } from './widgetsExtra.jsx'
 import { HN_LISTS, ReleaseContent, RepoIcon, SoftImage, giteaHost, iconsFor, loggedInOf, releaseKey, useRepo, validRow } from './widgetsFeeds.jsx'
 import { INTEGRATION_VIEWS as I, bytesPerSecond, duration } from './widgetsIntegrations.jsx'
+import { AboutChips } from '../cult/AboutMe.jsx'
 import TasksDetail from './TasksDetail.jsx'
 import { TimerView } from './widgetsTimer.jsx'
 import { CatDetail } from './widgetsCat.jsx'
@@ -26,6 +28,7 @@ import { stateOf, usePings, useSiteLinks } from './widgetsLinks.jsx'
 import { SERVICE_VIEWS as V, bytes } from './widgetsServices.jsx'
 import { SITE_VIEWS as S } from './widgetsSite.jsx'
 import { useSlides } from './widgetsSlideshow.jsx'
+import { formatLocal, readable } from '../../lib/fdcTime.js'
 
 /*
  * What a widget shows when it's opened (DashBoard.jsx WidgetDetail): a
@@ -471,7 +474,7 @@ function FeedDetail({ widget }) {
                 <Favicon url={current.link || current.feed} size={16} /> {[current.source, current.author].filter(Boolean).join(' · ')}
               </p>
               <h3>{current.title || t('widgets.feed.untitled')}</h3>
-              {when(current) && <time dateTime={new Date(current.date).toISOString()}>{new Date(current.date).toLocaleString(i18n.language, { dateStyle: 'long', timeStyle: 'short' })}</time>}
+              {when(current) && <time dateTime={new Date(current.date).toISOString()}>{formatLocal(current.date, i18n.language, { dateStyle: 'long', timeStyle: 'short' })}</time>}
               <div className="dash-row">
                 <OpenLink href={current.link}>{t('detail.feed.open')}</OpenLink>
                 {current.link && <CopyButton text={current.link}>{t('detail.copyLink')}</CopyButton>}
@@ -959,7 +962,7 @@ function Gallery({ items, onMore = null }) {
         )}
       </div>
       <footer className="dash-dt__foot">
-        <span>{[current.caption, current.date && new Date(current.date).toLocaleDateString(i18n.language, { dateStyle: 'long' }), items.length > 1 && `${Math.min(index, items.length - 1) + 1} / ${items.length}`].filter(Boolean).join(' · ')}</span>
+        <span>{[current.caption, current.date && formatLocal(current.date, i18n.language, { dateStyle: 'long' }), items.length > 1 && `${Math.min(index, items.length - 1) + 1} / ${items.length}`].filter(Boolean).join(' · ')}</span>
         {onMore}
         <OpenLink href={current.link ?? current.src} quiet>
           {t('detail.open')}
@@ -1243,7 +1246,7 @@ function SyncDetail({ widget }) {
 function ServerDetail({ widget }) {
   const { t, i18n } = useTranslation('dash')
   const { account } = useAccountSettings()
-  const owner = loggedInOf(account) && siteConfig.ownerDiscordId && account.discordUserId === siteConfig.ownerDiscordId
+  const owner = isOwner(account)
   const { data, reload } = useRemote(owner ? 'site:health' : null, () => hubGet('/hub/health'), { refresh: 60, enabled: Boolean(owner), private: true })
   if (!data) return <S.ServerView widget={widget} />
   const services = ['accounts', 'bot', 'profile', 'site'].filter((key) => data[key])
@@ -1276,9 +1279,151 @@ function ServerDetail({ widget }) {
   )
 }
 
+/* Your own card with everything on it, and what the server and the site know about you. */
+function DiscordDetail({ widget }) {
+  const { t, i18n } = useTranslation('dash')
+  const { account } = useAccountSettings()
+  const { data: me, error, reload } = S.useMyProfile(account)
+  const card = <S.DiscordView widget={over(widget, { backdrop: widget.options.backdrop === 'nameplate' ? 'nameplate' : 'banner', username: true, tag: true, serverIcons: true, badges: true, statusLine: true, devices: true, activities: 'all', progress: true })} detail />
+  if (!loggedInOf(account)) return card
+  const { member, stats } = me?.discord ?? {}
+  const text = (key) => t(`detail.discord.${key}`)
+  return (
+    <div className="dash-dt">
+      {card}
+      {!me && (error ? <LoadError error={error} onRetry={reload} /> : <Loading lines={5} />)}
+      {me && (
+        <>
+          <div className="dash-row">
+            <Link className="dash-button dash-button--small" to={keyPath(me.key)}>
+              <Icon name="person" />
+              {text('profile')}
+            </Link>
+            <Link className="dash-button dash-button--quiet dash-button--small" to={`${keyPath(me.key)}?edit=profile`}>
+              <Icon name="edit" />
+              {text('edit')}
+            </Link>
+            <OpenLink href={`https://discord.com/users/${me.discordId}`} quiet>
+              {text('open')}
+            </OpenLink>
+            <CopyButton text={me.discordId}>{text('copyId')}</CopyButton>
+          </div>
+          <Section title={text('activity')}>
+            <S.LevelBar level={stats?.level} />
+            <S.MyFacts me={me} dates={false} />
+          </Section>
+          {(me.about?.hobbies?.length > 0 || (me.about?.gender && me.about.gender !== 'unsaid')) && (
+            <Section title={text('about')}>
+              <AboutChips about={me.about} />
+            </Section>
+          )}
+          <Section title={text('server')}>
+            <S.MyFacts
+              me={me}
+              numbers={false}
+              more={[
+                ['cake', text('birthday'), me.birthday && birthdayLabel(me.birthday, i18n.language)],
+                ['visibility', text('visibility'), text(`visible_${me.visibility}`)],
+              ]}
+            />
+          </Section>
+          {member?.roles?.length > 0 && (
+            <Section title={text('roles')}>
+              <S.RoleChips roles={member.roles} />
+            </Section>
+          )}
+        </>
+      )}
+    </div>
+  )
+}
+
+/* The hub's overview (HubDiscordView, HubSiteView), all of it. */
+function HubDiscordDetail({ widget }) {
+  const { t, i18n } = useTranslation('dash')
+  const { data } = S.useHubOverview()
+  const stats = data?.discord?.stats
+  if (!stats) return <S.HubDiscordView widget={widget} />
+  const number = (value) => value.toLocaleString(i18n.language)
+  const ranking = (items) => {
+    const most = Math.max(...items.map((item) => item.total))
+    return (
+      <div className="dash-dt-progress">
+        {items.map((item) => (
+          <Bar key={item.name} label={item.name} value={(item.total / most) * 100} end={number(item.total)} />
+        ))}
+      </div>
+    )
+  }
+  const guilds = data.discord.guilds ?? []
+  return (
+    <div className="dash-dt">
+      <Hero icon="groups" value={number(stats.status.online + stats.status.idle + stats.status.dnd)} text={t('widgets.hubdiscord.online')} title={number(stats.users)} side={t('widgets.hubdiscord.people')} />
+      <Facts
+        items={[
+          ['schedule', t('widgets.hubdiscord.idle'), number(stats.status.idle)],
+          ['block', t('widgets.hubdiscord.dnd'), number(stats.status.dnd)],
+          ['volume_up', t('widgets.hubdiscord.voice'), number(stats.inVoice)],
+          ['smart_toy', t('widgets.hubdiscord.bots'), number(stats.bots)],
+        ]}
+      />
+      {stats.playing.length > 0 && <Section title={t('widgets.hubdiscord.playing')}>{ranking(stats.playing)}</Section>}
+      {stats.listening.length > 0 && <Section title={t('widgets.hubdiscord.listening')}>{ranking(stats.listening)}</Section>}
+      {stats.voice.length > 0 && (
+        <Section title={t('widgets.hubdiscord.voice')}>
+          <Rows items={stats.voice.map((channel) => ({ key: channel.id, lead: <Icon name="volume_up" />, title: channel.name, text: channel.members.map((member) => member.displayName).join(', '), end: channel.members.length }))} />
+        </Section>
+      )}
+      {guilds.length > 0 && (
+        <Section title={t('widgets.hubdiscord.servers')}>
+          <Rows items={guilds.map((guild) => ({ key: guild.id, lead: guild.icon ? <img className="dash-dt__face" src={guild.icon} width={36} height={36} alt="" /> : <Icon name="groups" />, title: guild.name, text: t('widgets.hubdiscord.of', { online: number(guild.online), total: number(guild.memberCount) }) }))} />
+        </Section>
+      )}
+      <OpenHub />
+    </div>
+  )
+}
+
+function HubSiteDetail({ widget }) {
+  const { t, i18n } = useTranslation('dash')
+  const { data } = S.useHubOverview()
+  if (!data?.accounts) return <S.HubSiteView widget={widget} />
+  const { users, newThisWeek, activeThisWeek, activeSessions } = data.accounts
+  const number = (value) => value.toLocaleString(i18n.language)
+  return (
+    <div className="dash-dt">
+      <Hero icon="group" value={number(users)} text={t('widgets.hubsite.accounts')} title={`+${number(newThisWeek)}`} side={t('widgets.hubsite.new')} />
+      <Facts
+        items={[
+          ['monitoring', t('widgets.hubsite.active'), number(activeThisWeek)],
+          ['devices', t('widgets.hubsite.sessions'), number(activeSessions)],
+        ]}
+      />
+      {data.recentActivity?.length > 0 && (
+        <Section title={t('widgets.hubsite.recent')}>
+          <Rows items={data.recentActivity.map((entry) => ({ key: entry.seq, lead: <Icon name={entry.level === 'risky' ? 'warning' : 'history'} />, title: entry.actor?.name ?? t('widgets.hubsite.someone'), text: readable(entry.summary), end: timeAgo(entry.at, i18n.language) }))} />
+        </Section>
+      )}
+      <OpenHub />
+    </div>
+  )
+}
+
+function OpenHub() {
+  const { t } = useTranslation('dash')
+  return (
+    <div className="dash-row">
+      <Link className="dash-button dash-button--quiet dash-button--small" to="/hub">
+        <Icon name="hub" />
+        {t('widgets.server.unlock')}
+      </Link>
+    </div>
+  )
+}
+
 /* ---------- people ---------- */
 
-function BirthdaysDetail({ widget }) {
+function BirthdaysDetail() {
   const { t, i18n } = useTranslation('dash')
   const { account } = useAccountSettings()
   const [words, setWords] = useState('')
@@ -1433,6 +1578,9 @@ const DETAILS = {
   stats: StatsDetail,
   sync: SyncDetail,
   server: ServerDetail,
+  discord: DiscordDetail,
+  hubdiscord: HubDiscordDetail,
+  hubsite: HubSiteDetail,
   birthdays: BirthdaysDetail,
   lobbycode: LobbyCode,
   notifications: NotificationsDetail,

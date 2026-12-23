@@ -5,7 +5,7 @@ import { Link } from 'react-router'
 import { useAccountSettings } from '../../lib/accountSettings.jsx'
 import { isHttpUrl, useDashSettings } from '../../lib/dashSettings.js'
 import { profilePath } from '../../lib/members.js'
-import { siteConfig } from '../../lib/siteConfig.js'
+import { isOwner } from '../../lib/siteConfig.js'
 import { Empty, LinkIcon, hostOf } from './kit.jsx'
 
 /*
@@ -160,7 +160,6 @@ export function useSiteLinks() {
   const { t } = useTranslation('dash')
   const { account } = useAccountSettings()
   const loggedIn = account && !account.local
-  const owner = loggedIn && siteConfig.ownerDiscordId && account.discordUserId === siteConfig.ownerDiscordId
   return [
     ['/', 'home', t('quick.home')],
     ['/card', 'id_card', t('quick.card')],
@@ -175,7 +174,7 @@ export function useSiteLinks() {
         ]
       : [['/about', 'info', t('quick.about')]]),
     ['/maps', 'map', t('quick.maps')],
-    ...(owner || account?.isAdminSession ? [['/hub', 'hub', t('quick.hub')]] : []),
+    ...(isOwner(account) ? [['/hub', 'hub', t('quick.hub')]] : []),
   ]
 }
 

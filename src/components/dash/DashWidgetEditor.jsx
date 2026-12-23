@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import TimeZonePicker from '../TimeZonePicker.jsx'
@@ -750,8 +750,11 @@ export default function DashWidgetEditor({ widget, onClose, general = false, onS
               <span className="dash-field__label">{t(spec.nickname ? `widgets.${widget.type}.nickname` : 'fields.title')}</span>
               <input id="dash-widget-title" value={title} maxLength={60} onChange={(event) => setTitle(event.target.value)} placeholder={spec.nickname ? t(`widgets.${widget.type}.nicknamePlaceholder`) : spec.titled ? t(`widgets.${widget.type}.name`) : t('fields.titlePlaceholder')} />
             </label>
-            {fields.map((field) => (
-              <Field key={field.key} field={field} options={options} setOption={setOption} setOptions={setOptions} />
+            {fields.map((field, index) => (
+              <Fragment key={field.key}>
+                {field.group && field.group !== fields[index - 1]?.group && <h3 className="dash-editor__group">{t(`fields.groups.${field.group}`)}</h3>}
+                <Field field={field} options={options} setOption={setOption} setOptions={setOptions} />
+              </Fragment>
             ))}
 
             {!general && <details className="dash-editor__look">

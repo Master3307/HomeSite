@@ -206,6 +206,8 @@ export const WIDGET_SIZES = Object.freeze({
   lobbycode: { w: 3, h: 2, minW: 2, minH: 1 },
   notifications: { w: 4, h: 4, minW: 3, minH: 2 },
   server: { w: 4, h: 4, minW: 3, minH: 2 },
+  hubdiscord: { w: 4, h: 5, minW: 3, minH: 2 },
+  hubsite: { w: 4, h: 5, minW: 3, minH: 2 },
   media: { w: 4, h: 3, minW: 3, minH: 2 },
   library: { w: 6, h: 4, minW: 3, minH: 2 },
   dns: { w: 4, h: 3, minW: 3, minH: 2 },

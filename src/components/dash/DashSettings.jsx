@@ -469,7 +469,7 @@ function TopSettings() {
           </>
         )}
         <p className="dash-hint">
-          {t('settings.top.zoneHint')} <Link to="/settings">{t('settings.top.zoneLink')}</Link>
+          {t('settings.top.zoneHint')} <Link to="/settings/general">{t('settings.top.zoneLink')}</Link>
         </p>
       </Section>
       <Section title={t('settings.top.weather')}>

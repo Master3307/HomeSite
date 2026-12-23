@@ -3,6 +3,7 @@ import { convertUnit, unitTable } from './dashMath.js'
 import { readMoment } from './quick/dates.js'
 import { fromRoman, mixed, readFraction, readInteger, toFraction, toRoman, writeInteger } from './quick/numbers.js'
 import { decodePlusCode, encodePlusCode, parseLatLon, toDdm, toDms } from './quick/shapes.js'
+import { clockOf, formatLocal } from './fdcTime.js'
 
 /*
  * What the converter widget can do besides the calculator's units. These stay
@@ -112,8 +113,8 @@ function readMomentRows(text, options) {
   if (!date) return []
   const seconds = Math.floor(date.getTime() / 1000)
   return [
-    row('local', date.toLocaleString(options.locale, { dateStyle: 'full', timeStyle: 'medium' })),
-    row('utc', date.toLocaleString(options.locale, { dateStyle: 'medium', timeStyle: 'medium', timeZone: 'UTC' })),
+    row('local', formatLocal(date, options.locale, { dateStyle: 'full', timeStyle: 'medium' })),
+    row('utc', date.toLocaleString(options.locale, { dateStyle: 'medium', timeStyle: 'medium', timeZone: 'UTC', ...clockOf({ timeStyle: 'medium' }) })),
     row('iso', date.toISOString()),
     row('unix', seconds),
     row('unixMs', date.getTime()),

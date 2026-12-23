@@ -44,6 +44,17 @@ function toHsv(r, g, b) {
   if (d) h = max === R ? ((G - B) / d) % 6 : max === G ? (B - R) / d + 2 : (R - G) / d + 4
   return [((h * 60) + 360) % 360, max ? d / max : 0, max]
 }
+/* The same for pickers: { r, g, b } (0–255) ↔ { h, s, v } (0–360, 0–1). */
+export const rgbToHsv = ({ r, g, b }) => {
+  const [h, s, v] = toHsv(r, g, b)
+  return { h, s, v }
+}
+export const hsvToRgb = ({ h, s, v }) => {
+  const [r, g, b] = fromHsv(h, s, v).map(Math.round)
+  return { r, g, b }
+}
+export const rgbToHex = ({ r, g, b }) => `#${hex2(r)}${hex2(g)}${hex2(b)}`
+
 const linear = (c) => {
   const v = c / 255
   return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
@@ -83,6 +94,20 @@ const number = (text, scale = 1) => {
   return Number(value)
 }
 const args = (inner) => inner.replace(/\//g, ' / ').split(/[\s,]+/).filter(Boolean)
+
+/* CSS colour names (red, rebeccapurple), resolved by the browser. */
+let colorCanvas = null
+export function namedColor(name) {
+  if (typeof document === 'undefined' || !globalThis.CSS?.supports?.('color', name)) return null
+  colorCanvas ??= document.createElement('canvas').getContext('2d')
+  colorCanvas.fillStyle = '#000'
+  colorCanvas.fillStyle = name
+  const value = colorCanvas.fillStyle
+  const hex = /^#([0-9a-f]{6})$/i.exec(value)
+  if (hex) return { r: parseInt(hex[1].slice(0, 2), 16), g: parseInt(hex[1].slice(2, 4), 16), b: parseInt(hex[1].slice(4, 6), 16), a: 1 }
+  const rgba = /rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)/.exec(value)
+  return rgba ? { r: Number(rgba[1]), g: Number(rgba[2]), b: Number(rgba[3]), a: rgba[4] === undefined ? 1 : Number(rgba[4]) } : null
+}
 
 /** A colour as written, { r, g, b, a } (0–255, alpha 0–1), or null. `named(name)` resolves CSS names (the browser does it). */
 export function parseColor(text, named = null) {

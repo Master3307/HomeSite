@@ -5,7 +5,14 @@
         "unavailable": "Discord profile unavailable:",
         "playing": "Playing a Game",
         "streak": "Streak",
-        "listening": "Listening to Music"
+        "listening": "Listening to Music",
+        "on": {
+            "desktop": "Online on the computer",
+            "mobile": "Online on the phone",
+            "web": "Online in the browser"
+        },
+        "owner": "Server owner",
+        "boosting": "Boosting since {{date}}"
     },
     "widget": {
         "label": "Discord server",

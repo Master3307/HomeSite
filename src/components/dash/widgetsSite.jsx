@@ -4,22 +4,24 @@ import { Link } from 'react-router'
 
 import { useAccountSettings } from '../../lib/accountSettings.jsx'
 import { birthdayLabel, daysUntil, loadBirthdays } from '../../lib/birthdays.js'
+import { formatLocal, readable } from '../../lib/fdcTime.js'
 import { hubGet } from '../../lib/hub.js'
 import { fetchLobby, getUpdatedDate } from '../../lib/lobby.js'
 import { catNotice } from '../../lib/lobbyCat.js'
-import { keyPath, loadProfile as loadMemberProfile } from '../../lib/members.js'
+import { apiUrl, keyPath, loadProfile as loadMemberProfile } from '../../lib/members.js'
 import { NOTIFICATIONS_EVENT, loadNotifications, markRead, removeNotifications } from '../../lib/moderation.js'
-import { discordInviteUrl, siteConfig } from '../../lib/siteConfig.js'
-import { Empty, LoadError, Loading, timeAgo, useRemote } from './kit.jsx'
+import { discordInviteUrl, isOwner, siteConfig } from '../../lib/siteConfig.js'
+import { Empty, LoadError, Loading, Num, timeAgo, useRemote } from './kit.jsx'
 import CatHome, { CatHomeFrame } from '../cult/CatHome.jsx'
 import { LobbyCatStill } from '../cult/LobbyCat.jsx'
+import { AboutChips } from '../cult/AboutMe.jsx'
+import { Bar, Facts } from './detailParts.jsx'
 import { SoftImage } from './widgetsFeeds.jsx'
 import { CAT_WIDTH, catOptionsOf } from '../../lib/catPlace.js'
 import { isColor } from '../../lib/dashSettings.js'
 
 /*
- * This site on the board: the owner's live Discord card (as on the home
- * page), upcoming birthdays and the lobby code of the cult, your notifications, and (the owner,
+ * This site on the board: your own live Discord card, upcoming birthdays and the lobby code of the cult, your notifications, and (the owner,
  * with the hub unlocked) the health of the site's services.
  */
 
@@ -115,20 +117,92 @@ function LobbyCatWidgetView({ widget, editing, preview }) {
 
 const loggedInOf = (account) => Boolean(account && !account.local && !account.isAdminSession)
 
+/** Your own member profile (level, roles, hobbies, dates), next to the live card. */
+function useMyProfile(account, enabled = true) {
+  const id = loggedInOf(account) ? account.discordUserId : null
+  return useRemote(`site:me:${id}`, () => loadMemberProfile(id), { refresh: 60, enabled: Boolean(id) && enabled, private: true })
+}
+
+/** Points on the way to the next level, as a bar. */
+function LevelBar({ level }) {
+  const { t, i18n } = useTranslation('dash')
+  if (!level) return null
+  const { isMaxLevel, pointsIntoLevel = 0, pointsNeeded = 1 } = level.progress ?? {}
+  const number = (value) => value.toLocaleString(i18n.language)
+  return (
+    <Bar
+      label={`${t('widgets.discord.level', { level: level.level })} · ${level.rank}`}
+      value={isMaxLevel ? 100 : (100 * pointsIntoLevel) / Math.max(1, pointsNeeded)}
+      end={isMaxLevel ? number(level.points) : `${number(pointsIntoLevel)} / ${number(pointsNeeded)}`}
+    />
+  )
+}
+
+/** What the server and the site count about you, and since when you're there. */
+function MyFacts({ me, numbers = true, dates = true, more = [] }) {
+  const { t, i18n } = useTranslation('dash')
+  const { member, user, stats } = me.discord ?? {}
+  const text = (key) => t(`detail.discord.${key}`)
+  const number = (value) => Number(value ?? 0).toLocaleString(i18n.language)
+  const date = (iso) => iso && formatLocal(iso, i18n.language, { day: 'numeric', month: 'long', year: 'numeric' })
+  return (
+    <Facts
+      items={[
+        ...(numbers
+          ? [
+              ['star', text('points'), stats?.level && number(stats.level.points)],
+              ['volunteer_activism', text('petsGiven'), stats?.pets && number(stats.pets.given)],
+              ['favorite', text('petsReceived'), stats?.pets && number(stats.pets.received)],
+              ['bolt', text('bestCombo'), stats?.pets && number(stats.pets.bestCombo)],
+              ['touch_app', text('taps'), number(me.site.taps)],
+              ['pets', text('lobbyPets'), number(me.site.lobbyPets)],
+            ]
+          : []),
+        ...(dates
+          ? [
+              ['group', text('joined'), date(member?.joined_at)],
+              ['diamond', text('boosting'), date(member?.premium_since)],
+              ['event', text('discordSince'), date(user?.created_at)],
+              ['home', text('siteSince'), date(me.site.memberSince)],
+            ]
+          : []),
+        ...more,
+      ]}
+    />
+  )
+}
+
+const RoleChips = ({ roles }) =>
+  roles?.length > 0 && (
+    <ul className="dash-w-discord__chips">
+      {roles.map((role) => (
+        <li key={role.id} style={role.color ? { '--role': role.color } : undefined}>
+          <i aria-hidden="true" />
+          {role.name}
+        </li>
+      ))}
+    </ul>
+  )
+
 /*
- * Discord status: the site owner's card, or your own ("me", logged in). Your
- * own status comes from the bot, which only sees people on the server: not
- * joined, the card shows your name and picture and asks you to join.
+ * Your own Discord card, what's on it is up to the widget. The site owner's
+ * comes from the profile API (as on the home page); everyone else's status
+ * comes from the bot, which only sees people on the server: not joined, the
+ * card shows the name and picture and asks to join. `detail`: opened big
+ * (DiscordDetail in WidgetDetails.jsx), which has the rest below it.
  */
-function DiscordView({ widget }) {
+function DiscordView({ widget, detail = false }) {
   const { t } = useTranslation('dash')
-  const { account } = useAccountSettings()
-  const me = widget.options.who === 'mine'
+  const { account, isAccountLoading } = useAccountSettings()
+  // The defaults are the widget's fields (widgets.jsx).
+  const options = { picture: 'discordpic', decoration: true, pictureSound: true, nameFrom: 'servername', nameColor: 'role', username: true, tag: true, serverIcons: true, badges: true, backdrop: 'off', statusLine: true, devices: true, activities: 'one', prefer: 'music', progress: true, ...widget.options }
+  const { picture, backdrop, level, numbers, memberSince, hobbies, roles } = options
   const discordId = loggedInOf(account) ? account.discordUserId : null
   const [joined, setJoined] = useState(true)
+  const { data: me } = useMyProfile(account, picture === 'bongoavatar' || backdrop === 'banner' || level || numbers || memberSince || hobbies || roles)
   const load = useMemo(
     () =>
-      me && discordId
+      discordId && discordId !== siteConfig.ownerDiscordId
         ? async () => {
             const profile = await loadMemberProfile(discordId)
             setJoined(Boolean(profile?.discord?.member))
@@ -136,18 +210,31 @@ function DiscordView({ widget }) {
             return profile.discord
           }
         : null,
-    [me, discordId, t],
+    [discordId, t],
   )
-  if (me && !discordId) return <Empty icon="login">{t('widgets.discord.login')}</Empty>
-  if (!me && !siteConfig.ownerDiscordId) return <Empty icon="person_off">{t('widgets.discord.off')}</Empty>
+  if (isAccountLoading) return <Loading lines={3} />
+  if (!discordId) return <Empty icon="login">{t('widgets.discord.login')}</Empty>
+  const bannerUrl = backdrop === 'banner' && me ? ((me.banner && apiUrl(me.banner.url)) ?? me.discord?.user?.banner) : null
+  const own = !detail && me
   return (
-    <div className="dash-w-discord">
+    <div className={`dash-w-discord${detail ? ' dash-w-discord--open' : ''}${bannerUrl || level || numbers || memberSince || hobbies || roles || options.activities === 'all' ? ' dash-w-discord--more' : ''}`}>
       <div className="dash-w-discord__card">
+        {bannerUrl && <img className="dash-w-discord__banner" src={bannerUrl} alt="" style={me.banner ? { objectPosition: `50% ${me.banner.y}%` } : undefined} />}
         <Suspense fallback={<Loading lines={3} />}>
-          <DiscordCard load={load} interval={me ? 20_000 : undefined} />
+          <DiscordCard
+            load={load}
+            interval={load ? 20_000 : undefined}
+            show={{ ...options, plate: backdrop === 'nameplate' }}
+            picture={picture === 'bongoavatar' && me?.bongo?.imageUrl ? apiUrl(me.bongo.imageUrl) : ''}
+          >
+            {own && level && <LevelBar level={me.discord?.stats?.level} />}
+            {own && (numbers || memberSince) && <MyFacts me={me} numbers={numbers} dates={memberSince} />}
+            {own && hobbies && <AboutChips about={me.about} />}
+            {own && roles && <RoleChips roles={me.discord?.member?.roles} />}
+          </DiscordCard>
         </Suspense>
       </div>
-      {me && !joined && (
+      {!joined && (
         <p className="dash-w-discord__join">
           <span className="material-symbols-outlined" aria-hidden="true">
             info
@@ -303,30 +390,129 @@ function NotificationsView({ widget, max = 0 }) {
 
 const SERVICE_ICON = { accounts: 'account_circle', bot: 'smart_toy', profile: 'id_card', site: 'language' }
 
+/* Not the owner, the hub locked, or still loading. */
+function HubState({ icon, owner, error, reload }) {
+  const { t } = useTranslation('dash')
+  if (!owner) return <Empty icon={icon}>{t('widgets.server.owner')}</Empty>
+  if (!error) return <Loading lines={4} />
+  return (
+    <Empty
+      icon="lock"
+      action={
+        <Link className="dash-button dash-button--quiet dash-button--small" to="/hub">
+          {t('widgets.server.unlock')}
+        </Link>
+      }
+    >
+      {t('widgets.server.locked')}
+      <button type="button" className="dash-link-button" onClick={reload}>
+        {t('widgets.retry')}
+      </button>
+    </Empty>
+  )
+}
+
+/* The hub's overview: one request for every widget made from it. */
+function useHubOverview() {
+  const { account } = useAccountSettings()
+  const owner = isOwner(account)
+  return { owner, ...useRemote(owner ? 'site:hub' : null, () => hubGet('/hub/overview'), { refresh: 120, enabled: owner, private: true }) }
+}
+
+const Cells = ({ items }) => {
+  const { i18n } = useTranslation('dash')
+  return (
+    <ul className="dash-w-dns__cells">
+      {items.map(([label, value]) => (
+        <li key={label}>
+          <strong>
+            <Num>{(value ?? 0).toLocaleString(i18n.language)}</Num>
+          </strong>
+          <small>{label}</small>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function HubDiscordView({ widget }) {
+  const { t, i18n } = useTranslation('dash')
+  const { owner, data, error, reload } = useHubOverview()
+  if (!data) return <HubState icon="groups" owner={owner} error={error} reload={reload} />
+  const stats = data.discord?.stats
+  if (!stats) return <LoadError error={data.discord?.error} onRetry={reload} />
+  const show = widget.options.show ?? 'playing'
+  const items =
+    show === 'voice'
+      ? stats.voice.map((channel) => ({ name: channel.name, total: channel.members.length }))
+      : show === 'servers'
+        ? (data.discord.guilds ?? []).map((guild) => ({ name: guild.name, total: guild.online }))
+        : (stats[show] ?? [])
+  const most = Math.max(1, ...items.map((item) => item.total))
+  return (
+    <div className="dash-w-hub">
+      <Cells
+        items={[
+          [t('widgets.hubdiscord.online'), stats.status.online + stats.status.idle + stats.status.dnd],
+          [t('widgets.hubdiscord.voice'), stats.inVoice],
+          [t('widgets.hubdiscord.playing'), stats.playingTotal],
+          [t('widgets.hubdiscord.listening'), stats.listeningTotal],
+        ]}
+      />
+      {items.length > 0 && (
+        <ul className="dash-meters">
+          {items.slice(0, 8).map((item) => (
+            <li key={item.name} className="dash-meter">
+              <span className="dash-meter__label" title={item.name}>
+                {item.name}
+              </span>
+              <span className="dash-meter__bar" aria-hidden="true">
+                <span style={{ width: `${(item.total / most) * 100}%` }} />
+              </span>
+              <strong>{item.total.toLocaleString(i18n.language)}</strong>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
+function HubSiteView({ widget }) {
+  const { t, i18n } = useTranslation('dash')
+  const { owner, data, error, reload } = useHubOverview()
+  if (!data?.accounts) return <HubState icon="monitoring" owner={owner} error={error} reload={reload} />
+  return (
+    <div className="dash-w-hub">
+      <Cells
+        items={[
+          [t('widgets.hubsite.accounts'), data.accounts.users],
+          [t('widgets.hubsite.new'), data.accounts.newThisWeek],
+          [t('widgets.hubsite.active'), data.accounts.activeThisWeek],
+        ]}
+      />
+      {widget.options.activity !== false && data.recentActivity?.length > 0 && (
+        <ul className="dash-w-hub__recent">
+          {data.recentActivity.map((entry) => (
+            <li key={entry.seq}>
+              <p>
+                <strong>{entry.actor?.name ?? t('widgets.hubsite.someone')}</strong> {readable(entry.summary)}
+              </p>
+              <time dateTime={entry.at}>{timeAgo(entry.at, i18n.language)}</time>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
 function ServerView() {
   const { t } = useTranslation('dash')
   const { account } = useAccountSettings()
-  const owner = loggedInOf(account) && siteConfig.ownerDiscordId && account.discordUserId === siteConfig.ownerDiscordId
+  const owner = isOwner(account)
   const { data, error, reload } = useRemote(owner ? 'site:health' : null, () => hubGet('/hub/health'), { refresh: 60, enabled: Boolean(owner), private: true })
-  if (!owner) return <Empty icon="dns">{t('widgets.server.owner')}</Empty>
-  if (!data)
-    return error ? (
-      <Empty
-        icon="lock"
-        action={
-          <Link className="dash-button dash-button--quiet dash-button--small" to="/hub">
-            {t('widgets.server.unlock')}
-          </Link>
-        }
-      >
-        {t('widgets.server.locked')}
-        <button type="button" className="dash-link-button" onClick={reload}>
-          {t('widgets.retry')}
-        </button>
-      </Empty>
-    ) : (
-      <Loading lines={4} />
-    )
+  if (!data) return <HubState icon="dns" owner={owner} error={error} reload={reload} />
   const services = ['accounts', 'bot', 'profile', 'site'].filter((key) => data[key])
   const uptime = (ms) => {
     if (!Number.isFinite(ms)) return ''
@@ -358,4 +544,4 @@ function ServerView() {
   )
 }
 
-export const SITE_VIEWS = { DiscordView, BirthdaysView, LobbyCodeView, NotificationsView, ServerView, LobbyCatWidgetView }
+export const SITE_VIEWS = { DiscordView, useMyProfile, LevelBar, MyFacts, RoleChips, BirthdaysView, LobbyCodeView, NotificationsView, ServerView, HubDiscordView, HubSiteView, useHubOverview, LobbyCatWidgetView }

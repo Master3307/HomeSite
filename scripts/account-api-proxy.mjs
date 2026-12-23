@@ -1,4 +1,5 @@
-import { request } from "node:http";
+import { request as httpRequest } from "node:http";
+import { request as httpsRequest } from "node:https";
 /*
  * Same-origin proxy for the account API in `vite dev` and `vite preview`.
  *
@@ -208,11 +209,15 @@ export function accountApiProxy({ targets, frontendOrigin }) {
   function upgrade(req, socket, head) {
     const url = req.url ?? "";
     if (!url.startsWith(`${ACCOUNT_API_PROXY_PREFIX}/hub/terminal/ws`)) return;
+    // A socket that breaks before the API answered must not take the dev server down.
+    socket.on("error", () => socket.destroy());
     pickTarget().then((target) => {
       if (!target) return socket.destroy();
-      const headers = { ...req.headers, origin: frontendOrigin };
+      const address = new URL(`${target}${url.slice(ACCOUNT_API_PROXY_PREFIX.length)}`);
+      const headers = { ...req.headers, host: address.host, origin: frontendOrigin };
       if (headers.cookie) headers.cookie = restoreCookieHeader(headers.cookie);
-      const upstream = request(`${target}${url.slice(ACCOUNT_API_PROXY_PREFIX.length)}`, { method: "GET", headers });
+      const request = address.protocol === "https:" ? httpsRequest : httpRequest;
+      const upstream = request(address, { method: "GET", headers });
       upstream.on("upgrade", (response, upstreamSocket, upstreamHead) => {
         socket.write(
           `HTTP/1.1 101 Switching Protocols\r\n${Object.entries(response.headers)

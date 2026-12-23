@@ -3,11 +3,13 @@ import { useTranslation } from 'react-i18next'
 
 import { useAccountSettings } from '../../lib/accountSettings.jsx'
 import { convertKind, CONVERTER_GROUPS, CONVERTER_KINDS, INGREDIENTS, READ_KINDS, readKind, startOf, unitsOf } from '../../lib/converters.js'
-import { formatNumber, namedColor } from '../../lib/dashMath.js'
+import { namedColor } from '../../lib/dashColor.js'
+import { formatNumber } from '../../lib/dashMath.js'
 import { updateWidgetOptions } from '../../lib/dashSettings.js'
 import { currencyName, fetchRates, localCurrency, money } from '../../lib/quick/currency.js'
 import { CopyButton, Filter, matches } from './detailParts.jsx'
 import { LoadError, Loading, Num, useRemote } from './kit.jsx'
+import { formatLocal } from '../../lib/fdcTime.js'
 
 /*
  * The converter: units, currencies (lib/quick/currency.js, as in the search
@@ -129,7 +131,7 @@ function Currency({ options, save, ...rest }) {
   return (
     <>
       <Pair {...rest} entries={entries} from={from} to={to} pick={(next) => save({ from, to, ...next })} result={(value, id) => value * (id === from ? 1 : data.rates[id])} format={(value, id) => money(value, id, i18n.language)} copyOf={(value) => formatNumber(value, { plain: true })} />
-      {rest.detail && <p className="dash-dt__source">{t('widgets.converter.source', { source: data.source, date: new Date(data.at).toLocaleString(i18n.language, { dateStyle: 'medium', timeStyle: 'short' }) })}</p>}
+      {rest.detail && <p className="dash-dt__source">{t('widgets.converter.source', { source: data.source, date: formatLocal(data.at, i18n.language) })}</p>}
     </>
   )
 }

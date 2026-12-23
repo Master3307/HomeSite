@@ -1076,7 +1076,7 @@
 /* ---------- the lobby cat (an overlay: on a widget's edge, a search box or the main search bar) ---------- */
 .dash-board__lobbycat {
   position: absolute;
-  z-index: 6;
+  z-index: 7; /* above the snow on the card it stands on */
   display: flex;
   height: 0;
   padding-inline: 18px;
@@ -5273,6 +5273,120 @@
 .dash-w-discord .discord-card__username a {
   color: inherit;
 }
+.dash-w-discord .discord-card__username {
+  display: flex;
+  align-items: center;
+  gap: 4px 10px;
+  min-width: 0;
+}
+.dash-w-discord .discord-card__username:empty {
+  display: none;
+}
+.dash-w-discord .discord-card__username i {
+  flex: none;
+}
+.dash-w-discord .discord-card__custom {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  color: var(--text-primary);
+}
+.dash-w-discord .discord-card__custom span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dash-w-discord .discord-card__icon {
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+}
+.dash-w-discord .discord-card__badges {
+  display: inline-flex;
+  flex: none;
+  gap: 4px;
+}
+.dash-w-discord .discord-card__badges img {
+  width: 18px;
+  height: 18px;
+}
+.dash-w-discord .discord-card__name[style] {
+  color: var(--role);
+}
+/* As on Discord: from the right, fading towards the name. */
+.dash-w-discord .discord-card--plate {
+  position: relative;
+  isolation: isolate;
+}
+.dash-w-discord .discord-card__plate {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: -1;
+  width: min(100%, 420px);
+  height: calc(var(--head) - 10px);
+  border-radius: 12px;
+  object-fit: cover;
+  object-position: right;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 55%);
+  mask-image: linear-gradient(to right, transparent, #000 55%);
+  pointer-events: none;
+}
+/* Without a picture the name starts at the edge. */
+.dash-w-discord .discord-card--faceless {
+  --head: 58px;
+  grid-template-columns: 0 minmax(0, 1fr);
+  column-gap: 0;
+}
+.dash-w-discord :is(.dash-w-discord__chips, .member-about) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.dash-dt :is(.dash-w-discord__chips, .member-about) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+:is(.dash-w-discord, .dash-dt) :is(.dash-w-discord__chips, .member-about) li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--dash-well);
+  font-size: 0.8rem;
+}
+.dash-w-discord__chips i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--role, var(--dash-muted));
+}
+.dash-w-discord :is(.dash-dt__bar, .dash-dt__facts) {
+  margin-top: 12px;
+}
+.dash-w-discord .dash-dt__facts {
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+}
+.dash-w-discord .dash-dt__facts > div {
+  padding: 8px 10px;
+}
+.dash-w-discord__banner {
+  display: block;
+  width: 100%;
+  height: 84px;
+  margin-bottom: -34px;
+  border-radius: 14px;
+  object-fit: cover;
+}
 .dash-w-discord .discord-card__body > :not(.discord-card__topline, .discord-card__username) {
   grid-column: 1 / -1;
   min-width: 0;
@@ -5290,10 +5404,19 @@
 .dash-w-discord .discord-card {
   --head: 98px;
 }
-.dash-w-discord .discord-presence-card--music {
+/* A game's picture fills its side like a song's cover, so the two line up. */
+.dash-w-discord .discord-presence-card {
   --cover: clamp(3.2rem, 100cqh - var(--head), 8rem);
 }
-.dash-w-discord .discord-presence-card--music .discord-presence__content {
+.dash-w-discord .discord-presence__image {
+  width: var(--cover);
+  height: var(--cover);
+  margin: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.dash-w-discord .discord-presence__content {
+  padding-inline: 16px;
   padding-block: clamp(3px, (var(--cover) - 96px) / 2, 12px);
 }
 @container profile (max-width: 340px) {
@@ -5305,9 +5428,6 @@
   }
 }
 @container profile (max-height: 230px) {
-  .dash-w-discord .discord-presence-card:not(.discord-presence-card--music) {
-    --cover: clamp(3.2rem, 100cqh - var(--head), 6.2rem);
-  }
   .dash-w-discord .discord-presence-card:not(.discord-presence-card--music) .discord-presence__content {
     padding-block: 4px;
   }
@@ -5372,12 +5492,39 @@
     display: none;
   }
 }
+/* More on it than the person and one activity: as tall as it gets, and it scrolls when the widget is smaller. */
+.dash-w-discord--more .dash-w-discord__card {
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.dash-w-discord--more .discord-presence-card {
+  --cover: 7.5rem;
+}
+.dash-w-discord__banner + .discord-card {
+  position: relative;
+}
+.dash-w-discord__banner + .discord-card .discord-card__media {
+  padding-left: 8px;
+}
+.dash-w-discord__banner + .discord-card .discord-card__topline {
+  padding-top: 34px;
+}
+.dash-w-discord--open {
+  overflow: visible;
+}
+.dash-w-discord--open .dash-w-discord__card {
+  container-type: inline-size;
+  overflow: visible;
+}
+.dash-w-discord--open .dash-w-discord__banner {
+  height: clamp(96px, 16vw, 150px);
+}
 /*
  * The card fits its widget; nothing in it scrolls (long titles pan, OverflowPan).
  * `clip`, not `hidden`: that can still be moved by a focused link, a middle click or a selection.
  */
-.dash .dash-widget--discord,
-.dash .dash-widget--discord :is(.dash-widget__body, .dash-w-discord, .discord-card__name, .discord-presence-card, .overflow-pan) {
+.dash .dash-widget--discord:not(.dash-detail__body),
+.dash .dash-widget--discord:not(.dash-detail__body) :is(.dash-widget__body, .dash-w-discord, .discord-card__name, .discord-presence-card, .overflow-pan) {
   overflow: clip;
 }
 .dash-w-bday {
@@ -5534,6 +5681,37 @@
   font-size: 0.74em;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* The hub's numbers (owner only). */
+.dash-w-hub {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+.dash-w-hub__recent {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  font-size: 0.84em;
+  list-style: none;
+}
+.dash-w-hub__recent li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.dash-w-hub__recent p {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.dash-w-hub__recent time {
+  flex: none;
+  color: var(--dash-muted);
+  font-size: 0.88em;
 }
 
 /* ---------- dialogs (settings sheet, picker, editor) ---------- */
@@ -10597,4 +10775,10 @@ button.dash-dt__row {
   overflow: auto;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
+}
+.dash-editor__group {
+  margin: 10px 0 0;
+  color: var(--dash-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
 }

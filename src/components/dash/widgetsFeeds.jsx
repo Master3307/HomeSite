@@ -7,6 +7,7 @@ import { siteConfig } from '../../lib/siteConfig.js'
 import { updateWidgetOptions } from '../../lib/dashSettings.js'
 import MarkdownLite from './MarkdownLite.jsx'
 import { Empty, Favicon, LoadError, Loading, Num, Sparkline, compactNumber, corsJson, dashboardIconPng, dashboardIconUrl, fetchJson, hostOf, loadFeed, proxyJson, timeAgo, useRemote } from './kit.jsx'
+import { formatLocal } from '../../lib/fdcTime.js'
 
 /*
  * Things from elsewhere: releases (GitHub, GitLab, Gitea / Forgejo /
@@ -165,7 +166,7 @@ function ReleaseRow({ row, widget, loggedIn, onData, onOpen, seen, onFirstSeen }
   if (unreadOnly && data && !unread) return null
   const label = row.label || name
   const fresh = (date) => date && Date.now() - new Date(date).getTime() < Math.max(1, Number(newDays) || 7) * 86_400_000
-  const when = (date) => (dates === 'date' ? new Date(date).toLocaleDateString(i18n.language, { day: 'numeric', month: 'short', year: 'numeric' }) : timeAgo(date, i18n.language))
+  const when = (date) => (dates === 'date' ? formatLocal(date, i18n.language, { day: 'numeric', month: 'short', year: 'numeric' }) : timeAgo(date, i18n.language))
   return (
     <li className={`dash-w-rel__repo dash-w-rel__repo--${display}${unread ? ' is-unread' : ''}`}>
       <button type="button" className="dash-w-rel__open" onClick={() => onOpen(row)} aria-label={`${label}${unread ? `, ${t('widgets.releases.new')}` : ''}`}>
@@ -188,7 +189,7 @@ function ReleaseRow({ row, widget, loggedIn, onData, onOpen, seen, onFirstSeen }
               {index === 0 && !unread && fresh(release.date) && <small className="dash-chip">{t('widgets.releases.recent')}</small>}
               {release.prerelease && <small className="dash-chip dash-chip--warn">{t('widgets.releases.pre')}</small>}
               {release.date && (
-                <time dateTime={release.date} title={new Date(release.date).toLocaleString(i18n.language)}>
+                <time dateTime={release.date} title={formatLocal(release.date, i18n.language)}>
                   {when(release.date)}
                 </time>
               )}
@@ -250,7 +251,7 @@ export function ReleaseContent({ row, widget, loggedIn, seen, onSeen }) {
                 <h3>{release.name && release.name !== release.version ? release.name : release.version}</h3>
                 <p className="dash-muted">
                   {release.version}
-                  {release.date && ` · ${new Date(release.date).toLocaleString(i18n.language, { dateStyle: 'long', timeStyle: 'short' })}`}
+                  {release.date && ` · ${formatLocal(release.date, i18n.language, { dateStyle: 'long', timeStyle: 'short' })}`}
                 </p>
               </header>
               {release.notes ? <MarkdownLite text={release.notes} max={160} /> : <p className="dash-muted">{t('widgets.releases.noNotes')}</p>}

@@ -12,6 +12,9 @@
  * from the language pack (calc.json: zones, labels).
  */
 
+import { clockOf } from './fdcTime.js'
+import { timeOptions } from './prefs.js'
+
 const pad = (value) => String(value).padStart(2, '0')
 
 /* ---------- reading times ---------- */
@@ -130,7 +133,7 @@ export function resolveZone(text, countries = {}) {
   const raw = String(text ?? '').trim().replace(/[?.!]+$/, '')
   const clean = raw.toLowerCase().replace(/^the\s+/, '')
   if (!clean || clean.length > 40) return null
-  if (['local', 'here', 'my time', 'local time'].includes(clean)) return { zone: Intl.DateTimeFormat().resolvedOptions().timeZone, label: raw }
+  if (['local', 'here', 'my time', 'local time'].includes(clean)) return { ...localZone(), label: raw }
   const offset = /^(?:utc|gmt)\s*([+-−])\s*(\d{1,2})(?::?(\d{2}))?$/.exec(clean)
   if (offset) {
     const minutes = (Number(offset[2]) * 60 + Number(offset[3] ?? 0)) * (offset[1] === '+' ? 1 : -1)
@@ -167,7 +170,9 @@ function instantAt(target, { y, mo, d, h, m, s }) {
   at = guess - offsetOf(target, new Date(at)) * 60000
   return new Date(at)
 }
-const localZone = () => ({ zone: Intl.DateTimeFormat().resolvedOptions().timeZone })
+const deviceZone = () => ({ zone: Intl.DateTimeFormat().resolvedOptions().timeZone })
+/* The one chosen in Settings, else the device's. */
+const localZone = () => (timeOptions().timeZone ? { zone: timeOptions().timeZone } : deviceZone())
 
 /* ---------- dates ---------- */
 
@@ -214,7 +219,7 @@ export function analyzeTime(raw, { fmt, plain, locale, label, countries = {}, no
   const twelve = (clock) => `${((clock.h + 11) % 12) + 1}:${pad(clock.m)}${clock.s ? `:${pad(clock.s)}` : ''} ${clock.h < 12 ? 'AM' : 'PM'}`
   const dateText = (date, target = localZone(), withTime = true) => {
     try {
-      return new Intl.DateTimeFormat(locale, { timeZone: target.zone ?? 'UTC', weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', ...(withTime ? { hour: '2-digit', minute: '2-digit', second: '2-digit' } : {}) }).format(target.offset !== undefined ? new Date(date.getTime() + target.offset * 60000) : date)
+      return new Intl.DateTimeFormat(locale, { timeZone: target.zone ?? 'UTC', weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', ...(withTime ? { hour: '2-digit', minute: '2-digit', second: '2-digit', ...clockOf({ hour: true }) } : {}) }).format(target.offset !== undefined ? new Date(date.getTime() + target.offset * 60000) : date)
     } catch {
       return date.toISOString()
     }
@@ -302,7 +307,7 @@ export function analyzeTime(raw, { fmt, plain, locale, label, countries = {}, no
     const target = right !== undefined ? resolveZone(right, countries) : null
     const days = Math.round((Date.UTC(date.date.getFullYear(), date.date.getMonth(), date.date.getDate()) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000)
     return result([
-      { text: dateText(date.date, target ?? localZone(), date.hasTime || Boolean(target)), copy: date.date.toISOString(), hint: target ? target.label : label('date') },
+      { text: dateText(date.date, target ?? deviceZone(), date.hasTime || Boolean(target)), copy: date.date.toISOString(), hint: target ? target.label : label('date') },
       { text: days === 0 ? label('today') : days > 0 ? label('inDays', { n: days }) : label('daysAgo', { n: -days }), copy: String(days), hint: label('fromToday') },
       { text: String(Math.floor(date.date.getTime() / 1000)), copy: String(Math.floor(date.date.getTime() / 1000)), hint: label('unixSeconds') },
     ])

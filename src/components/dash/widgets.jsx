@@ -13,7 +13,7 @@ import { SITE_VIEWS as S, catHomeOf } from './widgetsSite.jsx'
 import { SERVICE_VIEWS as V } from './widgetsServices.jsx'
 import { TodoView } from './widgetsTasks.jsx'
 import { MUSIC_VIEWS as MU } from './widgetsMusic.jsx'
-import { siteConfig } from '../../lib/siteConfig.js'
+import { isOwner, siteConfig } from '../../lib/siteConfig.js'
 
 /* Several integrations: each on its own, or together as one list (widgetsIntegrations.jsx useCollected). */
 const COMBINE = { key: 'combine', type: 'select', choices: ['separate', 'together'], default: 'separate', when: (options) => Array.isArray(options.integrations) && options.integrations.length > 1 }
@@ -554,7 +554,34 @@ export const WIDGETS = {
   },
 
   /* ---------- this site ---------- */
-  discord: { icon: 'id_card', category: 'site', View: S.DiscordView, fields: [{ key: 'who', type: 'choice', choices: ['siteOwner', 'mine'], default: 'siteOwner' }] },
+  discord: {
+    icon: 'id_card',
+    category: 'site',
+    needs: 'login',
+    View: S.DiscordView,
+    fields: [
+      { key: 'picture', group: 'person', type: 'select', choices: ['discordpic', 'bongoavatar', 'none'], default: 'discordpic' },
+      { key: 'decoration', group: 'person', type: 'toggle', default: true, when: (options) => options.picture !== 'none' },
+      { key: 'pictureSound', group: 'person', type: 'toggle', default: true, when: (options) => options.picture !== 'none' },
+      { key: 'nameFrom', group: 'person', type: 'select', choices: ['servername', 'discordname'], default: 'servername' },
+      { key: 'nameColor', group: 'person', type: 'select', choices: ['role', 'plain'], default: 'role' },
+      { key: 'backdrop', group: 'person', type: 'select', choices: ['off', 'banner', 'nameplate'], default: 'off' },
+      { key: 'username', group: 'person', type: 'toggle', default: true },
+      { key: 'tag', group: 'person', type: 'toggle', default: true },
+      { key: 'serverIcons', group: 'person', type: 'toggle', default: true },
+      { key: 'badges', group: 'person', type: 'toggle', default: true },
+      { key: 'statusLine', group: 'now', type: 'toggle', default: true },
+      { key: 'devices', group: 'now', type: 'toggle', default: true },
+      { key: 'activities', group: 'now', type: 'select', choices: ['one', 'all', 'off'], default: 'one' },
+      { key: 'prefer', group: 'now', type: 'select', choices: ['music', 'games'], default: 'music', when: (options) => (options.activities ?? 'one') === 'one' },
+      { key: 'progress', group: 'now', type: 'toggle', default: true, when: (options) => options.activities !== 'off' },
+      { key: 'level', group: 'server', type: 'toggle', default: false },
+      { key: 'numbers', group: 'server', type: 'toggle', default: false },
+      { key: 'memberSince', group: 'server', type: 'toggle', default: false },
+      { key: 'hobbies', group: 'server', type: 'toggle', default: false },
+      { key: 'roles', group: 'server', type: 'toggle', default: false },
+    ],
+  },
   birthdays: { icon: 'cake', category: 'site', titled: true, needs: 'login', View: S.BirthdaysView, fields: [{ key: 'count', type: 'number', min: 1, max: 20, default: 5 }] },
   lobbycode: { icon: 'key', category: 'site', titled: true, View: S.LobbyCodeView, fields: [] },
   notifications: {
@@ -569,6 +596,8 @@ export const WIDGETS = {
     ],
   },
   server: { icon: 'dns', category: 'site', titled: true, needs: 'owner', View: S.ServerView, fields: [] },
+  hubdiscord: { icon: 'groups', category: 'site', titled: true, needs: 'owner', View: S.HubDiscordView, fields: [{ key: 'show', type: 'select', choices: ['playing', 'listening', 'voice', 'servers'], default: 'playing' }] },
+  hubsite: { icon: 'monitoring', category: 'site', titled: true, needs: 'owner', View: S.HubSiteView, fields: [{ key: 'activity', type: 'toggle', default: true }] },
   lobbycat: {
     icon: 'pets',
     category: 'site',
@@ -677,8 +706,8 @@ export const WIDGETS = {
   html: { icon: 'code', category: 'advanced', View: B.HtmlView, fields: [{ key: 'code', type: 'code' }] },
 }
 
-/** Types the picker offers on this site (feeds only when DASH_FEEDS is on). */
-export const availableTypes = () => Object.keys(WIDGETS).filter((type) => (type !== 'feed' || siteConfig.dashFeeds) && (type !== 'music' || siteConfig.dashMusic))
+/** Types the picker offers this visitor (feeds only when DASH_FEEDS is on, the hub's only to the owner). */
+export const availableTypes = (account) => Object.keys(WIDGETS).filter((type) => (WIDGETS[type].needs !== 'owner' || isOwner(account)) && (type !== 'feed' || siteConfig.dashFeeds) && (type !== 'music' || siteConfig.dashMusic))
 
 /** Default options of a type (from its fields). */
 export function defaultOptions(type) {

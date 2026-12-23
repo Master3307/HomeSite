@@ -3,14 +3,18 @@ import QRCode from 'qrcode'
 
 import { TOOL_IDS } from '../../lib/quick/toolIds.js'
 import { PASSWORD_DEFAULTS, generatePassword, randomInt, strengthOf, uuid } from '../../lib/quick/text.js'
-import { colorFormats, contrast, parseColor } from '../../lib/dashColor.js'
+import { colorFormats, contrast, hsvToRgb, namedColor, parseColor, rgbToHex, rgbToHsv } from '../../lib/dashColor.js'
+import { keepColor, recentColors } from '../../lib/recentColors.js'
 import { currencyName, fetchRates, localCurrency, money } from '../../lib/quick/currency.js'
 import { ageOf, difference, workdays } from '../../lib/quick/dates.js'
 import { PAPER, decodePlusCode, encodePlusCode } from '../../lib/quick/shapes.js'
 import { herePlace, ipInfo, isPrivateIp, precisePlace, setWantsPrecise, wantsPrecise } from '../../lib/quick/where.js'
 import { reverseGeocode, searchPlaces } from '../../lib/maps/geo.js'
 import { ACCOUNT_API_URL } from '../../lib/account.js'
+import ColorDrag from '../ColorDrag.jsx'
 import { LinkIcon } from '../dash/kit.jsx'
+import { clockOf, formatLocal, toWall, wallTime } from '../../lib/fdcTime.js'
+import { timeOptions } from '../../lib/prefs.js'
 
 /*
  * The cards of the search bar's tools (lazy: loaded with the first card).
@@ -415,14 +419,18 @@ export function AnalogClock({ date, size = 132 }) {
   )
 }
 function ClockCard({ answer, t, locale, api }) {
-  const now = useNow(1000)
-  useEffect(() => api.onEnter(answer.key, () => api.copy(new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(new Date()))), [api, answer.key, locale])
-  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone
-  const offset = -now.getTimezoneOffset()
+  const real = useNow(1000)
+  // The clock in the zone chosen in Settings, as a Date whose fields read like it.
+  const wall = toWall(real)
+  const now = wall === real ? real : new Date(wall.getTime() + real.getSeconds() * 1000)
+  useEffect(() => api.onEnter(answer.key, () => api.copy(formatLocal(Date.now(), locale, { hour: '2-digit', minute: '2-digit', second: '2-digit' }))), [api, answer.key, locale])
+  const { timeZone, ...clock } = timeOptions()
+  const zone = timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone
+  const offset = Math.round((now - real) / 60000) - real.getTimezoneOffset()
   const offsetText = `${offset >= 0 ? '+' : '−'}${String(Math.floor(Math.abs(offset) / 60)).padStart(2, '0')}:${String(Math.abs(offset) % 60).padStart(2, '0')}`
   const start = new Date(now.getFullYear(), 0, 0)
   const dayOfYear = Math.floor((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - start) / 86400000)
-  const time = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', second: '2-digit' }).formatToParts(now)
+  const time = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', second: '2-digit', ...clock }).formatToParts(now)
   return (
     <div className="quick-card quick-clock">
       <AnalogClock date={now} />
@@ -505,7 +513,7 @@ function WeatherCard({ answer, t, locale, api }) {
   const current = data.current ?? {}
   const unit = data.current_units ?? {}
   const degree = fahrenheit ? '°F' : '°C'
-  const time = (value) => new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit' }).format(new Date(value))
+  const time = (value) => wallTime(new Date(value), locale)
   const hours = (data.hourly?.time ?? []).map((value, index) => ({ time: value, temp: data.hourly.temperature_2m[index], code: data.hourly.weather_code[index], day: data.hourly.is_day[index] !== 0, rain: data.hourly.precipitation_probability?.[index] })).filter((_, index) => index % 2 === 0).slice(0, 12)
   const days = (data.daily?.time ?? []).map((value, index) => ({ date: value, max: data.daily.temperature_2m_max[index], min: data.daily.temperature_2m_min[index], code: data.daily.weather_code[index], rain: data.daily.precipitation_probability_max?.[index] }))
   const low = Math.min(...days.map((day) => day.min))
@@ -567,7 +575,7 @@ function WeatherCard({ answer, t, locale, api }) {
       <ol className="quick-weather__hours" aria-label={t('weather.hourly')}>
         {hours.map((hour) => (
           <li key={hour.time}>
-            <span>{new Intl.DateTimeFormat(locale, { hour: 'numeric' }).format(new Date(hour.time))}</span>
+            <span>{wallTime(new Date(hour.time), locale, { hour: 'numeric' })}</span>
             <Icon name={skyIcon(hour.code, hour.day)} />
             <strong>{Math.round(hour.temp)}°</strong>
             {hour.rain > 0 && <small>{hour.rain}%</small>}
@@ -783,71 +791,15 @@ function LocationCard({ t, locale, api }) {
 }
 
 /* ---------- colour picker ---------- */
-function rgbToHsv({ r, g, b }) {
-  const [rr, gg, bb] = [r / 255, g / 255, b / 255]
-  const max = Math.max(rr, gg, bb)
-  const min = Math.min(rr, gg, bb)
-  const d = max - min
-  let h = 0
-  if (d) h = max === rr ? ((gg - bb) / d) % 6 : max === gg ? (bb - rr) / d + 2 : (rr - gg) / d + 4
-  return { h: (h * 60 + 360) % 360, s: max ? d / max : 0, v: max }
-}
-function hsvToRgb({ h, s, v }) {
-  const f = (n) => {
-    const k = (n + h / 60) % 6
-    return v - v * s * Math.max(0, Math.min(k, 4 - k, 1))
-  }
-  return { r: Math.round(f(5) * 255), g: Math.round(f(3) * 255), b: Math.round(f(1) * 255) }
-}
-const RECENT_COLORS = 'homesite:quick:colors'
-const readRecent = () => {
-  try {
-    const list = JSON.parse(localStorage.getItem(RECENT_COLORS) ?? '[]')
-    return Array.isArray(list) ? list.filter((value) => /^#[0-9a-f]{6}$/i.test(value)).slice(0, 12) : []
-  } catch {
-    return []
-  }
-}
-function namedColor(text) {
-  const context = document.createElement('canvas').getContext('2d')
-  context.fillStyle = '#010203'
-  context.fillStyle = text
-  return context.fillStyle === '#010203' && !/^#010203$/i.test(text) ? null : context.fillStyle
-}
-function Drag({ className, onMove, children, label, value }) {
-  const ref = useRef(null)
-  const move = (event) => {
-    const box = ref.current.getBoundingClientRect()
-    onMove(Math.max(0, Math.min(1, (event.clientX - box.left) / box.width)), Math.max(0, Math.min(1, (event.clientY - box.top) / box.height)))
-  }
-  return (
-    <div
-      ref={ref}
-      data-drag
-      className={className}
-      role="slider"
-      tabIndex={0}
-      aria-label={label}
-      aria-valuenow={value}
-      onPointerDown={(event) => {
-        event.currentTarget.setPointerCapture(event.pointerId)
-        move(event)
-      }}
-      onPointerMove={(event) => event.buttons && move(event)}
-    >
-      {children}
-    </div>
-  )
-}
 function ColorCard({ answer, t, api }) {
   const initial = useMemo(() => {
     const typed = answer.card.color
-    const parsed = typed ? (parseColor(typed, namedColor) ?? parseColor(namedColor(typed.replace(/\b(?:colou?r)\b/gi, '').trim()) ?? '')) : null
+    const parsed = typed ? (parseColor(typed, namedColor) ?? parseColor(typed.replace(/\b(?:colou?r)\b/gi, '').trim(), namedColor)) : null
     return parsed ?? { r: 139, g: 123, b: 255, a: 1 }
   }, [answer.card.color])
   const [hsv, setHsv] = useState(() => rgbToHsv(initial))
   const [alpha, setAlpha] = useState(initial.a ?? 1)
-  const [recent, setRecent] = useState(readRecent)
+  const [recent, setRecent] = useState(recentColors)
   useEffect(() => {
     setHsv(rgbToHsv(initial))
     setAlpha(initial.a ?? 1)
@@ -858,16 +810,7 @@ function ColorCard({ answer, t, api }) {
   const hex = formats.find((format) => format.id === 'hex').text
   const onWhite = contrast([rgb.r, rgb.g, rgb.b], [255, 255, 255])
   const onBlack = contrast([rgb.r, rgb.g, rgb.b], [0, 0, 0])
-  const keep = () => {
-    const value = hex.slice(0, 7)
-    const next = [value, ...recent.filter((entry) => entry !== value)].slice(0, 12)
-    setRecent(next)
-    try {
-      localStorage.setItem(RECENT_COLORS, JSON.stringify(next))
-    } catch {
-      // this visit only
-    }
-  }
+  const keep = () => setRecent(keepColor(hex.slice(0, 7)))
   useEffect(() => api.onEnter(answer.key, () => api.copy(hex)), [api, answer.key, hex])
   const set = (value) => {
     const parsed = parseColor(value, namedColor)
@@ -878,20 +821,13 @@ function ColorCard({ answer, t, api }) {
   const harmony = [0, 30, 150, 180, 210, 330].map((turn) => hsvToRgb({ ...hsv, h: (hsv.h + turn) % 360 }))
   const shades = [0.85, 0.65, 0.45, 0.3, 0.15].map((v) => hsvToRgb({ ...hsv, v: hsv.v * v }))
   const tints = [0.15, 0.3, 0.5, 0.7, 0.9].map((s) => hsvToRgb({ ...hsv, s: hsv.s * s }))
-  const toHex = ({ r, g, b }) => `#${[r, g, b].map((value) => value.toString(16).padStart(2, '0')).join('')}`
   const EyeDropper = typeof window !== 'undefined' ? window.EyeDropper : null
   return (
     <div className="quick-card quick-color" style={{ '--picked': hex, '--hue': `hsl(${hsv.h} 100% 50%)` }}>
       <div className="quick-color__picker">
-        <Drag className="quick-color__area" label="saturation and brightness" value={`${Math.round(hsv.s * 100)} ${Math.round(hsv.v * 100)}`} onMove={(x, y) => setHsv((current) => ({ ...current, s: x, v: 1 - y }))}>
-          <span className="quick-color__thumb" style={{ left: `${hsv.s * 100}%`, top: `${(1 - hsv.v) * 100}%` }} />
-        </Drag>
-        <Drag className="quick-color__hue" label="hue" value={Math.round(hsv.h)} onMove={(x) => setHsv((current) => ({ ...current, h: x * 360 }))}>
-          <span className="quick-color__knob" style={{ left: `${(hsv.h / 360) * 100}%` }} />
-        </Drag>
-        <Drag className="quick-color__alpha" label="alpha" value={alpha} onMove={(x) => setAlpha(Math.round(x * 100) / 100)}>
-          <span className="quick-color__knob" style={{ left: `${alpha * 100}%` }} />
-        </Drag>
+        <ColorDrag className="color-area" label={t('common:color.area')} x={hsv.s} y={1 - hsv.v} onMove={(x, y) => setHsv((current) => ({ ...current, s: x, v: 1 - y }))} />
+        <ColorDrag className="color-hue" label={t('common:color.hue')} x={hsv.h / 360} onMove={(x) => setHsv((current) => ({ ...current, h: x * 360 }))} />
+        <ColorDrag className="quick-color__alpha" label={t('common:color.alpha')} x={alpha} onMove={(x) => setAlpha(Math.round(x * 100) / 100)} />
       </div>
       <div className="quick-color__side">
         <div className="quick-color__swatch">
@@ -942,7 +878,7 @@ function ColorCard({ answer, t, api }) {
         {[harmony, tints, shades].map((list, index) => (
           <div key={index} className="quick-color__strip">
             {list.map((entry, position) => (
-              <button key={position} type="button" style={{ background: toHex(entry) }} title={toHex(entry)} aria-label={toHex(entry)} onClick={() => set(toHex(entry))} />
+              <button key={position} type="button" style={{ background: rgbToHex(entry) }} title={rgbToHex(entry)} aria-label={rgbToHex(entry)} onClick={() => set(rgbToHex(entry))} />
             ))}
           </div>
         ))}
@@ -1007,7 +943,7 @@ function CurrencyCard({ answer, t, locale, api }) {
         <p className="quick-note">
           <span className={`quick-dot${state.data.live ? ' is-live' : ''}`} />
           <span>
-            {state.data.live ? t('currency.live') : t('currency.daily')} · {t('card.source', { source: state.data.source })} · {t('card.updated', { time: new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(state.data.at) })}
+            {state.data.live ? t('currency.live') : t('currency.daily')} · {t('card.source', { source: state.data.source })} · {t('card.updated', { time: formatLocal(state.data.at, locale) })}
           </span>
         </p>
       )}
@@ -1293,7 +1229,7 @@ function ElapsedCard({ answer, t, locale, api }) {
   const n = (value) => new Intl.NumberFormat(locale).format(value)
   const mainText = answer.card.clock ? `${Math.floor(Math.round(diff.ms / 60000) / 60)}:${String(Math.round(diff.ms / 60000) % 60).padStart(2, '0')}` : t('elapsed.span', { years: diff.years, months: diff.months, days: diff.days })
   useEffect(() => api.onEnter(answer.key, () => api.copy(mainText)), [api, answer.key, mainText])
-  const date = (value, precision) => new Intl.DateTimeFormat(locale, precision === 'time' ? { dateStyle: 'medium', timeStyle: 'short' } : { dateStyle: 'full' }).format(value)
+  const date = (value, precision) => new Intl.DateTimeFormat(locale, precision === 'time' ? { dateStyle: 'medium', timeStyle: 'short', ...clockOf({ timeStyle: 'short' }) } : { dateStyle: 'full' }).format(value)
   if (answer.card.clock) {
     const minutes = Math.round(diff.ms / 60000)
     return (

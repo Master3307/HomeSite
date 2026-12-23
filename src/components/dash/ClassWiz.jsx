@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { createCalculator } from '../../lib/classwiz/machine.js'
 import { HEIGHT, WIDTH } from '../../lib/classwiz/screen.js'
 import ClassWizBody, { MODELS, glassOf } from './ClassWizBody.jsx'
+import { isCalm } from '../../lib/catMoves.js'
 import '../../styles/classwiz.css'
 
 /*
@@ -75,7 +76,7 @@ function Display({ calculator, version, focused, className, style }) {
   // The cursor blinks only while the calculator is in use.
   useEffect(() => {
     setBlink(true)
-    if (!focused || matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined
+    if (!focused || isCalm()) return undefined
     const timer = setInterval(() => setBlink((on) => !on), 530)
     return () => clearInterval(timer)
   }, [focused, version])

@@ -2,7 +2,7 @@ import { useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { dayKey, eventDays, eventEnd, eventStart, useCalendarEvents } from '../../lib/dashCalendar.js'
-import { toWall, wallTime } from '../../lib/fdcTime.js'
+import { formatLocal, toWall, wallTime } from '../../lib/fdcTime.js'
 import { readWhen } from '../../lib/quick/dates.js'
 import { taskEvents } from '../../lib/tasks.js'
 import { useAccountSettings } from '../../lib/accountSettings.jsx'
@@ -387,8 +387,7 @@ function WeatherView({ widget }) {
   const now = weatherOf(current.weather_code, current.is_day !== 0)
   const degree = unit === 'f' ? '°F' : '°C'
   const windUnit = data.current_units?.wind_speed_10m ?? 'km/h'
-  const timeOpts = clockOptions(prefs, {})
-  const sun = (value) => (value ? new Date(value).toLocaleTimeString(i18n.language, { hour: timeOpts.hour, minute: '2-digit', ...(timeOpts.hour12 ? { hour12: true } : {}), ...(timeOpts.hourCycle ? { hourCycle: timeOpts.hourCycle } : {}) }) : '')
+  const sun = (value) => (value ? wallTime(new Date(value), i18n.language) : '')
   const dayCount = Math.max(0, Math.min(7, Number(days) || 0))
   return (
     <div className="dash-w-weather">
@@ -439,7 +438,7 @@ function WeatherView({ widget }) {
         <ol className="dash-w-weather__hours">
           {(data.hourly?.time ?? []).slice(0, 24).filter((_, index) => index % 2 === 0).map((time, index) => (
             <li key={time}>
-              <span>{new Date(time).toLocaleTimeString(i18n.language, { hour: 'numeric', ...(timeOpts.hour12 ? { hour12: true } : {}), ...(timeOpts.hourCycle ? { hourCycle: timeOpts.hourCycle } : {}) })}</span>
+              <span>{wallTime(new Date(time), i18n.language, { hour: 'numeric' })}</span>
               <span className="material-symbols-outlined" aria-hidden="true">
                 {weatherOf(data.hourly.weather_code?.[index * 2], data.hourly.is_day?.[index * 2] !== 0).icon}
               </span>
@@ -544,7 +543,7 @@ export function formatValue(value, format, language) {
   if (format === 'percent' && Number.isFinite(number)) return `${number.toLocaleString(language, { maximumFractionDigits: 1 })}%`
   if (format === 'date') {
     const date = new Date(typeof value === 'number' && value < 1e12 ? value * 1000 : value)
-    if (!Number.isNaN(date.getTime())) return date.toLocaleString(language)
+    if (!Number.isNaN(date.getTime())) return formatLocal(date, language, { dateStyle: 'short', timeStyle: 'medium' })
   }
   return String(value)
 }

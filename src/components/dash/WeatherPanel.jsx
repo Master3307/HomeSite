@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Empty, LoadError, Loading, fetchJson, useRemote, useWidth } from './kit.jsx'
+import { wallTime } from '/src/lib/fdcTime'
 
 /*
  * The full weather for a place (open-meteo.com, no key): now, a 48-hour
@@ -69,7 +70,7 @@ function HourCurve({ hours, locale, degree }) {
               {Math.round(hour.temp)}°
             </text>
             <text x={x(index)} y={height - 10} textAnchor="middle" className="dash-wx-curve__hour">
-              {new Intl.DateTimeFormat(locale, { hour: 'numeric' }).format(new Date(hour.time))}
+              {wallTime(new Date(hour.time), locale, { hour: 'numeric' })}
             </text>
           </g>
         ) : null,
@@ -113,7 +114,7 @@ export default function WeatherPanel({ lat, lon, place, unit = 'c', wind = 'kmh'
   const days = (data.daily?.time ?? []).map((date, index) => ({ date, max: data.daily.temperature_2m_max[index], min: data.daily.temperature_2m_min[index], code: data.daily.weather_code[index], rain: data.daily.precipitation_probability_max?.[index] ?? 0, sum: data.daily.precipitation_sum?.[index] ?? 0, sunrise: data.daily.sunrise?.[index], sunset: data.daily.sunset?.[index], uv: data.daily.uv_index_max?.[index], wind: data.daily.wind_speed_10m_max?.[index] }))
   const low = Math.min(...days.map((entry) => entry.min))
   const high = Math.max(...days.map((entry) => entry.max))
-  const time = (value) => (value ? new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit' }).format(new Date(value)) : '–')
+  const time = (value) => (value ? wallTime(new Date(value), locale) : '–')
   const today = days[0]
   const daylight = today?.sunrise && today?.sunset ? (new Date(today.sunset) - new Date(today.sunrise)) / 3_600_000 : null
   const chosen = days[day] ?? today

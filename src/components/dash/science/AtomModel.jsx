@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { sharpness } from '../../../lib/catMoves.js'
+import { isCalm, sharpness } from '../../../lib/catMoves.js'
 
 /*
  * A Bohr model of an atom in 3D: the nucleus (protons red, neutrons grey,
@@ -112,7 +112,7 @@ export default function AtomModel({ element, size = 220, interactive = false, cl
       camera.lookAt(0, 0, 0)
       atom.rotation.set(0.35, 0.4, 0)
 
-      const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+      const still = isCalm()
       let visible = true
       let frame = 0
       let last = performance.now()
