@@ -17,6 +17,8 @@ const routes = [
   { path: "/cult", priority: 0.8 },
   { path: "/cult/birthdays", priority: 0.4 },
   { path: "/privacy", priority: 0.3 },
+  { path: "/terms", priority: 0.3 },
+  { path: "/credits", priority: 0.3 },
   { path: "/search", priority: 0.5 },
 ];
 

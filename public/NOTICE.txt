@@ -11,8 +11,13 @@ README: "Based on HomeSite by MrKoby07 (https://github.com/Master3307/HomeSite)"
 Code from earlier versions was published under the MIT License; those copies
 keep that license. Third-party parts keep their own licenses:
 - Brand icons: Simple Icons (CC0 1.0), https://simpleicons.org
+- Badges and status icons on Discord cards: Discord Inc., shown from its CDN;
+  HomeSite isn't affiliated with Discord
+- Wording of the crash pages in the terminal on /card: Chromium (BSD 3-Clause),
+  Firefox (MPL 2.0); HomeSite isn't affiliated with either
 - Emoji: Twemoji (CC-BY 4.0), https://github.com/jdecked/twemoji
 - Material Symbols (Apache 2.0), Google Sans Flex (OFL 1.1), Nunito (OFL 1.1),
-  JetBrains Mono Nerd Font (OFL 1.1)
+  Oleo Script (OFL 1.1), JetBrains Mono Nerd Font (OFL 1.1)
+- The cat's purr (CC0 1.0): "Cat Purr & Meow" by Kerzoven, https://opengameart.org
 - Element data: PubChem periodic table (public domain, NIH / NCBI),
   https://pubchem.ncbi.nlm.nih.gov/periodic-table/

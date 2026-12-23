@@ -67,11 +67,7 @@ Methods of contact include:
 
 ## Credits
 
-Discord Bot Template by [NamVr](https://github.com/NamVr/) found [here](https://github.com/NamVr/DiscordBot-Template)
-
-Card Tilt effect by [Stormxxboy](https://stormxxboy.com/card/) found [here](https://stormxxboy.com/card/script.js)
-
-Brand icons from [Simple Icons](https://simpleicons.org) (CC0)
+Whose work is in this site: [CREDITS.md](./CREDITS.md), also on the site at `/credits`.
 
 ## License
 
