@@ -762,7 +762,7 @@
             "editEvent": "Change the event",
             "title": "Title",
             "allDay": "All day",
-            "starts": "Starts",
+            "starts": "Stats",
             "ends": "Ends",
             "repeat": "Repeats",
             "repeats": {
@@ -805,7 +805,7 @@
                 "week": "Week",
                 "agenda": "List"
             },
-            "more": "{{count}} more",
+            "more": "+{{count}} more",
             "repeating": "Repeats",
             "nothing": "Nothing in the next 60 days.",
             "kind": "What is it?",
@@ -917,7 +917,7 @@
                 "calendar": "Calendar",
                 "done": "Done"
             },
-            "status": "Status",
+            "status": "Stats",
             "open": "Open",
             "doing": "In progress",
             "done": "Done",
@@ -1525,7 +1525,7 @@
             "another": "Another cat",
             "alt": "A random cat",
             "unlike": "Remove from favourites",
-            "large": "Show large",
+            "large": "Show larger",
             "none": "No cats like that. Try another theme.",
             "which": "Which cats",
             "kinds": {
@@ -1610,14 +1610,14 @@
             "copied": "Copied",
             "favorite": "Favourite",
             "birthday": "Birthday",
-            "member": "On the server",
+            "member": "Join the server",
             "turns": "{{date}} · turns {{age}}",
             "noYear": "Saved without a year: {{date}}. Pick a date to replace it.",
             "nickname": "Nickname",
             "org": "Company",
             "phones": "Phone numbers",
             "emails": "Email addresses",
-            "addresses": "Addresses",
+            "addresses": "Address",
             "notes": "Notes",
             "photo": "Choose a photo",
             "removePhoto": "Remove the photo",
@@ -1638,7 +1638,7 @@
                 "work": "Work",
                 "fax": "Fax",
                 "pager": "Pager",
-                "main": "Main",
+                "main": "Mains",
                 "other": "Other"
             }
         },
@@ -1729,7 +1729,7 @@
             "modes": {
                 "write": "Write",
                 "both": "Both",
-                "read": "Read"
+                "read": "Red"
             },
             "tools": {
                 "heading": "Heading",
@@ -2220,7 +2220,7 @@
             "emulator": "Like a real calculator",
             "modern": "Simple, modern",
             "classic": "Simple, classic LCD",
-            "dark": "Dark",
+            "dark": "⚫ Tamno",
             "google": "Google",
             "iconhorse": "icon.horse",
             "uploads": "My pictures",
@@ -2368,7 +2368,7 @@
         "auto": "Go on by itself",
         "alarm": "Sound",
         "ringFor": "Rings",
-        "notify": "Notification",
+        "notify": "Notifications",
         "tabTitle": "Time left in the tab title",
         "volume": "Volume",
         "kind": "Kind",

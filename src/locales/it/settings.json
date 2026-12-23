@@ -16,13 +16,13 @@
         "notMember": "Your profile shows once you're in the Discord server; until then nobody else sees it."
     },
     "time": {
-        "zone": "Fuso orario",
-        "language": "Lingua",
+        "zone": "Time zone",
+        "language": "Language",
         "clockAuto": "Automatic",
         "title": "Language & time",
         "clock12": "12 hours",
         "clock": "Clock (now {{time}})",
-        "clock24": "24 hours"
+        "clock24": "in 24 hours"
     },
     "notify": {
         "fdcText": "When an editor answers a cat design you suggested.",
@@ -72,7 +72,7 @@
             "full": "Everything moves as intended.",
             "light": "Everything still moves, but is easier to draw: no blurred glass, fewer flying letters and less snow, simpler 3D. Good for slower devices."
         },
-        "light": "⚪ Bianco",
+        "light": "Lights",
         "defaultColour": "The site's own colour",
         "motionNone": "Nessuno",
         "title": "Aspetto",
@@ -81,9 +81,9 @@
         "text": "How the site looks for you.",
         "loudSoundsText": "Sudden loud sounds, like the explosion when you divide by zero in the dash's calculator. Off: they play silently.",
         "anyColour": "Any colour",
-        "motionAll": "Tutto",
+        "motionAll": "All",
         "theme": "Theme",
-        "dark": "⚫ Nero",
+        "dark": "Dark",
         "loudSounds": "Loud sounds",
         "motionAuto": "Automatic",
         "motionAutoFull": "Measured on this device: it can take everything. If it stutters, it switches to \"Lighter\" by itself.",
@@ -91,7 +91,7 @@
         "motionDevice": "Only for this device; not synced.",
         "motionLighter": "Lighter"
     },
-    "title": "Impostazioni",
+    "title": "Settings",
     "delete": {
         "profile": "Your profile, bongo avatar, settings and presets",
         "stats": "Your levels, points, pets, taps, birthday and other stats",
@@ -137,7 +137,7 @@
         "notificationsText": "On the site, by email, as push",
         "dash": "Dash",
         "dashText": "Your start page: look, layout, pages",
-        "search": "Cerca",
+        "search": "Search",
         "searchText": "Engines, tools, icons",
         "about": "About",
         "aboutText": "Who made this, help, legal"
@@ -201,7 +201,7 @@
         "choose": "Choose a picture …",
         "reset": "Back to the Discord picture",
         "type": "That isn't a picture this can use (PNG, JPEG, WebP, GIF, AVIF).",
-        "tooBig": "That picture is bigger than 12 MB.",
+        "tooBig": "That file is bigger than 6 MB.",
         "failed": "The avatar couldn't be saved.",
         "place": "Place your picture",
         "placeHelp": "Drag to move it, zoom with the wheel, two fingers or the slider. What's inside the circle is kept.",
@@ -209,7 +209,7 @@
         "zoom": "Zoom",
         "cancel": "Cancella",
         "save": "Use this picture",
-        "saving": "Saving …"
+        "saving": "Saving…"
     },
     "winter": {
         "title": "Winter",

@@ -28,7 +28,7 @@
         "motionAutoFull": "Measured on this device: it can take everything. If it stutters, it switches to \"Lighter\" by itself.",
         "motionAutoLight": "Measured on this device: \"Lighter\" suits it best.",
         "motionDevice": "Only for this device; not synced.",
-        "motionLighter": "Lighter"
+        "motionLighter": "Hell"
     },
     "time": {
         "title": "Sprache & Zeit",
@@ -125,7 +125,7 @@
         "deleting": "Wird gelöscht…",
         "confirm": "Alles löschen"
     },
-    "back": "Zurück",
+    "back": "Back",
     "searchPlaceholder": "Search all settings",
     "searchEmpty": "No setting matches “{{query}}”.",
     "tabs": {
@@ -137,7 +137,7 @@
         "notificationsText": "On the site, by email, as push",
         "dash": "Dash",
         "dashText": "Your start page: look, layout, pages",
-        "search": "Suche",
+        "search": "Search",
         "searchText": "Engines, tools, icons",
         "about": "About",
         "aboutText": "Who made this, help, legal"
@@ -201,7 +201,7 @@
         "choose": "Choose a picture …",
         "reset": "Back to the Discord picture",
         "type": "That isn't a picture this can use (PNG, JPEG, WebP, GIF, AVIF).",
-        "tooBig": "That picture is bigger than 12 MB.",
+        "tooBig": "That file is bigger than 6 MB.",
         "failed": "The avatar couldn't be saved.",
         "place": "Place your picture",
         "placeHelp": "Drag to move it, zoom with the wheel, two fingers or the slider. What's inside the circle is kept.",
@@ -209,10 +209,10 @@
         "zoom": "Zoom",
         "cancel": "Abbrechen",
         "save": "Use this picture",
-        "saving": "Wird gespeichert…"
+        "saving": "Saving…"
     },
     "winter": {
-        "title": "Winter",
+        "title": "Gewinner",
         "text": "Snow on every page, and Christmas in the cult.",
         "snow": "Snowfall",
         "snowAuto": "In winter",

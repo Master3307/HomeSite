@@ -1297,7 +1297,7 @@
             ],
             "options": {
                 "ears": "Behind the ears",
-                "chin": "Under the chin",
+                "chin": "Under the cat",
                 "back": "Along the back",
                 "belly": "The belly"
             },
@@ -1740,7 +1740,7 @@
         ]
     },
     "ui": {
-        "name": "Lobbykatze",
+        "name": "LobbyCat",
         "sendHome": "Send {{name}} home",
         "callHome": "Call {{name}} home",
         "visitHome": "Visit {{name}}'s home",

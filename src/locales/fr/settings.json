@@ -22,7 +22,7 @@
         "title": "Language & time",
         "clock12": "12 hours",
         "clock": "Clock (now {{time}})",
-        "clock24": "24 hours"
+        "clock24": "in 24 hours"
     },
     "notify": {
         "fdcText": "When an editor answers a cat design you suggested.",
@@ -38,7 +38,7 @@
         },
         "pushRemove": "Stop push on {{name}}",
         "pushFailed": "That didn't work ({{error}}).",
-        "title": "Notifications",
+        "title": "Notification",
         "pushLast": "last notification {{date}}",
         "moderationText": "Warnings and other decisions of the moderators.",
         "pushDenied": "Notifications are blocked for this site. Allow them in the browser's site settings, then try again.",
@@ -72,7 +72,7 @@
             "full": "Everything moves as intended.",
             "light": "Everything still moves, but is easier to draw: no blurred glass, fewer flying letters and less snow, simpler 3D. Good for slower devices."
         },
-        "light": "Light",
+        "light": "Lights",
         "defaultColour": "The site's own colour",
         "motionNone": "None",
         "title": "Look",
@@ -133,7 +133,7 @@
         "generalText": "Look, language, time, buttons, custom CSS",
         "account": "Account",
         "accountText": "Profile, login, your data",
-        "notifications": "Notifications",
+        "notifications": "Notification",
         "notificationsText": "On the site, by email, as push",
         "dash": "Dash",
         "dashText": "Your start page: look, layout, pages",
@@ -201,7 +201,7 @@
         "choose": "Choose a picture …",
         "reset": "Back to the Discord picture",
         "type": "That isn't a picture this can use (PNG, JPEG, WebP, GIF, AVIF).",
-        "tooBig": "That picture is bigger than 12 MB.",
+        "tooBig": "That file is bigger than 6 MB.",
         "failed": "The avatar couldn't be saved.",
         "place": "Place your picture",
         "placeHelp": "Drag to move it, zoom with the wheel, two fingers or the slider. What's inside the circle is kept.",
@@ -209,7 +209,7 @@
         "zoom": "Zoom",
         "cancel": "Cancel",
         "save": "Use this picture",
-        "saving": "Saving …"
+        "saving": "Saving…"
     },
     "winter": {
         "title": "Winter",
