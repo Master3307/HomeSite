@@ -307,7 +307,6 @@ function FillPicker({ value, onChange, picking, onTogglePick, t }) {
         ))}
         <label className="image-editor__swatch image-editor__swatch--custom" style={{ '--swatch': value }} title={t('fdc.editor.backgroundCustom', { defaultValue: 'Choose any colour' })}>
           <input type="color" value={value} onChange={(event) => onChange(event.target.value.toLowerCase(), 'fill')} />
-          <span className="material-symbols-outlined" aria-hidden="true">palette</span>
         </label>
       </div>
       <div className="image-editor__hexrow">

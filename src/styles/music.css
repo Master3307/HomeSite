@@ -66,43 +66,17 @@
 .music-volume input,
 .music-playback input[type='range'] {
   width: 100%;
-  height: 4px;
-  border-radius: 999px;
-  appearance: none;
-  background: linear-gradient(90deg, var(--dash-ink) var(--progress, 0%), color-mix(in srgb, var(--text-primary) 16%, transparent) var(--progress, 0%));
-  cursor: pointer;
 }
-.music-seek input:disabled {
-  cursor: default;
-  opacity: 0.5;
+/* The player's lines are slim, the thumb comes with the pointer. */
+.music-seek input,
+.music-volume input {
+  --range-track: 4px;
+  --range-thumb: 12px;
 }
-.music-seek input::-webkit-slider-thumb,
-.music-volume input::-webkit-slider-thumb,
-.music-playback input[type='range']::-webkit-slider-thumb {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  appearance: none;
-  background: var(--text-primary);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
-  opacity: 0;
-  transition: opacity 0.15s ease;
-}
-.music-seek:hover input::-webkit-slider-thumb,
-.music-seek input:focus-visible::-webkit-slider-thumb,
-.music-volume:hover input::-webkit-slider-thumb,
-.music-volume input:focus-visible::-webkit-slider-thumb,
-.music-playback input[type='range']::-webkit-slider-thumb {
-  opacity: 1;
-}
-.music-seek input::-moz-range-thumb,
-.music-volume input::-moz-range-thumb,
-.music-playback input[type='range']::-moz-range-thumb {
-  width: 12px;
-  height: 12px;
-  border: 0;
-  border-radius: 50%;
-  background: var(--text-primary);
+.music-seek:not(:hover) input:not(:focus-visible),
+.music-volume:not(:hover) input:not(:focus-visible) {
+  --range-knob: transparent;
+  --range-cover: 6px;
 }
 .music-controls {
   display: flex;
@@ -143,9 +117,6 @@
 }
 .music-play:hover:not(:disabled) {
   transform: scale(1.06);
-}
-.music-play:active:not(:disabled) {
-  transform: scale(0.96);
 }
 .music-play:disabled {
   opacity: 0.35;

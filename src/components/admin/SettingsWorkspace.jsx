@@ -90,9 +90,7 @@ function Icon({ name, className = '' }) {
 
 function Switch({ on, onClick, disabled, id }) {
   return (
-    <button type="button" role="switch" aria-checked={on} id={id} disabled={disabled} className={`sw-switch${on ? ' is-on' : ''}`} onClick={onClick}>
-      <span className="sw-switch__knob" />
-    </button>
+    <button type="button" role="switch" aria-checked={on} id={id} disabled={disabled} className={`sw-switch${on ? ' is-on' : ''}`} onClick={onClick} />
   )
 }
 

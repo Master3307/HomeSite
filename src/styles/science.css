@@ -144,7 +144,6 @@
 }
 .sci-table__temperature input {
   width: 200px;
-  accent-color: var(--dash-a, var(--accent));
 }
 .sci-table__scroll {
   overflow-x: auto;

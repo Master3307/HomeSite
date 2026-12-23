@@ -26,9 +26,9 @@
 .settings-main.settings-main--wide {
   max-width: none;
 }
-/* Opened from the dash: its accent. */
-body.settings-from-dash .settings-main {
-  --accent: var(--dash-accent, var(--accent));
+/* Opened from the dash: its accent, if it has one (OriginShell.jsx). No var(--accent) as a fallback here: a variable that names itself is empty. */
+body.settings-from-dash[style*="--dash-accent"] .settings-main {
+  --accent: var(--dash-accent);
 }
 
 .settings-page__top {
@@ -360,7 +360,6 @@ body.settings-from-dash .settings-main {
 }
 .avatar-crop__zoom input {
   flex: 1;
-  accent-color: var(--accent);
 }
 .avatar-crop__actions {
   display: flex;

@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { useLocation } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import twemoji from '@twemoji/api'
+import './styles/controls.css'
 import './styles/picker.css'
 import './styles/segments.css'
 import './styles/select.css'
@@ -16,6 +17,7 @@ import LanguageSwitch from './components/LanguageSwitch.jsx'
 import CustomCss from './components/CustomCss.jsx'
 import { SearchHighlight } from './components/Search.jsx'
 import { installBongoTap } from './lib/bongo'
+import { installPressFeel } from './lib/pressFeel'
 import { installRangeWheel } from './lib/rangeWheel'
 
 const themeSwitchHiddenPaths = [
@@ -69,6 +71,8 @@ export default function Root() {
   useEffect(() => installBongoTap(), [])
   // Scrolling over any slider moves it step by step.
   useEffect(() => installRangeWheel(), [])
+  // Every button gives way a little when pressed.
+  useEffect(() => installPressFeel(), [])
 
   // Once a page has settled: quietly fetch the code of the pages it links to (small chunks), so taps
   // on phones (no hover first) open them at once too. Not with "data saver" or on slow connections.

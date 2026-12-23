@@ -55,9 +55,6 @@ function Swatch({ color, onQuery }) {
       <div className="calc-swatch__tools">
         <label className="calc-swatch__pick" title={t('labels.pickColor')}>
           <input type="color" value={color.hex} onChange={(event) => onQuery(event.target.value)} aria-label={t('labels.pickColor')} />
-          <span className="material-symbols-outlined" aria-hidden="true">
-            palette
-          </span>
         </label>
         {canDrop && (
           <button

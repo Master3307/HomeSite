@@ -103,7 +103,7 @@ function WorldClockDetail({ widget }) {
           <strong>{shift === 0 ? t('detail.world.now') : at.toLocaleString(i18n.language, { weekday: 'long', ...clockOptions(prefs, { hourFormat }) })}</strong>
           <span>{t('detail.world.plan')}</span>
         </label>
-        <input id="dash-dt-world" className="dash-range" style={{ '--at': `${((shift + 720) / 2160) * 100}%` }} type="range" min={-720} max={1440} step={15} value={shift} onChange={(event) => setShift(Number(event.target.value))} />
+        <input id="dash-dt-world" type="range" min={-720} max={1440} step={15} value={shift} onChange={(event) => setShift(Number(event.target.value))} />
         <button type="button" className="dash-button dash-button--quiet dash-button--small" disabled={shift === 0} onClick={() => setShift(0)}>
           {t('detail.world.reset')}
         </button>

@@ -202,9 +202,6 @@
 .quick-chip:hover {
   background: var(--accent-hover, var(--search-active));
 }
-.quick-chip:active {
-  transform: scale(0.97);
-}
 .quick-chip:disabled {
   opacity: 0.5;
   cursor: default;
@@ -331,7 +328,6 @@
 }
 .quick-range input {
   width: 100%;
-  accent-color: var(--accent);
 }
 .quick-toggles {
   display: flex;

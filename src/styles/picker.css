@@ -102,10 +102,6 @@
     background-color: color-mix(in srgb, var(--bg-secondary) 65%, transparent);
   }
 
-  .picker .theme-toggle:active {
-    transform: scale(0.96);
-  }
-
   .picker .theme-toggle:focus-visible {
     outline: 2px solid var(--text-primary);
     outline-offset: 3px;
@@ -164,8 +160,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .picker .theme-toggle,
-    .picker .theme-toggle:active {
+    .picker .theme-toggle {
       transform: none;
     }
   }
@@ -237,10 +232,6 @@
   .picker .picker-trigger:hover,
   .picker .picker-dropdown[open] > .picker-trigger {
     background-color: color-mix(in srgb, var(--bg-secondary) 65%, transparent);
-  }
-
-  .picker .picker-trigger:active {
-    transform: scale(0.96);
   }
 
   .picker .picker-trigger > span:first-child {
@@ -350,10 +341,6 @@
 
   .picker .picker-option:hover {
     background-color: var(--lang-hover);
-  }
-
-  .picker .picker-option:active {
-    transform: scale(0.98);
   }
 
   .picker .picker-option[aria-pressed="true"],

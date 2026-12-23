@@ -62,9 +62,6 @@
     transform: rotate(-8deg) scale(1.04);
   }
 }
-.error-hero__face:active {
-  transform: scale(0.94);
-}
 .error-hero__face:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 6px;

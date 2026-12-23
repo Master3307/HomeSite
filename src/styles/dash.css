@@ -279,9 +279,6 @@
 .dash-button:hover:not(:disabled) {
   filter: brightness(1.12);
 }
-.dash-button:active:not(:disabled) {
-  transform: scale(0.97);
-}
 .dash-button:disabled {
   opacity: 0.45;
   cursor: default;
@@ -648,7 +645,7 @@
 .dash-editor__preview .dash-widget--style-inherit,
 .dash-editor__preview .dash-widget--style-glass {
   border-color: var(--dash-edge);
-  background: color-mix(in srgb, color-mix(in srgb, var(--bg-secondary) 22%, transparent) var(--dash-fill), transparent);
+  background: color-mix(in srgb, color-mix(in srgb, var(--bg-secondary) var(--dash-glass-share, 22%), transparent) var(--dash-fill), transparent);
   -webkit-backdrop-filter: blur(var(--dash-blur));
   backdrop-filter: blur(var(--dash-blur));
 }
@@ -3653,9 +3650,6 @@
 .dash-w-ha li > button:hover:not(:disabled) {
   background: var(--dash-hover);
 }
-.dash-w-ha li > button:active:not(:disabled) {
-  transform: scale(0.98);
-}
 .dash-w-ha li > button:disabled {
   opacity: 0.6;
   cursor: progress;
@@ -4065,10 +4059,6 @@
   gap: 10px;
   min-height: 100%;
 }
-.dash-segment--small {
-  padding: 2px;
-  border-radius: 10px;
-}
 .dash-segment--small button {
   padding: 3px 12px;
   font-size: 0.8rem;
@@ -4135,9 +4125,6 @@
 }
 .dash-timer-set__keys button:hover {
   background: var(--dash-hover);
-}
-.dash-timer-set__keys button:active {
-  transform: scale(0.94);
 }
 .dash-timer-set__keys .material-symbols-outlined {
   font-size: 1.15rem;
@@ -4655,9 +4642,6 @@
 .dash-w-calc__key:hover {
   border-color: color-mix(in srgb, var(--dash-a) 55%, transparent);
   background: var(--dash-hover);
-}
-.dash-w-calc__key:active {
-  transform: scale(0.94);
 }
 .dash-w-calc__key.is-active {
   border-color: var(--dash-a);
@@ -5741,19 +5725,9 @@
   border-color: transparent;
   background: transparent;
 }
-.dash-dialog input[type="range"],
 .dash-dialog input[type="checkbox"],
-.dash-embedded input[type="range"],
 .dash-embedded input[type="checkbox"] {
   accent-color: var(--dash-a);
-}
-:is(.dash-dialog, .dash-embedded) input[type="color"] {
-  width: 48px;
-  height: 32px;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
 }
 .dash-code {
   min-height: 220px;
@@ -5773,44 +5747,6 @@
   width: 16px;
   height: 16px;
   margin-top: 3px;
-}
-/* On / off settings are switches, like the site's (members.css .members-switch). */
-.dash-check input[role="switch"] {
-  position: relative;
-  width: 38px;
-  height: 22px;
-  margin: 0;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--text-primary) 22%, transparent);
-  appearance: none;
-  cursor: pointer;
-  transition: background-color 0.15s ease;
-}
-.dash-check input[role="switch"]::after {
-  content: "";
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
-  transition: transform 0.15s ease;
-}
-.dash-check input[role="switch"]:checked {
-  background: var(--dash-a);
-}
-.dash-check input[role="switch"]:checked::after {
-  transform: translateX(16px);
-}
-.dash-check input[role="switch"]:focus-visible {
-  outline: 2px solid var(--dash-a);
-  outline-offset: 2px;
-}
-.dash-check input[role="switch"]:disabled {
-  opacity: 0.45;
-  cursor: default;
 }
 .dash-check:has(input[role="switch"]) {
   align-items: center;
@@ -6828,13 +6764,6 @@
   color: inherit;
   cursor: pointer;
 }
-.calc-swatch__pick input {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-
 /* Search engines: sortable list and the catalog ("Add from list"). */
 .dash-list--sortable li {
   cursor: grab;
@@ -7581,7 +7510,7 @@
   filter: brightness(1.15);
 }
 .dash-emu__key:active {
-  transform: translateY(1px) scale(0.97);
+  transform: translateY(1px);
   box-shadow: none;
 }
 .dash-emu__key--num {
@@ -7775,9 +7704,6 @@
   font-size: 0.85rem;
   font-variant-numeric: tabular-nums;
   text-align: right;
-}
-.dash-bg-stop input[type='range'] {
-  accent-color: var(--dash-a);
 }
 .dash-bg-wallpapers {
   display: grid;
@@ -8458,6 +8384,10 @@ button.dash-dt__row {
   border-radius: 16px;
   background: var(--dash-well);
 }
+.dash-dt-world__plan input,
+.dash-field input[type='range'] {
+  width: 100%;
+}
 .dash-dt-world__plan label {
   display: grid;
   min-width: 11em;
@@ -8465,32 +8395,6 @@ button.dash-dt__row {
 .dash-dt-world__plan label span {
   color: var(--dash-muted);
   font-size: 0.84rem;
-}
-/* A slider in the dash's look; --at (0 to 100%) is where the thumb is. */
-.dash-dialog input.dash-range {
-  width: 100%;
-  height: 22px;
-  margin: 0;
-  -webkit-appearance: none;
-  appearance: none;
-  background: linear-gradient(to right, var(--dash-ink) var(--at, 0%), color-mix(in srgb, var(--text-primary) 14%, transparent) 0) center / 100% 6px no-repeat;
-  cursor: pointer;
-}
-.dash-dialog input.dash-range::-webkit-slider-thumb {
-  width: 18px;
-  height: 18px;
-  -webkit-appearance: none;
-  border: 0;
-  border-radius: 50%;
-  background: var(--text-primary);
-  box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
-}
-.dash-dialog input.dash-range::-moz-range-thumb {
-  width: 18px;
-  height: 18px;
-  border: 0;
-  border-radius: 50%;
-  background: var(--text-primary);
 }
 .dash-dt-world {
   display: grid;
@@ -10558,11 +10462,7 @@ button.dash-dt__row {
   gap: 6px;
 }
 .dash-w-conv__read input[type="color"] {
-  flex: none;
-  width: 44px;
-  height: auto;
-  padding: 4px;
-  cursor: pointer;
+  align-self: center;
 }
 .dash-w-conv__way {
   align-self: start;

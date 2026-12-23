@@ -319,7 +319,7 @@ function AlarmSettings({ widget }) {
         </label>
         <label className="dash-timer-alarm__volume">
           <span>{t('fields.volume')}</span>
-          <input type="range" className="dash-range" min="0" max="100" step="5" value={volume} disabled={alarm.sound === 'off'} style={{ '--at': `${volume}%` }} onChange={(event) => setVolume(Number(event.target.value))} onPointerUp={save} onKeyUp={save} onBlur={save} />
+          <input type="range" min="0" max="100" step="5" value={volume} disabled={alarm.sound === 'off'} onChange={(event) => setVolume(Number(event.target.value))} onPointerUp={save} onKeyUp={save} onBlur={save} />
         </label>
       </div>
       <label className="dash-check">

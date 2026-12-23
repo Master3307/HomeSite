@@ -55,7 +55,7 @@
   transform: translateY(-1px);
 }
 .me-button:active {
-  transform: translateY(0) scale(0.98);
+  transform: none;
 }
 .me-button:focus-visible {
   outline: 2px solid var(--text-primary);
