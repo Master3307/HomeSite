@@ -27,5 +27,6 @@
         "note": "It updates by itself a few minutes after you join.",
         "birthdays": "You see the public birthdays. Join the server to add your own, get reminders and see everyone's."
     },
-    "toHome": "Back to the main page"
+    "toHome": "Back to the main page",
+    "headerChristmas": "Merry Christmas, {{user}}!"
 }

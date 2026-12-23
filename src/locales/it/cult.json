@@ -27,5 +27,6 @@
         "note": "Si aggiorna automaticamente pochi minuti dopo l'accesso.",
         "birthdays": "Qui puoi vedere i compleanni pubblici. Entra nel server per aggiungere il tuo, ricevere promemoria e vedere quelli di tutti gli altri."
     },
-    "toHome": "Back to the main page"
+    "toHome": "Back to the main page",
+    "headerChristmas": "Merry Christmas, {{user}}!"
 }
