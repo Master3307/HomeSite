@@ -4,6 +4,8 @@ import { isLight, isPinned, overWindow, sharpness } from './catMoves.js'
 import { layerUrl } from './catProps.js'
 import { lumpShape, startle } from './snowCat.js'
 import { followCards, leaveSnow } from './snowPile.js'
+import { hitLink } from './linkHits.js'
+import { tintSite } from './siteTint.js'
 
 /*
  * What a snowball does where it hits (lib/catEffects.js): snow flies off like
@@ -264,7 +266,9 @@ export function snowOn(cat, times) {
 /* ---------- what was hit ---------- */
 
 const BUTTONS = 'button, summary, input, select, textarea, a, [role="button"], [role="switch"], [role="tab"], [role="radio"], [role="option"], [role="slider"]'
-const CARDS = '.discord-widget, .cult-steam-widget'
+const CARDS = '.discord-widget, .cult-steam-widget, .hub-columns .hub-panel'
+/* A figure in a box of its own is knocked along with its digits. */
+const TILES = '.hub-figure'
 /* First match wins. `mine`: the visitor's own picture, or the site owner's on the start page. */
 const TARGETS = [
   ['snowcat', '.snow-cat'],
@@ -275,8 +279,20 @@ const TARGETS = [
   ['face', 'img[class*="avatar" i], [class*="avatar" i] img, .dw-faces img, .dw-faces__fallback, img[src*="/avatars/"]'],
   ['logo', '.site-logo'],
   // The clock, counters, prices (RollingText.jsx).
-  ['number', '.roll'],
+  ['number', `.roll, ${TILES}`],
+  // The hub's lists.
+  ['service', '.hub-services li'],
+  ['chart', '.hub-ranking li, .hub-guilds li'],
+  // /card
+  ['tool', '.me-tool'],
+  ['social', '.me-social'],
+  ['music', '.me-hero .discord-presence-card--music'],
+  ['name', '.me-hero .discord-card__name'],
+  ['fact', '.me-facts li'],
+  ['terminal', '.me-shell'],
+  ['part', '.setup__parts button'],
   ['button', BUTTONS],
+  ['stage', '.setup__stage'],
   ['server', '.discord-widget'],
   ['game', '.cult-steam-widget'],
 ]
@@ -295,7 +311,8 @@ export function targetAt([x, y], cat) {
   return null
 }
 
-const WOBBLE = [{ rotate: '0deg' }, { rotate: '-9deg', scale: '0.92' }, { rotate: '7deg', scale: '1.05' }, { rotate: '-4deg' }, { rotate: '2deg' }, { rotate: '0deg' }]
+/* Added to what still moves from the hit before, like all turns here: any number of hits, never a jump. */
+const WOBBLE = [{ rotate: '0deg' }, { rotate: '-9deg' }, { rotate: '7deg' }, { rotate: '-4deg' }, { rotate: '2deg' }, { rotate: '0deg' }]
 /* Rolling digits near the hit are knocked askew, show wrong ones for a moment and roll back. The real digit (React's, it may change meanwhile) slides along with the wrong ones above it, so it's always right in the end. */
 function messUp([x, y]) {
   // All around it: a clock is several of them.
@@ -322,10 +339,10 @@ function messUp([x, y]) {
 
 /* A button or card gives way where it was hit and swings back; the smaller, the further. Added to its own transform, so quick hits add up. */
 function knock(element, [x, y]) {
-  followCards(1500)
+  followCards(1500, element)
   const box = element.getBoundingClientRect()
   const [across, down] = [(x - box.left) / box.width - 0.5, (y - box.top) / box.height - 0.5]
-  const most = Math.min(44, Math.max(18, 5200 / box.width))
+  const most = Math.min(44, Math.max(18, 5200 / box.width)) * Math.min(1, 560 / Math.max(box.width, box.height))
   const dent = Math.min(0.2, 14 / Math.max(box.width, box.height))
   // Right in the middle there's nothing to tilt, so it's also turned a little: its end moves 5 to 8 px.
   const roll = Math.min(13, (between(10, 16) / box.width) * 57) * (across < 0 ? 1 : -1)
@@ -347,6 +364,42 @@ function shake(card, [x, y]) {
   }
 }
 
+/* A service is frozen over for a moment: its light turns icy and it shivers until it's warm again. It keeps running, of course. */
+function freeze(row) {
+  const ice = { backgroundColor: '#a9dcff', boxShadow: '0 0 0 4px rgb(169 220 255 / 0.35)' }
+  row.querySelector('.hub-dot')?.animate([{}, { ...ice, offset: 0.08 }, { ...ice, offset: 0.75 }, {}], { duration: 2600 })
+  row.animate([0, 2, -2, 1.5, -1.5, 1, 0].map((x) => ({ translate: `${x}px 0` })), { duration: 240, iterations: 5, delay: 200 })
+}
+
+/* The bar behind a line loses its snowed-on end and grows back (`--share`: how long it is). */
+function dent(row) {
+  const bar = row.querySelector('.hub-meter') ?? row
+  const full = Number.parseFloat(bar.style.getPropertyValue('--share')) || 0
+  const pseudo = bar === row ? '::before' : '::after'
+  bar.animate({ width: [`${full}%`, `${full * 0.2}%`, `${full * 0.2}%`, `${full}%`], offset: [0, 0.14, 0.45, 1] }, { duration: 1500, easing: 'cubic-bezier(0.3, 1.2, 0.5, 1)', pseudoElement: pseudo })
+  row.animate({ translate: ['0 0', '6px 0', '-3px 0', '0 0'] }, { duration: 420, easing: 'ease-out' })
+}
+
+/* Emoji out of a line of facts. */
+const FACTS = [['🎂', '🎉', '🎁'], ['🥨', '⛰️', '🐄'], ['👋', '💬', '🥔']]
+function burst(symbols, [x, y]) {
+  if (document.querySelectorAll('.snow-burst').length > 140) return
+  for (let i = 0; i < 9; i += 1) {
+    const symbol = Object.assign(document.createElement('span'), { className: 'snow-burst', textContent: symbols[i % symbols.length] })
+    symbol.style.cssText = `left:${x}px;top:${y}px`
+    document.body.append(symbol)
+    const [dx, up] = [between(-110, 110), between(60, 150)]
+    symbol.animate(
+      [
+        { transform: 'translate(-50%, -50%) scale(0.3)', easing: 'cubic-bezier(0.1, 0.7, 0.4, 1)' },
+        { transform: `translate(calc(-50% + ${dx * 0.6}px), calc(-50% - ${up}px)) rotate(${dx}deg)`, opacity: 1, offset: 0.4, easing: 'cubic-bezier(0.5, 0, 0.9, 0.6)' },
+        { transform: `translate(calc(-50% + ${dx}px), calc(-50% + 120px)) rotate(${dx * 3}deg)`, opacity: 0 },
+      ],
+      { duration: between(1100, 1600), fill: 'both' },
+    ).onfinish = () => symbol.remove()
+  }
+}
+
 /** How the thing that was hit takes it. Only an `aimed` one switches the light or the language: the cat's own land anywhere. */
 export function takeHit({ kind, element }, [x, y], aimed) {
   const card = element.closest(CARDS)
@@ -356,17 +409,53 @@ export function takeHit({ kind, element }, [x, y], aimed) {
     element.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: x, clientY: y, button: 0 }))
   } else if (kind === 'mine' || kind === 'face') {
     // Like a coin.
-    element.animate({ rotate: ['y 0deg', `y ${kind === 'mine' ? 1080 : 720}deg`] }, { duration: kind === 'mine' ? 1500 : 1100, easing: 'cubic-bezier(0.1, 0.6, 0.3, 1)' })
+    element.animate({ rotate: ['y 0deg', `y ${kind === 'mine' ? 1080 : 720}deg`] }, { duration: kind === 'mine' ? 1500 : 1100, easing: 'cubic-bezier(0.1, 0.6, 0.3, 1)', composite: 'add' })
   } else if (kind === 'number') {
     if (!card) messUp([x, y])
-    const button = element.closest(BUTTONS)
+    const button = element.closest(`${BUTTONS}, ${TILES}`)
     if (button) knock(button, [x, y])
+  } else if (kind === 'service') {
+    freeze(element)
+  } else if (kind === 'chart') {
+    dent(element)
+  } else if (kind === 'tool') {
+    // It swells in its colour, as if it were about to turn into its card (ProfileCard.jsx), and the whole site wears that colour for a moment.
+    knock(element, [x, y])
+    const swollen = { scale: '1.18', borderRadius: '16px', color: 'var(--brand)', background: 'color-mix(in srgb, var(--logo) 30%, var(--bg-secondary))', boxShadow: '0 10px 28px rgb(0 0 0 / 0.28)', zIndex: 2 }
+    element.animate([{ zIndex: 2, easing: 'cubic-bezier(0.2, 1.5, 0.4, 1)' }, { ...swollen, offset: 0.17, easing: 'cubic-bezier(0.35, 0, 0.3, 1)' }, { zIndex: 2 }], 1400)
+    tintSite(getComputedStyle(element).getPropertyValue('--logo').trim())
+  } else if (kind === 'social') {
+    hitLink(element)
+    knock(element, [x, y])
+  } else if (kind === 'music') {
+    // Record scratch: the cover is spun back and gets going again.
+    const cover = element.querySelector('.discord-presence__image')
+    const record = { borderRadius: '50%', scale: '0.86' }
+    cover?.animate([{}, { ...record, offset: 0.06 }, { ...record, offset: 0.9 }, {}], 2200)
+    cover?.animate([{ rotate: '0deg', easing: 'ease-out' }, { rotate: '-300deg', offset: 0.3, easing: 'ease-in' }, { rotate: '720deg', offset: 0.9 }, { rotate: '720deg' }], { duration: 2200, composite: 'add' })
+    element.querySelector('.discord-presence__progress')?.animate({ scale: ['1 1', '0.2 1', '0.5 1', '0.3 1', '1 1'], transformOrigin: ['0 0', '0 0'] }, 1500)
+    knock(element, [x, y])
+  } else if (kind === 'name') {
+    element.animate({ transform: ['perspective(500px) rotateX(0deg)', 'perspective(500px) rotateX(-720deg)'] }, { duration: 1300, easing: 'cubic-bezier(0.1, 0.6, 0.3, 1)', composite: 'add' })
+  } else if (kind === 'fact') {
+    element.animate(WOBBLE, { duration: 620, easing: 'ease-out', composite: 'add' })
+    burst(FACTS[[...element.parentElement.children].indexOf(element)] ?? FACTS[0], [x, y])
+  } else if (kind === 'terminal') {
+    knock(element, [x, y])
+    element.dispatchEvent(new Event('snowball'))
+  } else if (kind === 'part') {
+    knock(element, [x, y])
+    if (aimed) element.click()
+  } else if (kind === 'stage') {
+    // The desk jumps and every light on it runs through all the colours.
+    element.firstElementChild.animate({ transform: ['none', 'translateY(12px) rotate(1.2deg)', 'translateY(-9px) rotate(-0.8deg)', 'translateY(4px)', 'none'] }, { duration: 620, easing: 'ease-out' })
+    element.firstElementChild.animate({ filter: ['hue-rotate(0deg)', 'hue-rotate(720deg)'] }, 2400)
   } else if (kind === 'button') {
     knock(element, [x, y])
     // The arrow of "Join the server" flies off and comes back in.
     element.querySelector(':scope.dw-join > .material-symbols-outlined')?.animate([{ translate: '0 0', opacity: 1, easing: 'ease-in' }, { translate: '3em 0', opacity: 0, offset: 0.35 }, { translate: '-0.8em 0', opacity: 0, offset: 0.5, easing: 'ease-out' }, { translate: '0 0', opacity: 1 }], { duration: 900 })
   } else if (!['cat', 'server', 'game'].includes(kind)) {
-    element.animate(WOBBLE, { duration: 620, easing: 'ease-out' })
+    element.animate(WOBBLE, { duration: 620, easing: 'ease-out', composite: 'add' })
     // Right on the light switch.
     if (kind === 'theme' && aimed) element.click()
     // LanguageSwitch.jsx: another language for a moment, letters everywhere (letterStorm.js).
