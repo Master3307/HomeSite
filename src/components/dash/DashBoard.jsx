@@ -552,6 +552,16 @@ export default function DashBoard({ editing, setEditing, page, adding, setAdding
       ],
     })
   })
+  // The page's empty space around the board has the board's menu, too.
+  const openBoardMenu = useRef(null)
+  useEffect(() => {
+    openBoardMenu.current = boardTrigger.onContextMenu
+  })
+  useEffect(() => {
+    const onMenu = (event) => event.target.contains(ref.current) && openBoardMenu.current(event)
+    document.body.addEventListener('contextmenu', onMenu)
+    return () => document.body.removeEventListener('contextmenu', onMenu)
+  }, [])
 
   const commit = useCallback(
     (boxes) => {

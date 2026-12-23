@@ -72,7 +72,7 @@ export function useTrackMenu({ onEdit }) {
       ],
     })
   }
-  return { open, node: <DashMenu menu={menu} onClose={() => setMenu(null)} /> }
+  return { open, node: <DashMenu cat={false} menu={menu} onClose={() => setMenu(null)} /> }
 }
 
 /* Editing a track's details (title, artist, album, year, genre) in a small dialog. */
@@ -156,7 +156,6 @@ export function SeekBar({ className = '' }) {
         disabled={!music.currentTrack() || !end}
         aria-label={t('music.seek')}
         aria-valuetext={`${time(shown)} / ${time(end)}`}
-        style={{ '--progress': `${end ? (shown / end) * 100 : 0}%` }}
       />
       <span>{end ? time(end) : '–:––'}</span>
     </div>
@@ -208,7 +207,7 @@ export function Volume() {
       >
         <span className="material-symbols-outlined">{state.volume === 0 ? 'volume_off' : state.volume < 0.5 ? 'volume_down' : 'volume_up'}</span>
       </button>
-      <input type="range" min="0" max="1" step="0.01" value={state.volume} onChange={(event) => music.setVolume(Number(event.target.value))} aria-label={t('music.volume')} aria-valuetext={`${Math.round(state.volume * 100)} %`} style={{ '--progress': `${state.volume * 100}%` }} />
+      <input type="range" min="0" max="1" step="0.01" value={state.volume} onChange={(event) => music.setVolume(Number(event.target.value))} aria-label={t('music.volume')} aria-valuetext={`${Math.round(state.volume * 100)} %`} />
     </div>
   )
 }

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import L from 'leaflet'
+import { useCallCat } from '../components/cult/useCallCat.js'
 import MapView from '../components/maps/MapView.jsx'
 import MapsSearch from '../components/maps/MapsSearch.jsx'
 import PlacePanel from '../components/maps/PlacePanel.jsx'
@@ -89,6 +90,7 @@ export default function Maps() {
   const [layersOpen, setLayersOpen] = useState(false)
   const [settingsTab, setSettingsTab] = useState(null)
   const [contextMenu, setContextMenu] = useState(null)
+  const callCat = useCallCat()({ x: 0, y: 0 })
   const [toast, showToast] = useToast()
 
   /* ---------- account sync placeholder ---------- */
@@ -636,6 +638,17 @@ export default function Maps() {
               <MapsIcon>content_copy</MapsIcon>{contextMenu.lat.toFixed(5)}, {contextMenu.lon.toFixed(5)}
             </button>
           </li>
+          {callCat && (
+            <li role="none">
+              <button type="button" role="menuitem" onClick={(event) => {
+                const { left, top } = event.currentTarget.closest('ul').getBoundingClientRect()
+                setContextMenu(null)
+                callCat.onSelect({ x: left, y: top })
+              }}>
+                <MapsIcon>{callCat.icon}</MapsIcon>{callCat.label}
+              </button>
+            </li>
+          )}
         </ul>
       )}
 

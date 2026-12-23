@@ -1,5 +1,6 @@
 import { useRef } from 'react'
 
+import { useCallCat } from '../cult/useCallCat.js'
 import ContextMenu from '../hub/ContextMenu.jsx'
 import '../../styles/dash-menu.css'
 
@@ -11,9 +12,12 @@ import '../../styles/dash-menu.css'
  * fields keep the browser's own menu, and so does Shift + right click.
  */
 
-export function DashMenu({ menu, onClose }) {
+/** `cat`: its last entry calls the lobby cat there (not in the cat's own menu, nor in dialogs, which cover it). */
+export function DashMenu({ menu, onClose, cat = true }) {
+  const callCat = useCallCat()
   if (!menu) return null
-  return <ContextMenu x={menu.x} y={menu.y} items={menu.items} label={menu.label} onClose={onClose} tone="dash" />
+  const call = cat && callCat(menu)
+  return <ContextMenu x={menu.x} y={menu.y} items={call ? [...menu.items, menu.items.length > 0 && '-', call] : menu.items} label={menu.label} onClose={onClose} tone="dash" />
 }
 
 const ownMenu = (target) => target instanceof Element && Boolean(target.closest('input, textarea, select, [contenteditable="true"], .site-search__form'))

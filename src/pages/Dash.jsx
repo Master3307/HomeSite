@@ -6,13 +6,15 @@ import DashBoard from '../components/dash/DashBoard.jsx'
 import DashSearch from '../components/dash/DashSearch.jsx'
 import { DashLobbyCat } from '../components/dash/widgetsSite.jsx'
 import { DashMenu, useMenuTrigger } from '../components/dash/menus.jsx'
+import { defaultOptions } from '../components/dash/widgets.jsx'
+import { offerDash } from '../lib/catPlace.js'
 import RollingText from '../components/RollingText.jsx'
 import { Glyph, TopSlotContext, clockOptions, fetchJson, formatDate, setIconProvider, timeParts, useNow, useRemote } from '../components/dash/kit.jsx'
 import WeatherPanel from '../components/dash/WeatherPanel.jsx'
 import { PageTitle } from '../components/SiteLogo.jsx'
 import { useAccountSettings } from '../lib/accountSettings.jsx'
 import { loadIntegrations, resetIntegrations } from '../lib/dashIntegrations.js'
-import { MAX_PAGES, addPage, backgroundCss, duplicatePage, isColor, lastDashSync, mergeDashSettingsFromAccount, movePage, removePage, retryDashSync, setDashSyncAccount, showPage, startDashSync, updatePage, updateTop, useDashSettings, useDashSyncStatus, withScheme } from '../lib/dashSettings.js'
+import { MAX_PAGES, MAX_WIDGETS, addPage, addWidget, backgroundCss, duplicatePage, isColor, lastDashSync, mergeDashSettingsFromAccount, movePage, removePage, retryDashSync, setDashSyncAccount, showPage, startDashSync, updatePage, updateTop, useDashSettings, useDashSyncStatus, withScheme } from '../lib/dashSettings.js'
 import DashIntro, { openLogin } from '../components/dash/DashIntro.jsx'
 import { loadWallpapers, randomBackground } from '../lib/dashBackgrounds.js'
 import { useCustomFont } from '../components/dash/useCustomFont.js'
@@ -540,6 +542,18 @@ export default function Dash({ preview = false }) {
   const randomLook = useRandomBackground(look, settings.savedBackgrounds, loggedIn)
   useCustomFont(look.font === 'custom' ? look.customFont : null)
   const searchCat = settings.widgets.find((widget) => widget.type === 'lobbycat' && widget.options.placement === 'search') ?? null
+
+  // The lobby cat is here if it has its widget; called without one, it offers to move in (lib/catPlace.js).
+  const hasCat = settings.widgets.some((widget) => widget.type === 'lobbycat')
+  const canAddCat = loggedIn && !hasCat && settings.widgets.length < MAX_WIDGETS
+  useEffect(() => {
+    if (preview) return undefined
+    const add = () => {
+      addWidget('lobbycat', activePage, defaultOptions('lobbycat'))
+      setTimeout(() => document.querySelector('.dash-board__lobbycat')?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 100)
+    }
+    return offerDash({ widget: hasCat, add: canAddCat ? add : null })
+  }, [preview, hasCat, canAddCat, activePage])
 
   // Once it's known who is here: this browser's copy belongs to that account (or goes back to the default),
   // and while the dash is open it stays in step with the other devices.
