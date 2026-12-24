@@ -1,6 +1,6 @@
 require("./services/processLog.cjs").capture("accounts");
 require("dotenv").config();
-const { origin, rawOrigin } = require("./config.cjs");
+const { origin, rawOrigin, isOwnOrigin } = require("./config.cjs");
 
 const path = require("node:path");
 
@@ -49,10 +49,13 @@ const allowedOrigins = new Set(
   ].filter(Boolean),
 );
 
+// The hub's terminal (services/hub.cjs) only takes `allowedOrigins`: a shell isn't for every subdomain.
+const isTrustedOrigin = (value) => allowedOrigins.has(value) || isOwnOrigin(value);
+
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 
 function corsOrigin(origin, callback) {
-  if (!origin || allowedOrigins.has(origin)) {
+  if (!origin || isTrustedOrigin(origin)) {
     return callback(null, true);
   }
 
@@ -102,7 +105,7 @@ function requireTrustedMutation(req, res, next) {
 
   const origin = req.get("Origin");
 
-  if (!origin || !allowedOrigins.has(origin)) {
+  if (!origin || !isTrustedOrigin(origin)) {
     return res.status(403).json({
       error: "Invalid request origin.",
     });

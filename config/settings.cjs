@@ -156,7 +156,7 @@ const SETTINGS = [
     feature: "login",
     label: "Login cookie domain",
     description:
-      "Shares the login cookie between the site and its API subdomains, e.g. example.com when the site is example.com and the API accounts-api.example.com. Empty: the cookie only works on the API's own host.",
+      "Shares the login cookie between the site and its API subdomains, e.g. example.com when the site is example.com and the API accounts-api.example.com. Every https address on that domain is trusted by the APIs. Empty: the cookie only works on the API's own host.",
     type: "text",
     importance: "recommended",
     default: "",

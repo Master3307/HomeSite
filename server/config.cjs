@@ -40,4 +40,15 @@ function origin(key) {
   return rawOrigin(key);
 }
 
-module.exports = { setting, ids, number, enabled, origin, rawOrigin };
+/**
+ * One of our own addresses: https on AUTH_COOKIE_DOMAIN or below it. Those get
+ * the login cookie anyway, so the APIs answer them too (CORS, CSRF check).
+ */
+function isOwnOrigin(value) {
+  const domain = setting("AUTH_COOKIE_DOMAIN").replace(/^\./, "").toLowerCase();
+  if (!domain || typeof value !== "string" || !URL.canParse(value)) return false;
+  const { protocol, hostname, port, origin: exact } = new URL(value);
+  return protocol === "https:" && !port && value === exact && (hostname === domain || hostname.endsWith(`.${domain}`));
+}
+
+module.exports = { setting, ids, number, enabled, origin, rawOrigin, isOwnOrigin };

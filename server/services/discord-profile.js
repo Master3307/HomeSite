@@ -6,6 +6,8 @@ import express from "express";
 import cors from "cors";
 import session from "express-session";
 
+import siteConfig from "../config.cjs";
+
 import {
   ACTIVITY_POLL_INTERVAL_MS,
   DISCORD_BOT_TOKEN,
@@ -45,7 +47,7 @@ app.set("trust proxy", 1);
 app.use(
   cors({
     origin(origin, callback) {
-      if (!origin || allowedOrigins.has(origin)) {
+      if (!origin || allowedOrigins.has(origin) || siteConfig.isOwnOrigin(origin)) {
         return callback(null, true);
       }
 
